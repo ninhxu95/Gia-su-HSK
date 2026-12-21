@@ -65,6 +65,6 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `done` | `"g-" + id` bài ngữ pháp; `id` bài nghe / đọc |
 | `drafts` | `id` đề đoạn văn |
 | `road` | `id` bước lộ trình |
-| `mistakes` | `item` (chữ, câu) |
+| `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
 
 Đổi một khóa trong bảng là người học mất phần tiến độ đó.

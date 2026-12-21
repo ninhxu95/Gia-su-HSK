@@ -32,7 +32,7 @@ const DEFAULT_STATE = () => ({
   streak: { last: null, count: 0 },
   days: {},          // "YYYY-MM-DD": { min, tone, review, newWords, sentence }
   words: {},         // 汉字: { box, due, right, wrong, seen }
-  mistakes: [],      // { id, type: tone|char|gram, item, detail, date, fixed }
+  mistakes: [],      // { id, type: tone|char|gram, item, detail, date, fixed, box?, due? } — box/due: lịch ôn, mục cũ chưa có thì đến hạn ngay
   drafts: {},        // bản nháp đoạn văn theo từng đề
   extra: {},         // ví dụ, bộ thủ, mẹo nhớ do gia sư tạo cho từ trong danh sách HSK
   road: {},          // bước lộ trình học viên tự đánh dấu xong
@@ -167,6 +167,16 @@ function gradeWord(h, g) { // g: 0 quên, 1 khó, 2 nhớ, 3 dễ
   skill("vocab", g >= 2);
 }
 
+/* ---------- Sổ lỗi: lịch ôn theo hộp như từ vựng; lên tới MASTER_BOX thì tính là đã sửa ---------- */
+const isMistDue = m => !m.fixed && (m.due || "") <= todayStr();
+function gradeMistake(m, g) { // g: 0 quên, 1 khó, 2 nhớ
+  const b = m.box || 0;
+  m.box = g === 0 ? 0 : g === 1 ? Math.max(1, b) : Math.min(INTERVALS.length - 1, b + 1);
+  m.due = todayStr(addDays(INTERVALS[m.box]));
+  if (m.box >= MASTER_BOX) m.fixed = true;
+  Store.save();
+}
+
 /* ============================================================
    THÀNH PHẦN DÙNG CHUNG: ghép mảnh câu, gia sư sửa câu, chấm bài
    ============================================================ */
@@ -233,6 +243,7 @@ function speakSeq(lines, { onLine, onEnd } = {}) {
    ============================================================ */
 const NAV = [
   { id: "home", ten: "Trang chủ", ic: "首", bottom: 1 },
+  { id: "review", ten: "Ôn hôm nay", ic: "复" },
   { id: "roadmap", ten: "Lộ trình học", ic: "路" },
   { id: "pinyin", ten: "Pinyin & thanh điệu", short: "Pinyin", ic: "拼", bottom: 1 },
   { id: "vocab", ten: "Từ vựng", ic: "词", bottom: 1 },
