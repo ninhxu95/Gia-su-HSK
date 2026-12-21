@@ -89,7 +89,6 @@ function buoiCua(d) {
 }
 const CHAO = { sang: "Chào buổi sáng", trua: "Chào buổi trưa", chieu: "Chào buổi chiều", toi: "Chào buổi tối", khuya: "Chào buổi khuya" };
 const chaoBuoi = (d = new Date()) => CHAO[buoiCua(d)];
-const ngayThu = d => `${d.toLocaleDateString("vi-VN", { weekday: "long" })}, ${d.getDate()}/${d.getMonth() + 1}`;
 function pickGreeting(now = new Date()) {
   if (!LOI_CHAO.length) return null;
   const b = buoiCua(now), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting); // lastGreeting quá số câu thì không bỏ câu nào
@@ -101,24 +100,29 @@ function pickGreeting(now = new Date()) {
 }
 const GREET_STICKER = { sang: "☁️", trua: "🌼", chieu: "🍃", toi: "🌆", khuya: "⭐" };
 const motionOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Chữ Hán: chèn <wbr> trước mỗi từ (Intl.Segmenter) để CSS word-break:keep-all chỉ ngắt giữa hai từ; máy cũ không có Segmenter thì ngắt sau dấu câu */
+function zhWbr(s) {
+  const seg = window.Intl?.Segmenter && new Intl.Segmenter("zh", { granularity: "word" });
+  const html = seg ? [...seg.segment(s)].map((x, i) => (i && x.isWordLike ? "<wbr>" : "") + esc(x.segment)).join("")
+    : esc(s).replace(/([，。！？：；、])/g, "$1<wbr>");
+  return html.replace(/清(<wbr>)?香/g, `<span class="greet-hl">清香</span>`);
+}
+const ECG_BEAT = "h14l3-3l3 3h6l2 3l4-20l4 22l2-5h6q4-5 8 0h8"; // một nhịp rộng 60, đỉnh ở x=32; khung xem 120 = 2 nhịp
 function greetCardHTML(g, d) {
-  const zh = esc(g.zh).replace(/清香/g, `<span class="greet-hl">清香</span>`), st = GREET_STICKER[buoiCua(d)];
-  return `<div class="greet-art" aria-hidden="true"><span class="greet-blob"></span><span class="greet-ic">${esc(g.icon || "💕")}</span>
-      ${[0, 1, 2].map(k => `<i class="stk s${k}">${st}</i>`).join("")}${["♥", "✦", "♥", "♥", "✦", "♥", "✦", "♥"].map((c, k) => `<i class="fly f${k}">${c}</i>`).join("")}</div>
-    <div class="greet-txt">
-      <p id="greetWhen" class="greet-when">${chaoBuoi(d)} · ${ngayThu(d)}</p>
-      <button id="greetZh" class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${zh}<span class="greet-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-      <div class="greet-py">${esc(g.py)}</div>
-      <div class="greet-vi">${esc(g.vi)}</div>
-      <div class="greet-acts"><button class="btn greet-go" data-greet-go>Vào học thôi 💕</button></div>
-    </div>`;
+  const st = GREET_STICKER[buoiCua(d)];
+  return `<i class="stk s0" aria-hidden="true">${st}</i><i class="stk s1" aria-hidden="true">${st}</i>
+    <div class="greet-heart" aria-hidden="true"><svg viewBox="0 0 100 92"><path d="M50 88C20 66 4 48 4 30 4 16 15 6 28 6c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 18-16 36-46 58z"/></svg><span class="greet-ic">${esc(g.icon || "💕")}</span></div>
+    <svg class="greet-ecg" viewBox="0 0 120 40" aria-hidden="true"><path d="M0 26${ECG_BEAT.repeat(3)}"/></svg>
+    <button id="greetZh" class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${zhWbr(g.zh)}<span class="greet-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <div class="greet-py">${esc(g.py)}</div>
+    <div id="greetVi" class="greet-vi">${esc(g.vi)}</div>
+    <button class="btn greet-go" data-greet-go>Vào học thôi 💕</button>`;
 }
 function showGreeting() {
   const i = pickGreeting(); if (i === null) return;
   closeModal();
   const d = new Date(), bg = document.createElement("div"); bg.className = "modal-bg greet-bg"; bg.id = "modal";
-  bg.innerHTML = `<div class="modal greet-pop b-${buoiCua(d)}" role="dialog" aria-modal="true" aria-labelledby="greetWhen" aria-describedby="greetZh">
-    <i class="greet-tape t1" aria-hidden="true"></i><i class="greet-tape t2" aria-hidden="true"></i>
+  bg.innerHTML = `<div class="modal greet-pop b-${buoiCua(d)}" role="dialog" aria-modal="true" aria-labelledby="greetZh" aria-describedby="greetVi">
     <button class="xbtn" data-close aria-label="Đóng">✕</button>
     <div class="greet-card">${greetCardHTML(LOI_CHAO[i], d)}</div>
     <div class="greet-burst" aria-hidden="true"></div>
@@ -133,14 +137,14 @@ function showGreeting() {
       setTimeout(function tat() { if (speechSynthesis.speaking) setTimeout(tat, 300); else zh.classList.remove("noi"); }, 900);
     }
     if (busy) return;
-    const go = e.target.closest("[data-greet-go]");
-    if (go) { // bung chùm tim từ nút rồi mới đóng
+    if (e.target.closest("[data-greet-go]")) { // tim đập mạnh một nhịp, bung chùm tim từ tim rồi mới đóng
       if (!motionOK()) return closeModal();
       busy = true;
-      const r = go.getBoundingClientRect(), p = bg.querySelector(".greet-pop").getBoundingClientRect(), burst = bg.querySelector(".greet-burst");
-      burst.innerHTML = [...Array(14)].map((_, k) => { const a = k / 14 * 2 * Math.PI, dist = 50 + Math.random() * 50;
+      const heart = bg.querySelector(".greet-heart"), r = heart.getBoundingClientRect(), p = bg.querySelector(".greet-pop").getBoundingClientRect(), burst = bg.querySelector(".greet-burst");
+      heart.classList.add("manh");
+      burst.innerHTML = [...Array(14)].map((_, k) => { const a = k / 14 * 2 * Math.PI, dist = 70 + Math.random() * 60;
         return `<i style="left:${r.left - p.left + r.width / 2}px;top:${r.top - p.top + r.height / 2}px;--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 30}px">${k % 3 ? "♥" : "💕"}</i>`; }).join("");
-      setTimeout(() => bg.isConnected && closeModal(), 600); // đã đóng bằng Esc/✕ trong lúc bung tim thì thôi
+      setTimeout(() => bg.isConnected && closeModal(), 750); // đã đóng bằng Esc/✕ trong lúc bung tim thì thôi
     }
   };
   bg.querySelector(".greet-go").focus();
