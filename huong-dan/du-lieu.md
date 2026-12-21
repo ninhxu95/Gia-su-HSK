@@ -20,6 +20,8 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 
 `HSK_RAW[4]` có hai đoạn (`=` rồi `+=`). Thêm từ: thêm dòng vào đúng cấp.
 
+**Âm Hán Việt (`hv`) là tùy chọn**: chưa chắc thì để trống (`我|wǒ||tôi`), không đoán, và ghi chữ đó vào `huong-dan/han-viet-chua-chac.md`. Trống thì app ẩn dòng Hán Việt. Âm phải theo đúng cách đọc của chữ trong từ đó (chữ đa âm: 长 trường / trưởng, 乐 lạc / nhạc…).
+
 **`TOPICS`**: từ chi tiết theo chủ đề. Từ trùng chữ với `HSK_RAW` thì bản trong `TOPICS` được giữ.
 
 ```js
@@ -50,10 +52,10 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 
 ## Kỹ năng — `data/ky-nang.js`
 
-- `WRITING.sapxep` / `tranh` / `doan` / `chuhan`: đề viết. `sapxep`: `{ id, ten, items:[{ words, dap }] }`; `chuhan`: `{ id, lv, ten, items:[{ s:"câu có ___", p, a, n }] }`; `doan`: `{ id, ten, de, … }`.
+- `WRITING.sapxep` / `tranh` / `doan` / `chuhan`: đề viết. `sapxep`: `{ id, ten, items:[{ words, dap }] }`; `chuhan`: `{ id, lv, ten, items:[{ s:"câu có ___", p, a, n, hv? }] }` (`hv` tùy chọn; không có thì lấy `WORD[a].hv`, hiện sau khi bấm Kiểm tra); `doan`: `{ id, ten, de, … }`.
 - `SPEAKING`: `{ chu, q:{ h, p, n }, tu:[…] }`.
 - `LISTENING`: `{ id, ten, chu, lines:[{ ai:"nam"|"nu", h, p, n }], … }`; câu hỏi `mc` (chọn đáp án) hoặc `fill` (điền từ).
-- `READING`: `{ id, ten, chu, t:[[chữ, pinyin, nghĩa] | "dấu câu"], … }`; câu hỏi `mc`, `tf`, `word`, `order`.
+- `READING`: `{ id, ten, chu, t:[[chữ, pinyin, nghĩa, hv?] | "dấu câu"], … }` (phần tử thứ 4 là âm Hán Việt, tùy chọn; không có thì lấy `WORD[chữ].hv`, hiện ở ô tra chữ); câu hỏi `mc`, `tf`, `word`, `order`.
 - Khối cuối file gắn `lv` cho bài cũ và `unshift` bài cho người mới. Bài mới thêm vào cuối danh sách tương ứng, không chèn giữa.
 
 ## Tiến độ lưu theo gì

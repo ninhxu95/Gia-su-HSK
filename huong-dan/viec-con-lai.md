@@ -13,3 +13,10 @@ App chưa có modal xác nhận chung (modal hiện có chỉ là chi tiết t�
 | `js/tien-do.js` | nút `[data-reset]` | "Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được." |
 
 Không thêm `confirm()` mới.
+
+## Âm Hán Việt còn thiếu hoặc cần chuẩn hóa
+
+- 22 từ và 1 chữ viết đang để trống âm Hán Việt, chờ duyệt: `huong-dan/han-viet-chua-chac.md`.
+- 32 mục trong bài đọc (`READING`, `data/ky-nang.js`) không có trong danh sách từ nên ô tra chữ không hiện âm Hán Việt. Phần lớn là cụm (每天, 六点, 半个, 看了…) và tên riêng (王小明). Nếu cần thì thêm phần tử thứ 4 cho từng mục, soạn và duyệt theo đợt.
+- 司 đọc "ty" trong 公司 nhưng "tư" trong 司机. Cả hai đều đúng, chưa thống nhất.
+- 只 là một mục gộp hai cách đọc: zhǐ "chỉ" và zhī "chích" (lượng từ). Âm đang ghi "chỉ" theo pinyin của mục. Chờ chốt cách tách chữ đa âm.

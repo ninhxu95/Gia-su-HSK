@@ -10,6 +10,7 @@ huong-dan/
   du-lieu.md                định dạng dữ liệu, cách thêm từ / bài mới
   deploy.md                 deploy Cloudflare Pages, kiểm tra sau deploy
   viec-con-lai.md           lỗi và việc đã thấy nhưng chưa sửa
+  han-viet-chua-chac.md     âm Hán Việt đang để trống, chờ duyệt
 tools/
   kiem-tra-tach.mjs         script kiểm tra (xem mục Kiểm tra)
   .goc/index.html           bản index.html gốc trước khi tách — chỉ có trên máy, không commit

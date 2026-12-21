@@ -51,7 +51,7 @@ VIEWS.writing = () => {
         <div class="small ink2">${esc(it.n)}</div>
         <div class="row" style="margin-top:8px"><input type="text" data-wc="${k}" value="${esc(sub.wc[k] || "")}" placeholder="Chữ Hán" style="max-width:130px" class="${ok == null ? "" : ok ? "in-ok" : "in-bad"}">
           <button class="btn sm seal" data-wccheck="${k}">Kiểm tra</button></div>
-        ${ok != null ? `<div class="small ${ok ? "ok-t" : "bad-t"}" style="margin-top:6px">${ok ? "✓ Đúng" : `✗ Đáp án: ${esc(it.a)}`} ${speakBtn(it.s.replace("___", it.a))}</div>` : ""}</div>`; }).join("")}</div>`;
+        ${ok != null ? `<div class="small ${ok ? "ok-t" : "bad-t"}" style="margin-top:6px">${ok ? "✓ Đúng" : `✗ Đáp án: ${esc(it.a)}`}${(it.hv || WORD[it.a]?.hv) ? ` · Hán Việt: ${esc(it.hv || WORD[it.a].hv)}` : ""} ${speakBtn(it.s.replace("___", it.a))}</div>` : ""}</div>`; }).join("")}</div>`;
   }
   if (tab === "doan") body = doanHTML(de);
   return lvBarHTML() + `<div class="tabs">${tabs.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-wtab="${k}">${t}</button>`).join("")}</div>
