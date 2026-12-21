@@ -58,6 +58,12 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 - `READING`: `{ id, ten, chu, t:[[chữ, pinyin, nghĩa, hv?] | "dấu câu"], … }` (phần tử thứ 4 là âm Hán Việt, tùy chọn; không có thì lấy `WORD[chữ].hv`, hiện ở ô tra chữ); câu hỏi `mc`, `tf`, `word`, `order`.
 - Khối cuối file gắn `lv` cho bài cũ và `unshift` bài cho người mới. Bài mới thêm vào cuối danh sách tương ứng, không chèn giữa.
 
+## Thêm lời chào — `data/loi-chao.js`
+
+- Chép câu mẫu ở đầu file, dán vào **cuối** `LOI_CHAO`, sửa nội dung. Không cần sửa code: app tự đếm số câu.
+- Mỗi câu: `{ zh, py, vi, buoi, icon }`. `icon` là một emoji hiện giữa trái tim đang đập của popup; bỏ trống thì dùng 💕. `buoi: null` là câu chung (dùng mọi lúc); `"sang"`, `"trua"`, `"toi"`, `"khuya"` là câu theo buổi (giờ của từng buổi ở `buoiCua`, `js/trang-chu.js`). Buổi chiều (14:00–17:59) chưa có câu riêng nên chỉ hiện câu chung; muốn có thì thêm câu `buoi: "chieu"`, không cần sửa code.
+- `S.lastGreeting` lưu **chỉ số** câu vừa hiện: chỉ thêm câu vào cuối, không xóa hay đổi thứ tự (đổi thì chỉ lệch một lần chống lặp, không mất tiến độ). Chỉ số vượt quá số câu thì app bỏ qua.
+
 ## Tiến độ lưu theo gì
 
 | Trường trong `S` | Khóa |
@@ -68,5 +74,6 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `drafts` | `id` đề đoạn văn |
 | `road` | `id` bước lộ trình |
 | `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
+| `lastGreeting` | chỉ số trong `LOI_CHAO` |
 
 Đổi một khóa trong bảng là người học mất phần tiến độ đó.

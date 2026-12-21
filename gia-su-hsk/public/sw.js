@@ -1,9 +1,9 @@
 /* Service worker: cho phép mở app khi mất mạng.
    Trang và file tĩnh: lấy mạng trước, lưu bản dự phòng. /api/ (gia sư AI) luôn đi qua mạng. */
-const CACHE = "giasu-hsk-goc-v4";
+const CACHE = "giasu-hsk-goc-v7";
 const SHELL = [
   "/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg", "/apple-touch-icon.png", "/app.css",
-  "/data/tu-vung.js", "/data/phat-am.js", "/data/ngu-phap.js", "/data/ky-nang.js",
+  "/data/tu-vung.js", "/data/phat-am.js", "/data/ngu-phap.js", "/data/ky-nang.js", "/data/loi-chao.js",
   "/js/loi.js", "/js/gia-su-ai.js", "/js/trang-chu.js", "/js/phat-am.js", "/js/tu-vung.js", "/js/ngu-phap.js",
   "/js/noi.js", "/js/viet.js", "/js/nghe.js", "/js/doc.js", "/js/tai-lieu.js", "/js/lo-trinh.js",
   "/js/thi-thu.js", "/js/tien-do.js", "/js/on-tap.js", "/js/khoi-dong.js"

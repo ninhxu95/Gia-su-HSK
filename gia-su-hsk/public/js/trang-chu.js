@@ -81,6 +81,74 @@ const TIPS = [
   () => `<b>不</b> đọc <b>bú</b> trước thanh 4: 不是 bú shì, 不去 bú qù.`,
   () => `<b>己 / 已 / 巳</b>: hở hẳn · hở một nửa · khép kín. Kỷ (mình) · Dĩ (đã) · Tỵ.`
 ];
+/* ---------- Lời chào (popup khi mở app): chọn câu theo buổi, không lặp câu của lần mở trước ---------- */
+/* Buổi theo giờ máy người dùng lúc gọi (không lưu): dòng chào, nhóm câu và màu nhấn đều dùng hàm này */
+function buoiCua(d) {
+  const h = d.getHours();
+  return h >= 5 && h < 11 ? "sang" : h >= 11 && h < 14 ? "trua" : h >= 14 && h < 18 ? "chieu" : h >= 18 && h < 22 ? "toi" : "khuya";
+}
+const CHAO = { sang: "Chào buổi sáng", trua: "Chào buổi trưa", chieu: "Chào buổi chiều", toi: "Chào buổi tối", khuya: "Chào buổi khuya" };
+const chaoBuoi = (d = new Date()) => CHAO[buoiCua(d)];
+function pickGreeting(now = new Date()) {
+  if (!LOI_CHAO.length) return null;
+  const b = buoiCua(now), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting); // lastGreeting quá số câu thì không bỏ câu nào
+  const rieng = con.filter(i => LOI_CHAO[i].buoi === b), chung = con.filter(i => !LOI_CHAO[i].buoi); // chiều chưa có câu riêng → câu chung
+  // trong buổi có câu riêng: 50/50; thiếu câu chung thì lấy câu bất kỳ còn lại; chỉ có 1 câu thì đành lặp
+  S.lastGreeting = pick(rieng.length && Math.random() < 0.5 ? rieng : chung.length ? chung : con.length ? con : [0]);
+  Store.save();
+  return S.lastGreeting;
+}
+const GREET_STICKER = { sang: "☁️", trua: "🌼", chieu: "🍃", toi: "🌆", khuya: "⭐" };
+const motionOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Chữ Hán: chèn <wbr> trước mỗi từ (Intl.Segmenter) để CSS word-break:keep-all chỉ ngắt giữa hai từ; máy cũ không có Segmenter thì ngắt sau dấu câu */
+function zhWbr(s) {
+  const seg = window.Intl?.Segmenter && new Intl.Segmenter("zh", { granularity: "word" });
+  const html = seg ? [...seg.segment(s)].map((x, i) => (i && x.isWordLike ? "<wbr>" : "") + esc(x.segment)).join("")
+    : esc(s).replace(/([，。！？：；、])/g, "$1<wbr>");
+  return html.replace(/清(<wbr>)?香/g, `<span class="greet-hl">清香</span>`);
+}
+const ECG_BEAT = "h14l3-3l3 3h6l2 3l4-20l4 22l2-5h6q4-5 8 0h8"; // một nhịp rộng 60, đỉnh ở x=32; khung xem 120 = 2 nhịp
+function greetCardHTML(g, d) {
+  const st = GREET_STICKER[buoiCua(d)];
+  return `<i class="stk s0" aria-hidden="true">${st}</i><i class="stk s1" aria-hidden="true">${st}</i>
+    <div class="greet-heart" aria-hidden="true"><svg viewBox="0 0 100 92"><path d="M50 88C20 66 4 48 4 30 4 16 15 6 28 6c10 0 18 6 22 14 4-8 12-14 22-14 13 0 24 10 24 24 0 18-16 36-46 58z"/></svg><span class="greet-ic">${esc(g.icon || "💕")}</span></div>
+    <svg class="greet-ecg" viewBox="0 0 120 40" aria-hidden="true"><path d="M0 26${ECG_BEAT.repeat(3)}"/></svg>
+    <button id="greetZh" class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${zhWbr(g.zh)}<span class="greet-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <div class="greet-py">${esc(g.py)}</div>
+    <div id="greetVi" class="greet-vi">${esc(g.vi)}</div>
+    <button class="btn greet-go" data-greet-go>Vào học thôi 💕</button>`;
+}
+function showGreeting() {
+  const i = pickGreeting(); if (i === null) return;
+  closeModal();
+  const d = new Date(), bg = document.createElement("div"); bg.className = "modal-bg greet-bg"; bg.id = "modal";
+  bg.innerHTML = `<div class="modal greet-pop b-${buoiCua(d)}" role="dialog" aria-modal="true" aria-labelledby="greetZh" aria-describedby="greetVi">
+    <button class="xbtn" data-close aria-label="Đóng">✕</button>
+    <div class="greet-card">${greetCardHTML(LOI_CHAO[i], d)}</div>
+    <div class="greet-burst" aria-hidden="true"></div>
+  </div>`;
+  document.body.appendChild(bg);
+  let busy = false;
+  bg.onclick = e => {
+    if (e.target === bg || e.target.closest("[data-close]")) return closeModal();
+    const zh = e.target.closest(".greet-zh");
+    if (zh && "speechSynthesis" in window) { // nảy chữ + sóng âm đến khi đọc xong (speak do khoi-dong.js gọi qua data-say)
+      zh.classList.add("noi");
+      setTimeout(function tat() { if (speechSynthesis.speaking) setTimeout(tat, 300); else zh.classList.remove("noi"); }, 900);
+    }
+    if (busy) return;
+    if (e.target.closest("[data-greet-go]")) { // tim đập mạnh một nhịp, bung chùm tim từ tim rồi mới đóng
+      if (!motionOK()) return closeModal();
+      busy = true;
+      const heart = bg.querySelector(".greet-heart"), r = heart.getBoundingClientRect(), p = bg.querySelector(".greet-pop").getBoundingClientRect(), burst = bg.querySelector(".greet-burst");
+      heart.classList.add("manh");
+      burst.innerHTML = [...Array(14)].map((_, k) => { const a = k / 14 * 2 * Math.PI, dist = 70 + Math.random() * 60;
+        return `<i style="left:${r.left - p.left + r.width / 2}px;top:${r.top - p.top + r.height / 2}px;--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 30}px">${k % 3 ? "♥" : "💕"}</i>`; }).join("");
+      setTimeout(() => bg.isConnected && closeModal(), 750); // đã đóng bằng Esc/✕ trong lúc bung tim thì thôi
+    }
+  };
+  bg.querySelector(".greet-go").focus();
+}
 VIEWS.home = () => {
   const L = curLv(), goalW = LV_GOAL[L], mastered = Object.keys(S.words).filter(h => isMastered(h) && WORD[h]?.l <= L).length;
   const learning = Object.keys(S.words).length;
@@ -89,13 +157,11 @@ VIEWS.home = () => {
   const week = [...Array(7)].map((_, i) => { const dt = addDays(i - 6); const k = todayStr(dt); const x = S.days[k];
     const on = x && (x.tone + x.review + x.newWords + x.sentence + x.min) > 0;
     return `<i class="${on ? "on" : ""} ${i === 6 ? "today" : ""}" title="${k}">${["CN","T2","T3","T4","T5","T6","T7"][dt.getDay()]}</i>`; }).join("");
-  const hour = new Date().getHours();
-  const greet = hour < 11 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
   return `
   <div class="hero">
     <div class="card hero-main">
       <div class="big-zh">加油</div>
-      <p class="eyebrow">${greet} · ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <p class="eyebrow">${chaoBuoi()} · ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</p>
       <h2>Hôm nay mình học ${d.min} / ${M} phút</h2>
       <div class="ink2" style="color:inherit;opacity:.75">Buổi học: xong ${doneN}/${steps.length} bước. ${doneN === steps.length ? "Xong hết rồi, 太棒了！" : "Từng chút một, mỗi ngày."}</div>
       <div class="ringwrap">

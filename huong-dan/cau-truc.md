@@ -24,6 +24,7 @@ gia-su-hsk/
       phat-am.js            TONE_TABLE, INITIALS, FINALS, CONFUSABLE, SANDHI
       ngu-phap.js           GRAMMAR, G12, G34; khối gộp G12 + G34 vào GRAMMAR, xếp theo cấp
       ky-nang.js            WRITING, SPEAKING, LISTENING, READING; khối gắn lv + bài cho người mới
+      loi-chao.js           LOI_CHAO: lời chào hiện trong popup khi mở app (câu chung + câu theo buổi)
     js/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
@@ -32,7 +33,7 @@ gia-su-hsk/
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
-      trang-chu.js          VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks), VIEWS.practice
+      trang-chu.js          lời chào: buoiCua, pickGreeting, showGreeting (popup); VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks), VIEWS.practice
       phat-am.js            VIEWS.pinyin
       tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
       ngu-phap.js           VIEWS.grammar
@@ -45,7 +46,7 @@ gia-su-hsk/
       thi-thu.js            VIEWS.mock
       tien-do.js            VIEWS.progress, sổ lỗi
       on-tap.js             VIEWS.review (màn Ôn hôm nay: từ + sổ lỗi đến hạn, 3 nút), reviewQueue
-      khoi-dong.js          gắn nút thanh trên, nạp tiến độ, render() đầu tiên, checkAI(), register("/sw.js")
+      khoi-dong.js          gắn nút thanh trên, nạp tiến độ, render() đầu tiên, checkAI(), showGreeting(), register("/sw.js")
     sw.js                   service worker (cache để chạy offline)
     manifest.webmanifest    thông tin cài app (PWA)
     icon.svg, icon-maskable.svg
@@ -62,10 +63,11 @@ Script thường (không `type="module"`): mọi file dùng chung một phạm v
 | 2 | `/data/phat-am.js` | — |
 | 3 | `/data/ngu-phap.js` | — |
 | 4 | `/data/ky-nang.js` | — |
-| 5 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
-| 6 | `/js/gia-su-ai.js` | — |
-| 7–19 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` → `on-tap.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE` |
-| 20 | `/js/khoi-dong.js` | tất cả file trên |
+| 5 | `/data/loi-chao.js` | — |
+| 6 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
+| 7 | `/js/gia-su-ai.js` | — |
+| 8–20 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` → `on-tap.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE` |
+| 21 | `/js/khoi-dong.js` | tất cả file trên |
 
 Chỉ phần chạy ngay khi nạp (khai báo `const` tính từ dữ liệu, gán `VIEWS.x`) mới phụ thuộc thứ tự. Lời gọi hàm bên trong hàm chỉ chạy sau `khoi-dong.js`, lúc đó mọi file đã nạp xong.
 
@@ -76,7 +78,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 | File | Dùng từ |
 |---|---|
 | `loi.js` | `gia-su-ai.js`: `aiUrl`, `aiKey`, `aiStatusHTML`, `updateTutor` |
-| `trang-chu.js` | `gia-su-ai.js`: `aiStatus`, `aiStatusHTML` · `lo-trinh.js`: `currentStage`, `roadCardHTML` · `tu-vung.js`: `openWord`, `startFlash` · `on-tap.js`: `reviewQueue`, `newRv` |
+| `trang-chu.js` | `gia-su-ai.js`: `aiStatus`, `aiStatusHTML` · `lo-trinh.js`: `currentStage`, `roadCardHTML` · `tu-vung.js`: `openWord`, `startFlash`, `closeModal` · `on-tap.js`: `reviewQueue`, `newRv` |
 | `tu-vung.js` | `gia-su-ai.js`: `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML` |
 | `ngu-phap.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `correctPrompt`, `correctionHTML` |
 | `noi.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `gradePrompt`, `gradeHTML` |
@@ -87,7 +89,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 | `lo-trinh.js` | `gia-su-ai.js`: `updateTutor` · `tu-vung.js`: `startFlash` |
 | `tien-do.js` | `tu-vung.js`: `openWord`, `startFlash` |
 | `on-tap.js` | `tien-do.js`: `MTYPE` · `tu-vung.js`: `openWord` |
-| `khoi-dong.js` | `gia-su-ai.js`: `checkAI`, `updateTutor` · `tu-vung.js`: `closeModal` |
+| `khoi-dong.js` | `gia-su-ai.js`: `checkAI`, `updateTutor` · `tu-vung.js`: `closeModal` · `trang-chu.js`: `showGreeting` |
 
 Đổi tên hay chuyển một hàm trong bảng này thì sửa mọi file đang gọi nó và cập nhật bảng.
 
@@ -97,13 +99,15 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - `DEFAULT_STATE()` tạo trạng thái mặc định; `mergeState(saved)` gộp bản đã lưu vào mặc định. Thêm trường mới thì thêm vào `DEFAULT_STATE`, không đổi tên hay bỏ trường đã có.
 - Lịch ôn: từ ở `S.words[h]` (`box`, `due`); mục sổ lỗi có thêm `box`, `due` ngay trên mục (mục cũ chưa có thì coi như đến hạn hôm nay, lên hộp `MASTER_BOX` thì tự `fixed = true`). Cả hai dùng chung `INTERVALS`.
 - Buổi học mỗi ngày: số phút người học chọn ở `S.settings.dailyMin` (10 / 15 / 20, mặc định 15; người dùng cũ được `mergeState` điền). Ba bước: ôn, rồi từ mới theo cấp (còn ở chặng phát âm của Lộ trình, `currentStage().lv === 0`, thì thay bằng 10 câu nghe đoán thanh), rồi 1 lượt nghe hoặc nói. Mỗi bước tính xong theo bộ đếm trong ngày `S.days[ngày]`: `review`, `newWords` hoặc `tone`, `sk_listening` / `sk_speaking`. Mục "Làm thêm" bỏ các việc trùng với buổi học. Đổi số thẻ / số từ mỗi mức ở `SESSION_SIZE` (`js/trang-chu.js`).
+- Lời chào: `khoi-dong.js` gọi `showGreeting()` (`js/trang-chu.js`) đúng một lần sau `render()` đầu tiên, nên chuyển trang trong app không hiện lại; tải lại trang là lần mở mới. Popup dùng khung modal chung (`.modal-bg#modal`, `closeModal()` của `js/tu-vung.js`): đóng bằng ✕, Esc, bấm ra ngoài, hoặc nút "Vào học thôi 💕" (tim đập mạnh một nhịp, bung chùm tim ~0,75 giây rồi mới đóng). Thiệp một cột: trái tim đập "thình thịch" (hai nhịp rồi nghỉ, chu kỳ `--beat`) có icon của câu ở giữa, đường nhịp tim ECG (SVG, `ECG_BEAT`) chạy ngang cùng chu kỳ, rồi chữ Hán, pinyin, câu tiếng Việt, nút; 2 sticker theo buổi. Có `prefers-reduced-motion` thì JS bỏ bung tim, đóng ngay (`motionOK()`), CSS tắt mọi hiệu ứng (tim đứng yên, ECG tĩnh).
+- Buổi lấy từ giờ máy người dùng lúc popup hiện, không lưu: `buoiCua(date)` → `sang` 5:00–10:59, `trua` 11:00–13:59, `chieu` 14:00–17:59, `toi` 18:00–21:59, `khuya` 22:00–4:59. Cùng hàm này quyết định dòng chào trên trang chủ (`CHAO`, `chaoBuoi`; popup không có dòng chào), nhóm câu, màu popup (lớp `b-<buoi>`, biến `--g-*` trong `app.css`) và sticker (`GREET_STICKER`). Buổi có câu riêng (`buoi` trùng) thì 50% câu riêng, 50% câu chung; buổi không có câu riêng (chiều) chỉ lấy câu chung. Không lặp câu vừa hiện: chỉ số lưu ở `S.lastGreeting` (mặc định `null`, người dùng cũ được `mergeState` điền). Mỗi buổi chỉ có 1 câu riêng nên mở liên tục trong cùng buổi thì câu riêng hiện khoảng 1/3 số lần. Code không phụ thuộc số câu: danh sách rỗng thì không hiện popup. Bấm chữ Hán đọc câu qua `data-say` → `speak`; chữ nảy và hiện sóng âm (lớp `noi`) đến khi đọc xong. Chuỗi 清香 trong câu được tô kiểu bút highlight (`span.greet-hl`). Chữ Hán không ngắt dòng giữa một từ: `zhWbr` chèn `<wbr>` giữa các từ theo `Intl.Segmenter` (máy không có thì sau dấu câu), CSS `word-break:keep-all`.
 - Chuỗi ngày học: `S.streak` (`last`, `count`), tăng trong `logActivity`. Hiển thị qua `streakNow()`: quá một ngày không học thì hiện 0.
 - Khóa AI người học dán vào nằm ở `S.settings.aiKey`, địa chỉ Worker ở `S.settings.aiUrl`. Không đổi tên hai trường này, không ghi khóa ra console.
 
 ## Service worker
 
 - `sw.js`: lấy mạng trước, lưu bản dự phòng vào `CACHE`; mất mạng thì trả bản đã lưu, không có thì trả `/index.html`. `/api/` luôn đi qua mạng.
-- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v4`).
+- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v6`).
 - Không đưa file không tồn tại vào `SHELL`: `addAll` gặp 404 thì service worker cài hỏng.
 - Chỉ đăng ký khi trang chạy `https:` và không nằm trong khung xem trước, nên trên `http://127.0.0.1` không thử được offline. Thử trên link xem trước của Cloudflare.
 

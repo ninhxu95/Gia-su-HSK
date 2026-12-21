@@ -18,5 +18,6 @@ S = mergeState(Store.load()); today();
 Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && Object.assign(WORD[h], x)); // thẻ từ gia sư đã soạn
 document.body.classList.toggle("framed", IN_FRAME);
 updateTutor(); render(); checkAI();
+showGreeting(); // lời chào: một lần mỗi lần mở app, chuyển trang không hiện lại
 
 if ("serviceWorker" in navigator && location.protocol === "https:" && !IN_FRAME) navigator.serviceWorker.register("/sw.js").catch(() => {});

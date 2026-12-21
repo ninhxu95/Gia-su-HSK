@@ -6,6 +6,12 @@ Lỗi và việc đã thấy nhưng chưa sửa. Sửa xong thì xóa dòng tư�
 
 - Nút "Ôn chữ hay quên" ở trang Tiến độ (`js/tien-do.js`, `data-revmist`) vẫn mở flashcard cũ (`startFlash("mistakes")`, 4 nút, chỉ ôn lỗi là từ có trong danh sách) chứ không mở màn "Ôn hôm nay". Giữ nguyên theo yêu cầu.
 
+## Giao diện
+
+- `.seal` (`app.css`, ô logo 44×44px, xoay −4°) không bị `.btn.seal` ghi đè kích thước và độ xoay, nên mọi nút `btn seal` trên trang chủ ("Bắt đầu", "Tiếp tục buổi học…") chỉ còn ô 47×47px, nghiêng, chữ bị bóp. Có từ trước nhánh `loi-chao`; popup lời chào dùng lớp riêng `greet-go` nên không bị.
+- Modal chung (`openWord`, popup lời chào) chưa giữ focus bên trong: bấm Tab đi ra nút của trang phía sau lớp phủ. Đóng modal cũng không trả focus về chỗ cũ. Cách sửa: bắt Tab trên `#modal` hoặc đặt `inert` cho phần còn lại của trang, gỡ trong `closeModal`.
+- Popup lời chào: trái tim, đường ECG và sticker chạy liên tục quá 5 giây (WCAG 2.2.2), chỉ dừng khi đóng popup hoặc máy bật giảm chuyển động. Có thể cho dừng sau vài vòng.
+
 ## `confirm()` cần thay bằng modal chung
 
 App chưa có modal xác nhận chung (modal hiện có chỉ là chi tiết từ: `openWord`/`closeModal` trong `js/tu-vung.js`). Ba chỗ còn dùng `confirm()`:
