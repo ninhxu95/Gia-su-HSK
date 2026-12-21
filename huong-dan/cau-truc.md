@@ -47,6 +47,7 @@ gia-su-hsk/
     sw.js                   service worker (cache để chạy offline)
     manifest.webmanifest    thông tin cài app (PWA)
     icon.svg, icon-maskable.svg
+    apple-touch-icon.png    180×180, xuất từ icon-maskable.svg (phủ kín, iOS tự bo góc)
 ```
 
 ## Thứ tự nạp script (bắt buộc)
@@ -96,7 +97,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 ## Service worker
 
 - `sw.js`: lấy mạng trước, lưu bản dự phòng vào `CACHE`; mất mạng thì trả bản đã lưu, không có thì trả `/index.html`. `/api/` luôn đi qua mạng.
-- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v2`).
+- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v3`).
 - Không đưa file không tồn tại vào `SHELL`: `addAll` gặp 404 thì service worker cài hỏng.
 - Chỉ đăng ký khi trang chạy `https:` và không nằm trong khung xem trước, nên trên `http://127.0.0.1` không thử được offline. Thử trên link xem trước của Cloudflare.
 

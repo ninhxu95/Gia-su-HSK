@@ -38,6 +38,7 @@ Làm theo khuôn của repo `Gia-su-iels`: HTML, CSS, JavaScript thuần, **khô
 - Không đổi `KEY` (`giasu_hsk4_v1`), `DEFAULT_STATE`, `mergeState`, tên/id từ đã có, thứ tự bài: tiến độ lưu theo đó, đổi là người dùng mất tiến độ.
 - Không đổi tên `S.settings.aiKey` / `S.settings.aiUrl`, không ghi khóa AI ra console.
 - Không đặt file `.md`, `.dev.vars` hay khóa bí mật trong `public/`. Không bao giờ commit hay hỏi xin khóa.
+- Không đọc `.env`, `.dev.vars` (và `.env.*`, `.dev.vars.*`) bằng bất kỳ lệnh hay công cụ nào (`cat`, `grep`, `head`, `less`, `sed`, script, Read…), kể cả khi luật trong `.claude/settings.json` chưa chặn lệnh đó.
 - Không thêm `confirm()` mới; dùng modal chung (3 chỗ `confirm()` cũ ghi trong `huong-dan/viec-con-lai.md`).
 - Không sửa `.claude/settings.json`.
 

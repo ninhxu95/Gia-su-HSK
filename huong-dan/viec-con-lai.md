@@ -13,7 +13,3 @@ App chưa có modal xác nhận chung (modal hiện có chỉ là chi tiết t�
 | `js/tien-do.js` | nút `[data-reset]` | "Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được." |
 
 Không thêm `confirm()` mới.
-
-## `apple-touch-icon.png` không có
-
-`index.html` có `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` nhưng `public/` không có file này: iPhone/iPad dùng ảnh chụp trang làm biểu tượng khi thêm vào màn hình chính. File này cố ý không có trong `SHELL` (thêm file không tồn tại thì service worker cài hỏng). Sửa: thêm ảnh PNG 180×180 rồi đưa vào `SHELL`, tăng `CACHE`; hoặc bỏ thẻ `<link>`.

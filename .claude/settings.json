@@ -3,6 +3,9 @@
     "deny": [
       "Bash(git push:*)",
       "Bash(git push)",
+      "Bash(cat:*.env*)",
+      "Bash(cat:*.dev.vars*)",
+      "Bash(grep:*.env*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/.dev.vars)",
