@@ -197,8 +197,8 @@ HSK_RAW[1] = `
 她|tā|tha|cô ấy
 这|zhè|giá|này, đây
 那|nà|na|kia, đó
-哪|nǎ|na|nào
-哪儿|nǎr|na nhi|ở đâu
+哪|nǎ||nào
+哪儿|nǎr||ở đâu
 谁|shéi|thùy|ai
 什么|shén me|thập ma|cái gì
 多少|duō shao|đa thiểu|bao nhiêu
@@ -230,9 +230,9 @@ HSK_RAW[1] = `
 在|zài|tại|ở, tại; đang
 的|de|đích|(trợ từ sở hữu)
 了|le|liễu|(trợ từ hoàn thành)
-吗|ma|ma|(trợ từ nghi vấn)
-呢|ne|ni|(trợ từ: còn…thì sao)
-喂|wéi|uy|alô
+吗|ma||(trợ từ nghi vấn)
+呢|ne||(trợ từ: còn…thì sao)
+喂|wéi||alô
 家|jiā|gia|nhà
 学校|xué xiào|học hiệu|trường học
 饭店|fàn diàn|phạn điếm|nhà hàng, khách sạn
@@ -315,7 +315,7 @@ HSK_RAW[1] = `
 去|qù|khứ|đi
 吃|chī|ngật|ăn
 喝|hē|hát|uống
-睡觉|shuì jiào|thụy giác|ngủ
+睡觉|shuì jiào||ngủ
 打电话|dǎ diàn huà|đả điện thoại|gọi điện thoại
 做|zuò|tố|làm
 买|mǎi|mãi|mua
@@ -339,7 +339,7 @@ HSK_RAW[1] = `
 冷|lěng|lãnh|lạnh
 热|rè|nhiệt|nóng
 高兴|gāo xìng|cao hứng|vui
-漂亮|piào liang|phiêu lượng|đẹp
+漂亮|piào liang||đẹp
 `;
 HSK_RAW[2] = `
 您|nín|nâm|ngài, ông bà (kính trọng)
@@ -374,7 +374,7 @@ HSK_RAW[2] = `
 得|de|đắc|(trợ từ bổ ngữ)
 着|zhe|trước|(trợ từ trạng thái)
 过|guo|quá|(trợ từ kinh nghiệm)
-吧|ba|ba|nhé, đi (trợ từ)
+吧|ba||nhé, đi (trợ từ)
 机场|jī chǎng|cơ trường|sân bay
 教室|jiào shì|giáo thất|phòng học
 房间|fáng jiān|phòng gian|căn phòng
@@ -406,7 +406,7 @@ HSK_RAW[2] = `
 牛奶|niú nǎi|ngưu nãi|sữa bò
 鸡蛋|jī dàn|kê đản|trứng gà
 西瓜|xī guā|tây qua|dưa hấu
-咖啡|kā fēi|già phi|cà phê
+咖啡|kā fēi||cà phê
 雪|xuě|tuyết|tuyết
 药|yào|dược|thuốc
 手机|shǒu jī|thủ cơ|điện thoại di động
@@ -423,7 +423,7 @@ HSK_RAW[2] = `
 事情|shì qing|sự tình|sự việc
 考试|kǎo shì|khảo thí|thi, kỳ thi
 票|piào|phiếu|vé
-意思|yì si|ý tư|ý nghĩa
+意思|yì si||ý nghĩa
 颜色|yán sè|nhan sắc|màu sắc
 铅笔|qiān bǐ|duyên bút|bút chì
 面条|miàn tiáo|miến điều|mì sợi
@@ -491,7 +491,7 @@ HSK_RAW[2] = `
 `;
 HSK_RAW[3] = `
 阿姨|ā yí|a di|cô, dì; người giúp việc
-啊|a|a|à, a (trợ từ cảm thán)
+啊|a||à, a (trợ từ cảm thán)
 矮|ǎi|ải|thấp, lùn
 安静|ān jìng|an tĩnh|yên tĩnh
 把|bǎ|bả|(giới từ 把); cái (lượng từ)
@@ -581,7 +581,7 @@ HSK_RAW[3] = `
 黄河|huáng hé|hoàng hà|sông Hoàng Hà
 回答|huí dá|hồi đáp|trả lời
 或者|huò zhě|hoặc giả|hoặc
-几乎|jī hū|kỷ hồ|hầu như
+几乎|jī hū|cơ hồ|hầu như
 机会|jī huì|cơ hội|cơ hội
 极|jí|cực|cực kỳ
 记得|jì de|ký đắc|nhớ
@@ -647,7 +647,7 @@ HSK_RAW[3] = `
 爬山|pá shān|ba sơn|leo núi
 盘子|pán zi|bàn tử|cái đĩa
 胖|pàng|bàn|béo
-啤酒|pí jiǔ|bì tửu|bia
+啤酒|pí jiǔ||bia
 皮鞋|pí xié|bì hài|giày da
 瓶子|píng zi|bình tử|cái chai
 其实|qí shí|kỳ thực|thực ra
@@ -713,7 +713,7 @@ HSK_RAW[3] = `
 校长|xiào zhǎng|hiệu trưởng|hiệu trưởng
 新闻|xīn wén|tân văn|tin tức
 新鲜|xīn xiān|tân tiên|tươi
-信用卡|xìn yòng kǎ|tín dụng tạp|thẻ tín dụng
+信用卡|xìn yòng kǎ||thẻ tín dụng
 熊猫|xióng māo|hùng miêu|gấu trúc
 需要|xū yào|nhu yếu|cần
 选择|xuǎn zé|tuyển trạch|lựa chọn
@@ -828,7 +828,7 @@ HSK_RAW[4] = `
 错误|cuò wù|thác ngộ|sai lầm
 答案|dá àn|đáp án|đáp án
 打招呼|dǎ zhāo hu|đả chiêu hô|chào hỏi
-打扮|dǎ ban|đả phẫn|trang điểm, ăn diện
+打扮|dǎ ban||trang điểm, ăn diện
 打扰|dǎ rǎo|đả nhiễu|làm phiền
 打印|dǎ yìn|đả ấn|in
 打折|dǎ zhé|đả chiết|giảm giá
@@ -893,13 +893,13 @@ HSK_RAW[4] = `
 干|gān|can|khô; (gàn) làm
 刚|gāng|cương|vừa mới
 高速公路|gāo sù gōng lù|cao tốc công lộ|đường cao tốc
-胳膊|gē bo|cách bạc|cánh tay
+胳膊|gē bo||cánh tay
 各|gè|các|các, mỗi
 公里|gōng lǐ|công lý|kilômét
 工资|gōng zī|công tư|tiền lương
 功夫|gōng fu|công phu|công phu; võ thuật
 共同|gòng tóng|cộng đồng|chung, cùng
-够|gòu|câu|đủ
+够|gòu||đủ
 购物|gòu wù|cấu vật|mua sắm
 估计|gū jì|cổ kế|ước tính, đoán
 鼓励|gǔ lì|cổ lệ|khích lệ
@@ -959,7 +959,7 @@ HSK_RAW[4] = `
 减少|jiǎn shǎo|giảm thiểu|giảm bớt
 建议|jiàn yì|kiến nghị|đề xuất, gợi ý
 将来|jiāng lái|tương lai|tương lai
-奖金|jiǎng jīn|thưởng kim|tiền thưởng
+奖金|jiǎng jīn|tưởng kim|tiền thưởng
 降低|jiàng dī|giáng đê|hạ thấp
 降落|jiàng luò|giáng lạc|hạ cánh
 交|jiāo|giao|nộp, giao; kết (bạn)
@@ -970,12 +970,12 @@ HSK_RAW[4] = `
 教授|jiào shòu|giáo thụ|giáo sư
 教育|jiào yù|giáo dục|giáo dục
 接受|jiē shòu|tiếp thụ|tiếp nhận
-接着|jiē zhe|tiếp trước|tiếp theo
+接着|jiē zhe||tiếp theo
 结果|jié guǒ|kết quả|kết quả
 节|jié|tiết|tiết (học); lễ
 节约|jié yuē|tiết ước|tiết kiệm
 解释|jiě shì|giải thích|giải thích
-尽管|jǐn guǎn|tận quản|mặc dù
+尽管|jǐn guǎn||mặc dù
 紧张|jǐn zhāng|khẩn trương|căng thẳng
 进行|jìn xíng|tiến hành|tiến hành
 禁止|jìn zhǐ|cấm chỉ|cấm
@@ -1160,7 +1160,7 @@ HSK_RAW[4] += `
 塑料袋|sù liào dài|tố liệu đại|túi ni-lông
 酸|suān|toan|chua
 随便|suí biàn|tùy tiện|tùy ý
-随着|suí zhe|tùy trước|cùng với
+随着|suí zhe||cùng với
 所有|suǒ yǒu|sở hữu|tất cả
 台|tái|đài|bục, đài; (lượng từ máy)
 抬|tái|đài|nâng, khiêng
@@ -1177,7 +1177,7 @@ HSK_RAW[4] += `
 提供|tí gōng|đề cung|cung cấp
 提前|tí qián|đề tiền|trước thời hạn
 提醒|tí xǐng|đề tỉnh|nhắc nhở
-填空|tián kòng|điền không|điền vào chỗ trống
+填空|tián kòng||điền vào chỗ trống
 条件|tiáo jiàn|điều kiện|điều kiện
 停|tíng|đình|dừng; đỗ
 挺|tǐng|đĩnh|khá, rất
@@ -1289,9 +1289,9 @@ HSK_RAW[4] += `
 云|yún|vân|mây
 允许|yǔn xǔ|duẫn hứa|cho phép
 杂志|zá zhì|tạp chí|tạp chí
-咱们|zán men|cha môn|chúng ta
+咱们|zán men||chúng ta
 暂时|zàn shí|tạm thời|tạm thời
-脏|zāng|tạng|bẩn
+脏|zāng||bẩn
 责任|zé rèn|trách nhiệm|trách nhiệm
 增加|zēng jiā|tăng gia|tăng thêm
 占线|zhàn xiàn|chiếm tuyến|máy bận

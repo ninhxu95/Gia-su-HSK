@@ -38,7 +38,7 @@ VIEWS.vocab = () => {
         <button class="wcard" data-word="${w.h}">
           <span class="dot ${wordStatus(w.h)}"></span>
           <div class="h">${rubyHTML(w.h, w.p, { speakable: false })}</div>
-          <div class="hv">${w.hv}</div><div class="n">${w.n}</div>
+          <div class="hv">${w.hv || ""}</div><div class="n">${w.n}</div>
           <div style="margin-top:8px"><span class="pill hsk">HSK ${w.l}</span> ${isDue(w.h) ? `<span class="pill due">đến hạn</span>` : ""}</div>
         </button>`).join("")}</div>
       ${list.length > lim ? `<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-more>Xem thêm ${Math.min(PAGE, list.length - lim)} từ (còn ${list.length - lim})</button></div>` : ""}
@@ -68,7 +68,7 @@ VIEWS.vocab_after = v => {
 const topicName = w => TOPICS.find(t => t.id === w.topic)?.ten || `Danh sách HSK ${w.l}`;
 function enrichPrompt(w) {
   return `${TUTOR}
-Hãy soạn thẻ học cho từ "${w.h}" (${flatPy(w.p)}, Hán Việt: ${w.hv}, nghĩa: ${w.n}, HSK ${w.l}).
+Hãy soạn thẻ học cho từ "${w.h}" (${flatPy(w.p)}${w.hv ? `, Hán Việt: ${w.hv}` : ""}, nghĩa: ${w.n}, HSK ${w.l}).
 Chỉ trả về JSON:
 {"vd": {"h": "một câu ví dụ ngắn, tự nhiên, chỉ dùng từ vựng từ HSK ${Math.max(w.l, 2)} trở xuống", "p": "pinyin của câu", "n": "nghĩa tiếng Việt"},
  "cum": ["2–3 cụm từ hay đi kèm, dạng: 中文 — nghĩa tiếng Việt"],
@@ -102,7 +102,7 @@ function openWord(h, focusPractice = false) {
       <div class="wd-tiles">${[...w.h].filter(isHan).map(c => `<button class="tzg" data-say="${c}" style="padding:0;cursor:pointer"><span>${c}</span></button>`).join("")}</div>
       <div>
         <div class="row"><span style="font-size:26px;font-weight:600">${pyHTML(w.p)}</span>${speakBtn(w.h)}</div>
-        <div class="small" style="color:var(--gold-ink);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:4px">Hán Việt: ${w.hv}</div>
+        ${w.hv ? `<div class="small" style="color:var(--gold-ink);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:4px">Hán Việt: ${w.hv}</div>` : ""}
         <div style="font-family:var(--display);font-size:22px;margin-top:2px">${w.n}</div>
         <div style="margin-top:8px"><span class="pill hsk">HSK ${w.l}</span> <span class="pill">${topicName(w)}</span>
           ${ws ? `<span class="pill ok">Hộp ôn ${ws.box}/${INTERVALS.length - 1} · ôn lại ${ws.due}</span>` : ""}</div>
@@ -138,7 +138,7 @@ function closeModal() { $("#modal")?.remove(); if (route === "vocab" || route ==
 function checkSentence(w) {
   const txt = $("#sentIn").value.trim();
   if (!txt) { toast("Bạn hãy viết một câu trước nhé."); return; }
-  aiRun($("#sentOut"), correctPrompt(`Học viên đặt câu với từ "${w.h}" (${flatPy(w.p)}, Hán Việt: ${w.hv}, nghĩa: ${w.n}).`, txt), r => {
+  aiRun($("#sentOut"), correctPrompt(`Học viên đặt câu với từ "${w.h}" (${flatPy(w.p)}${w.hv ? `, Hán Việt: ${w.hv}` : ""}, nghĩa: ${w.n}).`, txt), r => {
     logActivity("sentence"); skill("vocab", !!r.dung); logErrors(r.loi, `câu với 「${w.h}」`);
     return correctionHTML(r);
   });
@@ -183,12 +183,12 @@ function flashHTML() {
   const w = WORD[f.queue[f.i]];
   let front = "", back = "";
   const backFull = `<div class="zh-big">${rubyHTML(w.h, w.p, { speakable: false })}</div>
-      <div class="small" style="color:var(--gold-ink);font-weight:700;letter-spacing:.6px;text-transform:uppercase">${w.hv}</div>
+      <div class="small" style="color:var(--gold-ink);font-weight:700;letter-spacing:.6px;text-transform:uppercase">${w.hv || ""}</div>
       <div class="mean">${w.n}</div>
       ${w.vd ? `<div class="small ink2 zh" style="margin-top:10px">${esc(w.vd.h)}</div><div class="small muted">${esc(w.vd.n)}</div>` : ""}
       ${w.meo ? `<div class="small muted" style="margin-top:8px">💡 ${esc(w.meo)}</div>` : ""}`;
   if (f.mode === "h2n") { front = `<div class="zh-big" style="font-size:80px">${esc(w.h)}</div><div class="muted small">Nghĩa là gì? Đọc thế nào? Bấm để lật</div>`; back = backFull; }
-  if (f.mode === "n2h") { front = `<div class="mean">${w.n}</div><div class="small" style="color:var(--gold-ink);margin-top:6px">Hán Việt: ${w.hv}</div><div class="muted small" style="margin-top:14px">Hình dung chữ Hán trong đầu (hoặc viết ra giấy), rồi bấm để lật</div>`; back = backFull; }
+  if (f.mode === "n2h") { front = `<div class="mean">${w.n}</div>${w.hv ? `<div class="small" style="color:var(--gold-ink);margin-top:6px">Hán Việt: ${w.hv}</div>` : ""}<div class="muted small" style="margin-top:14px">Hình dung chữ Hán trong đầu (hoặc viết ra giấy), rồi bấm để lật</div>`; back = backFull; }
   if (f.mode === "listen") {
     if (!f.opts || f.optsFor !== w.h) { const same = ALL_WORDS.filter(x => x.h !== w.h && x.h.length === w.h.length); f.opts = shuffle([w, ...shuffle(same).slice(0, 3)]); f.optsFor = w.h; f.pick = null; }
     return `<div class="fc-wrap">

@@ -154,7 +154,7 @@ WRITING.chuhan = [
     { s:"好___不见！", p:"jiǔ", a:"久", n:"Lâu quá không gặp!" },
     { s:"这个菜好吃___了。", p:"jí", a:"极", n:"Món này ngon cực kỳ." },
     { s:"别___心，我没事。", p:"dān", a:"担", n:"Đừng lo, tôi không sao." },
-    { s:"我___了带钥匙。", p:"wàng", a:"忘", n:"Tôi quên mang chìa khóa." } ] }
+    { s:"我___了带钥匙。", p:"wàng", a:"忘", hv:"vong", n:"Tôi quên mang chìa khóa." } ] }
 ];
 
 /* ---------- Nói ---------- */

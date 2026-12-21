@@ -15,7 +15,7 @@ VIEWS.reading = () => {
     <div class="card stick">
       <p class="eyebrow">Bài đọc HSK ${R.lv} · bấm vào từ để xem nghĩa</p>
       <h3 style="font-family:var(--display);font-size:22px">${R.ten}</h3>
-      <div class="lookup">${tk ? `${speakBtn(tk[0])}<b class="zh" style="font-size:22px">${tk[0]}</b>${pyHTML(tk[1])}<span class="ink2">— ${esc(tk[2])}</span>
+      <div class="lookup">${tk ? `${speakBtn(tk[0])}<b class="zh" style="font-size:22px">${tk[0]}</b>${pyHTML(tk[1])}${(tk[3] || WORD[tk[0]]?.hv) ? `<span class="small" style="color:var(--gold-ink);font-weight:700">${esc(tk[3] || WORD[tk[0]].hv)}</span>` : ""}<span class="ink2">— ${esc(tk[2])}</span>
         ${WORD[tk[0]] ? `<button class="btn sm ghost" data-openw="${tk[0]}">Xem thẻ từ</button>` : ""}` : `<span class="muted small">👆 Bấm một từ trong bài để xem pinyin và nghĩa</span>`}</div>
       <div class="passage">${passage}</div>
       <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-say="${esc(R.t.map(t => typeof t === "string" ? t : t[0]).join(""))}">🔊 Nghe cả bài</button></div>
