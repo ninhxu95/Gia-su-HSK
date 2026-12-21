@@ -1,0 +1,118 @@
+# Cấu trúc dự án
+
+## Cây thư mục
+
+```
+CLAUDE.md                   quy tắc làm việc, đọc trước tiên
+.claude/settings.json       chặn git push, chặn đọc .env / .dev.vars (không sửa)
+huong-dan/
+  cau-truc.md               file này
+  du-lieu.md                định dạng dữ liệu, cách thêm từ / bài mới
+  deploy.md                 deploy Cloudflare Pages, kiểm tra sau deploy
+  viec-con-lai.md           lỗi và việc đã thấy nhưng chưa sửa
+tools/
+  kiem-tra-tach.mjs         script kiểm tra (xem mục Kiểm tra)
+  .goc/index.html           bản index.html gốc trước khi tách — chỉ có trên máy, không commit
+  .nhap/                    file nháp của subagent — không commit
+gia-su-hsk/
+  public/                   ← THƯ MỤC OUTPUT CỦA CLOUDFLARE PAGES (chỉ thư mục này được deploy)
+    index.html              chỉ có <head>, khung <body>, các thẻ <link> và <script src>
+    app.css                 toàn bộ giao diện (biến màu, sáng/tối, bố cục, từng trang, mobile)
+    data/
+      tu-vung.js            TOPICS (từ chi tiết theo chủ đề), LOOKALIKES, HSK_RAW[1..4]
+      phat-am.js            TONE_TABLE, INITIALS, FINALS, CONFUSABLE, SANDHI
+      ngu-phap.js           GRAMMAR, G12, G34; khối gộp G12 + G34 vào GRAMMAR, xếp theo cấp
+      ky-nang.js            WRITING, SPEAKING, LISTENING, READING; khối gắn lv + bài cho người mới
+    js/
+      loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
+                            S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
+                            toast, ôn từ (isDue, gradeWord), ghép câu (owHTML, orderCheck),
+                            speakSeq, NAV, VIEWS, go, render, câu hỏi Nghe/Đọc (questionHTML…),
+                            cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
+      gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
+                            correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
+      trang-chu.js          VIEWS.home, VIEWS.practice
+      phat-am.js            VIEWS.pinyin
+      tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
+      ngu-phap.js           VIEWS.grammar
+      noi.js                VIEWS.speaking
+      viet.js               VIEWS.writing, đoạn văn 5 bước
+      nghe.js               VIEWS.listening
+      doc.js                VIEWS.reading
+      tai-lieu.js           VIEWS.docs, HSK_DOCS, nút cài app (installEvt)
+      lo-trinh.js           VIEWS.roadmap, ROAD, currentStage, roadCardHTML
+      thi-thu.js            VIEWS.mock
+      tien-do.js            VIEWS.progress, sổ lỗi
+      khoi-dong.js          gắn nút thanh trên, nạp tiến độ, render() đầu tiên, checkAI(), register("/sw.js")
+    sw.js                   service worker (cache để chạy offline)
+    manifest.webmanifest    thông tin cài app (PWA)
+    icon.svg, icon-maskable.svg
+    apple-touch-icon.png    180×180, xuất từ icon-maskable.svg (phủ kín, iOS tự bo góc)
+```
+
+## Thứ tự nạp script (bắt buộc)
+
+Script thường (không `type="module"`): mọi file dùng chung một phạm vi toàn cục, nên mỗi tên `const`/`let`/`function` chỉ khai báo ở **một** file. Đường dẫn luôn tuyệt đối.
+
+| # | File | Cần có sẵn khi nạp |
+|---|---|---|
+| 1 | `/data/tu-vung.js` | — |
+| 2 | `/data/phat-am.js` | — |
+| 3 | `/data/ngu-phap.js` | — |
+| 4 | `/data/ky-nang.js` | — |
+| 5 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
+| 6 | `/js/gia-su-ai.js` | — |
+| 7–18 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE` |
+| 19 | `/js/khoi-dong.js` | tất cả file trên |
+
+Chỉ phần chạy ngay khi nạp (khai báo `const` tính từ dữ liệu, gán `VIEWS.x`) mới phụ thuộc thứ tự. Lời gọi hàm bên trong hàm chỉ chạy sau `khoi-dong.js`, lúc đó mọi file đã nạp xong.
+
+## File gọi chéo
+
+Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai báo ở file khác:
+
+| File | Dùng từ |
+|---|---|
+| `loi.js` | `gia-su-ai.js`: `aiUrl`, `aiKey`, `aiStatusHTML`, `updateTutor` |
+| `trang-chu.js` | `gia-su-ai.js`: `aiStatus`, `aiStatusHTML` · `lo-trinh.js`: `currentStage`, `roadCardHTML` · `tu-vung.js`: `openWord`, `startFlash` |
+| `tu-vung.js` | `gia-su-ai.js`: `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML` |
+| `ngu-phap.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `correctPrompt`, `correctionHTML` |
+| `noi.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `gradePrompt`, `gradeHTML` |
+| `viet.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML`, `gradePrompt`, `gradeHTML` |
+| `nghe.js` | `gia-su-ai.js`: `sentenceLine` |
+| `doc.js` | `tu-vung.js`: `openWord` |
+| `tai-lieu.js` | `gia-su-ai.js`: `checkAI`, `aiRun`, `aiConnectHTML`, `updateTutor` · `tu-vung.js`: `startFlash` |
+| `lo-trinh.js` | `gia-su-ai.js`: `updateTutor` · `tu-vung.js`: `startFlash` |
+| `tien-do.js` | `tu-vung.js`: `openWord`, `startFlash` |
+| `khoi-dong.js` | `gia-su-ai.js`: `checkAI`, `updateTutor` · `tu-vung.js`: `closeModal` |
+
+Đổi tên hay chuyển một hàm trong bảng này thì sửa mọi file đang gọi nó và cập nhật bảng.
+
+## Lưu trữ
+
+- Toàn bộ tiến độ nằm trong một khóa `localStorage`: `KEY = "giasu_hsk4_v1"` (`js/loi.js`).
+- `DEFAULT_STATE()` tạo trạng thái mặc định; `mergeState(saved)` gộp bản đã lưu vào mặc định. Thêm trường mới thì thêm vào `DEFAULT_STATE`, không đổi tên hay bỏ trường đã có.
+- Khóa AI người học dán vào nằm ở `S.settings.aiKey`, địa chỉ Worker ở `S.settings.aiUrl`. Không đổi tên hai trường này, không ghi khóa ra console.
+
+## Service worker
+
+- `sw.js`: lấy mạng trước, lưu bản dự phòng vào `CACHE`; mất mạng thì trả bản đã lưu, không có thì trả `/index.html`. `/api/` luôn đi qua mạng.
+- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v3`).
+- Không đưa file không tồn tại vào `SHELL`: `addAll` gặp 404 thì service worker cài hỏng.
+- Chỉ đăng ký khi trang chạy `https:` và không nằm trong khung xem trước, nên trên `http://127.0.0.1` không thử được offline. Thử trên link xem trước của Cloudflare.
+
+## Kiểm tra
+
+```bash
+node tools/kiem-tra-tach.mjs --cau-truc
+```
+
+Phải báo **ĐẠT**. Kiểm: `SHELL` khớp `index.html` và manifest, file nào cũng có, `khoi-dong.js` đăng ký `register("/sw.js")`, `public/` không có `.md`, `.dev.vars`, `.env`, `.wrangler`.
+
+`node tools/kiem-tra-tach.mjs` (không tham số, cần `tools/.goc/index.html`) chỉ dùng cho lần tách file: ghép các file lại so với bản gốc (HTML, CSS, đủ từng dòng JS, tên không trùng), rồi chạy thử cả hai bản trong Node với trình duyệt giả và tiến độ cũ giả lập, so dữ liệu, `VIEWS`, kiểu của mọi tên và trạng thái `S`. Sau khi đã sửa code hay dữ liệu thì bước 1–3 sẽ báo khác, đúng như mong đợi.
+
+Thử trên máy:
+
+```bash
+npx http-server gia-su-hsk/public -p 8765 -a 127.0.0.1 -c-1
+```
