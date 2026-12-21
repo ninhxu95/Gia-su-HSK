@@ -1,0 +1,86 @@
+/* Trang Tiến độ và sổ lỗi. */
+
+/* ============================================================
+   TIẾN ĐỘ
+   ============================================================ */
+const SKILL_LIST = [["pinyin", "Pinyin"], ["vocab", "Từ vựng"], ["grammar", "Ngữ pháp"], ["writing", "Viết"], ["speaking", "Nói"], ["listening", "Nghe"], ["reading", "Đọc"]];
+const MTYPE = { tone: ["Thanh điệu", "ty-tone"], char: ["Chữ Hán", "ty-char"], gram: ["Ngữ pháp", "ty-gram"] };
+
+VIEWS.progress = () => {
+  const mastered = Object.keys(S.words).filter(isMastered).length;
+  const totalMin = Object.values(S.days).reduce((a, d) => a + (d.min || 0), 0);
+  const studyDays = Object.values(S.days).filter(d => d.min + d.tone + d.review + d.newWords + d.sentence > 0).length;
+
+  const skills = SKILL_LIST.map(([k, n]) => {
+    const s = S.skills[k], pct = s.t ? Math.round(s.r / s.t * 100) : 0;
+    const locked = !s.t;
+    return `<div class="hbar-row ${locked ? "locked" : ""}" title="${n}: đúng ${s.r}/${s.t} lượt">
+      <span>${n}</span><div class="hbar-track">${s.t ? `<i style="width:${pct}%;background:var(--series-1)"></i>` : ""}</div>
+      <span class="v">${s.t ? pct + "%" : "—"}</span></div>`;
+  }).join("");
+
+  const levels = [1, 2, 3, 4].map(l => {
+    const ws = ALL_WORDS.filter(w => w.l === l), m = ws.filter(w => isMastered(w.h)).length, lr = ws.filter(w => S.words[w.h] && !isMastered(w.h)).length;
+    const tot = Math.max(ws.length, 1);
+    return `<div class="hbar-row" title="HSK ${l}: ${m} đã thuộc, ${lr} đang học, ${ws.length} từ trong bộ mẫu">
+      <span>HSK ${l}</span><div class="hbar-track">
+        ${m ? `<i style="width:${m / tot * 100}%;background:var(--series-1);border-radius:4px 0 0 4px"></i>` : ""}
+        ${lr ? `<i style="width:${lr / tot * 100}%;background:var(--series-1b)"></i>` : ""}</div>
+      <span class="v">${m}/${ws.length}</span></div>`;
+  }).join("");
+
+  const days7 = [...Array(7)].map((_, i) => { const dt = addDays(i - 6); return { dt, d: S.days[todayStr(dt)] || { min: 0 } }; });
+  const maxMin = Math.max(40, ...days7.map(x => x.d.min));
+  const cols = days7.map(({ dt, d }) => `<div class="col"><span class="tip">${dt.toLocaleDateString("vi-VN", { weekday: "short", day: "numeric", month: "numeric" })}: ${d.min} phút</span><i style="height:${d.min / maxMin * 100}%"></i></div>`).join("");
+
+  const filt = sub.mfilt || "all";
+  const ms = S.mistakes.filter(m => !m.fixed && (filt === "all" || m.type === filt));
+  const counts = Object.fromEntries(Object.keys(MTYPE).map(k => [k, S.mistakes.filter(m => !m.fixed && m.type === k).length]));
+
+  return `
+  <div class="grid g4">
+    <div class="card"><p class="eyebrow">Đã thuộc</p><div class="stat-n">${mastered}</div><div class="small muted">/ ${GOAL_WORDS} từ HSK 4</div></div>
+    <div class="card"><p class="eyebrow">Đang học</p><div class="stat-n">${Object.keys(S.words).length - mastered}</div><div class="small muted">từ trong vòng ôn</div></div>
+    <div class="card"><p class="eyebrow">Chuỗi</p><div class="stat-n streak-n">${S.streak.count}</div><div class="small muted">ngày liên tiếp · ${studyDays} ngày đã học</div></div>
+    <div class="card"><p class="eyebrow">Thời gian</p><div class="stat-n">${totalMin}</div><div class="small muted">phút tổng cộng</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Độ chính xác theo kỹ năng</h3><div class="small muted" style="margin-bottom:8px">Tỉ lệ trả lời đúng. Kỹ năng mờ là chưa luyện lần nào.</div><div class="viz">${skills}</div></div>
+    <div class="card"><h3>Số từ đã thuộc theo cấp HSK</h3><div class="small muted" style="margin-bottom:8px">Theo danh sách HSK 2.0 chính thức (${ALL_WORDS.length} từ)</div>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Đã thuộc</span><span><i style="background:var(--series-1b)"></i>Đang học</span></div>
+      <div class="viz">${levels}</div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><div class="row"><h3>Thời gian học 7 ngày qua</h3><span class="spacer"></span><span class="small muted">phút / ngày</span></div>
+    <div class="viz" style="margin-top:22px"><div class="cols">${cols}
+      <div class="target-line" style="bottom:${30 / maxMin * 100}%"><span>mục tiêu 30′</span></div></div>
+    <div class="col-labels">${days7.map(({ dt }) => `<span>${["CN", "T2", "T3", "T4", "T5", "T6", "T7"][dt.getDay()]}</span>`).join("")}</div></div>
+  </div>
+  <h2 class="sec">Sổ lỗi hay mắc</h2>
+  <div class="card">
+    <div class="row">
+      <div class="seg"><button data-mf="all" class="${filt === "all" ? "on" : ""}">Tất cả</button>
+        ${Object.entries(MTYPE).map(([k, [n]]) => `<button data-mf="${k}" class="${filt === k ? "on" : ""}">${n} (${counts[k]})</button>`).join("")}</div>
+      <span class="spacer"></span>
+      <button class="btn sm seal" data-revmist>Ôn chữ hay quên</button>
+      <button class="btn sm ghost" data-revtone>Luyện lại thanh sai</button>
+    </div>
+    <div style="margin-top:10px">${ms.length ? ms.slice(0, 60).map(m => `
+      <div class="mist"><span class="ty ${MTYPE[m.type][1]}">${MTYPE[m.type][0]}</span>
+        <div style="flex:1;min-width:0"><b class="zh" style="font-size:17px">${esc(m.item)}</b> ${m.count > 1 ? `<span class="pill due">×${m.count}</span>` : ""}
+          <div class="small ink2">${esc(m.detail)}</div><div class="small muted">${m.date}</div></div>
+        ${[...m.item].some(isHan) && m.item.length <= 4 ? speakBtn(m.item) : ""}
+        ${WORD[m.item] ? `<button class="btn sm ghost" data-openw="${esc(m.item)}">Xem</button>` : ""}
+        <button class="btn sm ghost" data-fix="${m.id}" title="Đánh dấu đã nhớ">✓ Đã nhớ</button></div>`).join("") :
+      `<div class="empty">Chưa có lỗi nào ở mục này. Lỗi khi luyện thanh, ôn flashcard hoặc đặt câu sẽ tự động vào đây.</div>`}</div>
+  </div>
+  <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn sm ghost" data-reset>Xóa toàn bộ tiến độ</button></div>`;
+};
+VIEWS.progress_after = v => {
+  v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; render(); });
+  v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (m) m.fixed = true; Store.save(); render(); });
+  v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
+  v.querySelector("[data-revmist]").onclick = () => startFlash("mistakes");
+  v.querySelector("[data-revtone]").onclick = () => { sub.quiz = { mode: "four", n: 0, ok: 0 }; go("pinyin", { ptab: "quiz" }); };
+  v.querySelector("[data-reset]").onclick = () => { if (confirm("Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được.")) { const st = S.settings; S = DEFAULT_STATE(); S.settings = st; Store.save(); render(); } };
+};
+

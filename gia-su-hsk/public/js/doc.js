@@ -1,0 +1,45 @@
+/* Trang Đọc. */
+
+/* ---------- Đọc ---------- */
+VIEWS.reading = () => {
+  const list = byLv(READING), R = list.find(x => x.id === sub.rid) || list[0];
+  sub.rd = sub.rd && sub.rd.id === R.id ? sub.rd : { id: R.id, ans: {}, done: false, tok: null, score: 0 };
+  const st = sub.rd, tk = st.tok != null ? R.t[st.tok] : null;
+  const oi = R.qs.findIndex(q => q.k === "order"), okey = `r-${R.id}-order`;
+  if (oi >= 0) OW_CHECK[okey] = ans => { const ok = ans.every((v, i) => v === i); if (!sub.ow[okey].tried) { sub.ow[okey].tried = true; skill("reading", ok); }
+    return { ok, msg: ok ? "✓ Đúng thứ tự." : "Chưa đúng, đọc lại bài xem câu nào đến trước nhé." }; };
+  const passage = R.t.map((t, i) => typeof t === "string" ? `<span class="punct">${t}</span>` :
+    `<button class="tok ${st.tok === i ? "on" : ""}" data-tok="${i}">${rubyHTML(t[0], t[1], { speakable: false })}</button>`).join("");
+  return lvBarHTML() + lessonChips(list, R, "rid") + `
+  <div class="grid g2" style="margin-top:16px;align-items:start">
+    <div class="card stick">
+      <p class="eyebrow">Bài đọc HSK ${R.lv} · bấm vào từ để xem nghĩa</p>
+      <h3 style="font-family:var(--display);font-size:22px">${R.ten}</h3>
+      <div class="lookup">${tk ? `${speakBtn(tk[0])}<b class="zh" style="font-size:22px">${tk[0]}</b>${pyHTML(tk[1])}<span class="ink2">— ${esc(tk[2])}</span>
+        ${WORD[tk[0]] ? `<button class="btn sm ghost" data-openw="${tk[0]}">Xem thẻ từ</button>` : ""}` : `<span class="muted small">👆 Bấm một từ trong bài để xem pinyin và nghĩa</span>`}</div>
+      <div class="passage">${passage}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-say="${esc(R.t.map(t => typeof t === "string" ? t : t[0]).join(""))}">🔊 Nghe cả bài</button></div>
+      ${st.done ? `<div class="info-block"><p class="eyebrow">Bản dịch</p><div class="small ink2">${esc(R.dich)}</div></div>` : ""}
+    </div>
+    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk">${st.score}/${R.qs.length}</span>` : ""}</div>
+      ${R.qs.map((q, i) => q.k === "order" ? `<div class="qbox"><div class="small muted">${esc(q.q.n)}</div><div style="margin-top:8px">${owHTML(okey, q.s, {})}</div>
+          ${st.done ? `<div class="small ink2">${esc(q.gt)}</div>` : ""}</div>` : questionHTML(q, `${R.id}-${i}`, st)).join("")}
+      <div class="row" style="margin-top:14px">${st.done ? `<button class="btn ghost" id="rdRedo">Làm lại bài này</button>` : `<button class="btn seal" id="rdSubmit">Nộp bài</button>`}</div>
+    </div>
+  </div>`;
+};
+VIEWS.reading_after = v => {
+  const R = READING.find(x => x.id === sub.rd.id), st = sub.rd, okey = `r-${R.id}-order`;
+  v.querySelectorAll("[data-rid]").forEach(b => b.onclick = () => { sub.rid = b.dataset.rid; render(); });
+  v.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { st.tok = +b.dataset.tok; render(); speak(R.t[st.tok][0]); });
+  v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
+  bindQuestions(v, st);
+  const sb = v.querySelector("#rdSubmit");
+  if (sb) sb.onclick = () => {
+    if (R.qs.some((q, i) => q.k !== "order" && st.ans[`${R.id}-${i}`] == null)) return toast("Bạn còn câu chưa trả lời.");
+    st.score = scoreQuestions(R.qs, st, "reading", i => `${R.id}-${i}`, `Bài đọc "${R.ten}"`) + (sub.ow?.[okey]?.res === "ok" ? 1 : 0);
+    st.done = true; S.done[R.id] = st.score; logActivity("sk_reading"); render();
+  };
+  const rd = v.querySelector("#rdRedo"); if (rd) rd.onclick = () => { sub.rd = null; if (sub.ow) delete sub.ow[okey]; render(); };
+};
+

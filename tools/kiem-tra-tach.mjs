@@ -105,13 +105,14 @@ function chayThu(doan, tenKhaiBao) {
     try { new vm.Script(d.code, { filename: d.f }).runInContext(ctx); }
     catch (e) { loiChay.push(`${d.f}: ${e && e.message}`); }
   }
-  const anh = vm.runInContext(`JSON.stringify({
+  // Script hỏng giữa chừng thì tên khai báo sau chỗ hỏng kẹt ở trạng thái chưa khởi tạo: typeof cũng ném lỗi.
+  const anh = vm.runInContext(`try { JSON.stringify({
     VIEWS: Object.keys(typeof VIEWS === 'object' ? VIEWS : {}).sort(),
     kieu: ${JSON.stringify(tenKhaiBao)}.map((t) => { try { return t + ':' + eval('typeof ' + t); } catch (e) { return t + ':lỗi ' + e.message; } }),
     du_lieu: [typeof ALL_WORDS, typeof GRAMMAR].includes('undefined') ? null :
       { ALL_WORDS, GRAMMAR, WRITING, SPEAKING, LISTENING, READING, NAV, ROAD: ROAD.map((r) => r.steps ? r.steps().length : 0),
         HSK_DOCS, TONE_BANK, TUTOR, KEY, S }
-  })`, ctx);
+  }) } catch (e) { JSON.stringify({ VIEWS: [], kieu: [], du_lieu: null, loi: e.message }) }`, ctx);
   return { loiChay, anh, kho };
 }
 
@@ -198,7 +199,9 @@ if (a.anh === b.anh) ok(`chạy thử: dữ liệu, ${JSON.parse(b.anh).VIEWS.le
 else {
   const x = JSON.parse(a.anh), y = JSON.parse(b.anh);
   for (const k of Object.keys(x)) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) sai(`chạy thử: ${k} khác bản gốc`);
-  x.kieu.forEach((t, i) => t !== y.kieu[i] && sai(`  gốc ${t} — mới ${y.kieu[i]}`));
+  const khacKieu = x.kieu.filter((t, i) => t !== y.kieu[i]);
+  khacKieu.slice(0, 10).forEach((t) => console.log(`      gốc ${t} — mới ${y.kieu[x.kieu.indexOf(t)]}`));
+  if (khacKieu.length > 10) console.log(`      … tổng ${khacKieu.length} tên khác kiểu`);
 }
 const S = JSON.parse(b.anh).du_lieu?.S;
 if (S?.settings?.level === 2 && S.words?.['我']?.box === 2) ok('đọc được tiến độ cũ đã lưu dưới khóa giasu_hsk4_v1');
