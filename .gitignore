@@ -3,3 +3,7 @@ tools/.nhap/
 .dev.vars
 .env
 .DS_Store
+.dev.vars.*
+.env.*
+.wrangler/
+node_modules/
