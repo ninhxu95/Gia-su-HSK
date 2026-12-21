@@ -10,8 +10,8 @@ const SKILL_OF_DAY = {
 };
 function skillOfDay() { const n = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5); return SKILL_ROUTES[n % SKILL_ROUTES.length]; }
 function tasksToday() {
-  const d = today(), due = dueList().length, sk = skillOfDay(), so = SKILL_OF_DAY[sk], skNav = NAV.find(n => n.id === sk);
-  const review = { ic: "复", ten: "Ôn từ đến hạn", mo: due ? `Còn ${due} từ cần ôn hôm nay` : "Không còn từ đến hạn. Tuyệt!", phut: 6, cur: due === 0 ? Math.max(d.review, 1) : d.review, goal: due === 0 ? Math.max(d.review, 1) : Math.min(15, d.review + due), go: () => startFlash("due") };
+  const d = today(), due = reviewQueue().length, sk = skillOfDay(), so = SKILL_OF_DAY[sk], skNav = NAV.find(n => n.id === sk);
+  const review = { ic: "复", ten: "Ôn hôm nay", mo: due ? `Còn ${due} thẻ cần ôn (từ và sổ lỗi)` : "Không còn gì đến hạn. Tuyệt!", phut: 6, cur: due === 0 ? Math.max(d.review, 1) : d.review, goal: due === 0 ? Math.max(d.review, 1) : Math.min(15, d.review + due), go: () => { delete sub.rv; go("review"); } };
   /* Người mới (chặng phát âm): phần lớn thời gian cho pinyin, từ mới ít và dễ */
   if (currentStage().lv === 0) {
     const pyTab = ["table", "pairs", "sandhi"][new Date().getDate() % 3];
