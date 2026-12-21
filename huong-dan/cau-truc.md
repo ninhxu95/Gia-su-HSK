@@ -24,6 +24,7 @@ gia-su-hsk/
       phat-am.js            TONE_TABLE, INITIALS, FINALS, CONFUSABLE, SANDHI
       ngu-phap.js           GRAMMAR, G12, G34; khối gộp G12 + G34 vào GRAMMAR, xếp theo cấp
       ky-nang.js            WRITING, SPEAKING, LISTENING, READING; khối gắn lv + bài cho người mới
+      loi-chao.js           LOI_CHAO: lời chào đầu trang chủ (câu chung + câu theo buổi)
     js/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
@@ -32,7 +33,7 @@ gia-su-hsk/
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
-      trang-chu.js          VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks), VIEWS.practice
+      trang-chu.js          VIEWS.home (lời chào: pickGreeting, greetHTML; buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks), VIEWS.practice
       phat-am.js            VIEWS.pinyin
       tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
       ngu-phap.js           VIEWS.grammar
@@ -62,10 +63,11 @@ Script thường (không `type="module"`): mọi file dùng chung một phạm v
 | 2 | `/data/phat-am.js` | — |
 | 3 | `/data/ngu-phap.js` | — |
 | 4 | `/data/ky-nang.js` | — |
-| 5 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
-| 6 | `/js/gia-su-ai.js` | — |
-| 7–19 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` → `on-tap.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE` |
-| 20 | `/js/khoi-dong.js` | tất cả file trên |
+| 5 | `/data/loi-chao.js` | — |
+| 6 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
+| 7 | `/js/gia-su-ai.js` | — |
+| 8–20 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` → `on-tap.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE` |
+| 21 | `/js/khoi-dong.js` | tất cả file trên |
 
 Chỉ phần chạy ngay khi nạp (khai báo `const` tính từ dữ liệu, gán `VIEWS.x`) mới phụ thuộc thứ tự. Lời gọi hàm bên trong hàm chỉ chạy sau `khoi-dong.js`, lúc đó mọi file đã nạp xong.
 
@@ -97,13 +99,14 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - `DEFAULT_STATE()` tạo trạng thái mặc định; `mergeState(saved)` gộp bản đã lưu vào mặc định. Thêm trường mới thì thêm vào `DEFAULT_STATE`, không đổi tên hay bỏ trường đã có.
 - Lịch ôn: từ ở `S.words[h]` (`box`, `due`); mục sổ lỗi có thêm `box`, `due` ngay trên mục (mục cũ chưa có thì coi như đến hạn hôm nay, lên hộp `MASTER_BOX` thì tự `fixed = true`). Cả hai dùng chung `INTERVALS`.
 - Buổi học mỗi ngày: số phút người học chọn ở `S.settings.dailyMin` (10 / 15 / 20, mặc định 15; người dùng cũ được `mergeState` điền). Ba bước: ôn, rồi từ mới theo cấp (còn ở chặng phát âm của Lộ trình, `currentStage().lv === 0`, thì thay bằng 10 câu nghe đoán thanh), rồi 1 lượt nghe hoặc nói. Mỗi bước tính xong theo bộ đếm trong ngày `S.days[ngày]`: `review`, `newWords` hoặc `tone`, `sk_listening` / `sk_speaking`. Mục "Làm thêm" bỏ các việc trùng với buổi học. Đổi số thẻ / số từ mỗi mức ở `SESSION_SIZE` (`js/trang-chu.js`).
+- Lời chào đầu trang chủ: chọn một lần mỗi lần mở app (`greetI` trong `js/trang-chu.js`, vẽ lại trang chủ không đổi câu), nút "Đổi câu" chọn câu khác. Khung giờ (`buoiOf`): sáng 5–11h, trưa 11–14h, tối 18–22h, khuya 22–5h; trong khung có câu riêng thì 50% câu của khung, 50% câu chung, ngoài khung chỉ câu chung. Không lặp câu vừa hiện: chỉ số lưu ở `S.lastGreeting` (mặc định `null`, người dùng cũ được `mergeState` điền). Mỗi khung chỉ có 1 câu riêng nên mở liên tục trong cùng khung thì câu riêng hiện khoảng 1/3 số lần. Bấm chữ Hán đọc câu qua `data-say` → `speak`.
 - Chuỗi ngày học: `S.streak` (`last`, `count`), tăng trong `logActivity`. Hiển thị qua `streakNow()`: quá một ngày không học thì hiện 0.
 - Khóa AI người học dán vào nằm ở `S.settings.aiKey`, địa chỉ Worker ở `S.settings.aiUrl`. Không đổi tên hai trường này, không ghi khóa ra console.
 
 ## Service worker
 
 - `sw.js`: lấy mạng trước, lưu bản dự phòng vào `CACHE`; mất mạng thì trả bản đã lưu, không có thì trả `/index.html`. `/api/` luôn đi qua mạng.
-- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v4`).
+- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v5`).
 - Không đưa file không tồn tại vào `SHELL`: `addAll` gặp 404 thì service worker cài hỏng.
 - Chỉ đăng ký khi trang chạy `https:` và không nằm trong khung xem trước, nên trên `http://127.0.0.1` không thử được offline. Thử trên link xem trước của Cloudflare.
 

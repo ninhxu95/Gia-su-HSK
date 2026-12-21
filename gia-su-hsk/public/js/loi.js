@@ -38,6 +38,7 @@ const DEFAULT_STATE = () => ({
   road: {},          // bước lộ trình học viên tự đánh dấu xong
   done: {},          // bài đã hoàn thành: "g-<id>" ngữ pháp, id bài nghe/đọc → điểm
   mock: {},          // điểm thi thử cao nhất (%) theo cấp
+  lastGreeting: null, // chỉ số câu LOI_CHAO vừa hiện, để lần mở sau không lặp
   skills: { pinyin: { r: 0, t: 0 }, vocab: { r: 0, t: 0 }, grammar: { r: 0, t: 0 }, writing: { r: 0, t: 0 }, speaking: { r: 0, t: 0 }, listening: { r: 0, t: 0 }, reading: { r: 0, t: 0 } }
 });
 let S = DEFAULT_STATE();

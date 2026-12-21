@@ -58,6 +58,11 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 - `READING`: `{ id, ten, chu, t:[[chữ, pinyin, nghĩa, hv?] | "dấu câu"], … }` (phần tử thứ 4 là âm Hán Việt, tùy chọn; không có thì lấy `WORD[chữ].hv`, hiện ở ô tra chữ); câu hỏi `mc`, `tf`, `word`, `order`.
 - Khối cuối file gắn `lv` cho bài cũ và `unshift` bài cho người mới. Bài mới thêm vào cuối danh sách tương ứng, không chèn giữa.
 
+## Lời chào — `data/loi-chao.js`
+
+- `LOI_CHAO`: `[{ zh, py, vi, buoi }]`. `buoi: null` là câu chung (dùng mọi lúc); `"sang"`, `"trua"`, `"toi"`, `"khuya"` là câu theo khung giờ (khung giờ ở `buoiOf`, `js/trang-chu.js`).
+- `S.lastGreeting` lưu **chỉ số** câu vừa hiện: chỉ thêm câu vào cuối, không xóa hay đổi thứ tự (đổi thì chỉ lệch một lần chống lặp, không mất tiến độ).
+
 ## Tiến độ lưu theo gì
 
 | Trường trong `S` | Khóa |
@@ -68,5 +73,6 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `drafts` | `id` đề đoạn văn |
 | `road` | `id` bước lộ trình |
 | `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
+| `lastGreeting` | chỉ số trong `LOI_CHAO` |
 
 Đổi một khóa trong bảng là người học mất phần tiến độ đó.
