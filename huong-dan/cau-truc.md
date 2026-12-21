@@ -31,7 +31,7 @@ gia-su-hsk/
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
-      trang-chu.js          VIEWS.home, VIEWS.practice
+      trang-chu.js          VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks), VIEWS.practice
       phat-am.js            VIEWS.pinyin
       tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
       ngu-phap.js           VIEWS.grammar
@@ -75,7 +75,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 | File | Dùng từ |
 |---|---|
 | `loi.js` | `gia-su-ai.js`: `aiUrl`, `aiKey`, `aiStatusHTML`, `updateTutor` |
-| `trang-chu.js` | `gia-su-ai.js`: `aiStatus`, `aiStatusHTML` · `lo-trinh.js`: `currentStage`, `roadCardHTML` · `tu-vung.js`: `openWord`, `startFlash` · `on-tap.js`: `reviewQueue` |
+| `trang-chu.js` | `gia-su-ai.js`: `aiStatus`, `aiStatusHTML` · `lo-trinh.js`: `currentStage`, `roadCardHTML` · `tu-vung.js`: `openWord`, `startFlash` · `on-tap.js`: `reviewQueue`, `newRv` |
 | `tu-vung.js` | `gia-su-ai.js`: `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML` |
 | `ngu-phap.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `correctPrompt`, `correctionHTML` |
 | `noi.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `gradePrompt`, `gradeHTML` |
@@ -95,6 +95,8 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Toàn bộ tiến độ nằm trong một khóa `localStorage`: `KEY = "giasu_hsk4_v1"` (`js/loi.js`).
 - `DEFAULT_STATE()` tạo trạng thái mặc định; `mergeState(saved)` gộp bản đã lưu vào mặc định. Thêm trường mới thì thêm vào `DEFAULT_STATE`, không đổi tên hay bỏ trường đã có.
 - Lịch ôn: từ ở `S.words[h]` (`box`, `due`); mục sổ lỗi có thêm `box`, `due` ngay trên mục (mục cũ chưa có thì coi như đến hạn hôm nay, lên hộp `MASTER_BOX` thì tự `fixed = true`). Cả hai dùng chung `INTERVALS`.
+- Buổi học mỗi ngày: số phút người học chọn ở `S.settings.dailyMin` (10 / 15 / 20, mặc định 15; người dùng cũ được `mergeState` điền). Mỗi bước tính xong theo bộ đếm trong ngày `S.days[ngày]`: `review`, `newWords`, `sk_listening` / `sk_speaking`. Đổi số thẻ / số từ mỗi mức ở `SESSION_SIZE` (`js/trang-chu.js`).
+- Chuỗi ngày học: `S.streak` (`last`, `count`), tăng trong `logActivity`. Hiển thị qua `streakNow()`: quá một ngày không học thì hiện 0.
 - Khóa AI người học dán vào nằm ở `S.settings.aiKey`, địa chỉ Worker ở `S.settings.aiUrl`. Không đổi tên hai trường này, không ghi khóa ra console.
 
 ## Service worker
