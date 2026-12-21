@@ -1,0 +1,70 @@
+# Dữ liệu
+
+Dữ liệu nằm trong `gia-su-hsk/public/data/*.js`, là các hằng JavaScript thường. Thứ tự nạp và file nào dùng gì: `huong-dan/cau-truc.md`.
+
+## Quy ước chung
+
+- **Pinyin có dấu thanh, tách từng âm tiết bằng dấu cách**, số âm tiết = số chữ Hán (không tính dấu câu), để hiện pinyin trên từng chữ: `"jiè shào"` cho `介绍`. Không đổi sang pinyin số (`jie4`) hay ngược lại.
+- Chữ Hán giản thể. Nghĩa và giải thích bằng tiếng Việt.
+- `l` / `lv` = cấp HSK (1–4), theo danh sách HSK 2.0 (`LV_GOAL`: 150 / 300 / 600 / 1200 từ cộng dồn).
+- **Không đổi `id` hay chữ Hán của mục đã có, không đổi thứ tự bài**: tiến độ lưu theo đó (xem bảng cuối).
+
+## Từ vựng — `data/tu-vung.js`
+
+**`HSK_RAW[1..4]`**: danh sách từ, mỗi dòng một từ, các trường cách nhau bằng `|`:
+
+```
+chữ Hán|pinyin|âm Hán Việt|nghĩa
+介绍|jiè shào|giới thiệu|giới thiệu
+```
+
+`HSK_RAW[4]` có hai đoạn (`=` rồi `+=`). Thêm từ: thêm dòng vào đúng cấp.
+
+**`TOPICS`**: từ chi tiết theo chủ đề. Từ trùng chữ với `HSK_RAW` thì bản trong `TOPICS` được giữ.
+
+```js
+{ id: "banthan", ten: "Bản thân & gia đình", icon: "家", words: [
+  { h:"介绍", p:"jiè shào", hv:"giới thiệu", n:"giới thiệu", l:2,
+    vd:{ h:"câu ví dụ", p:"pinyin câu", n:"nghĩa câu" },
+    cum:["自我介绍 — tự giới thiệu"],   // cụm hay đi kèm
+    bo:"介 = 人 (người) + …",           // tách bộ thủ
+    meo:"mẹo nhớ" } ] }
+```
+
+**`LOOKALIKES`**: cặp chữ dễ nhầm.
+
+## Phát âm — `data/phat-am.js`
+
+`TONE_TABLE` (bảng 4 thanh, chữ đại diện để máy đọc), `INITIALS`, `FINALS`, `CONFUSABLE` (cặp âm dễ nhầm), `SANDHI` (biến điệu).
+
+## Ngữ pháp — `data/ngu-phap.js`
+
+`GRAMMAR` (8 bài gốc, gán cấp bằng `LV_OF`), `G12` (HSK 1–2), `G34` (HSK 3–4). Khối cuối file gộp `G12`, `G34` vào `GRAMMAR` rồi xếp theo cấp.
+
+```js
+{ id:"shi", lv:1, ten:"Câu chữ 是", tag:"是", ct:"A + 是 + B",
+  gt:"giải thích (được dùng HTML <b>)", luu:["lưu ý"],
+  vd:[{ h, p, n }],
+  bt:[{ words:["mảnh", …], dap:"đáp án", alt:["đáp án khác cũng đúng"] }] }
+```
+
+## Kỹ năng — `data/ky-nang.js`
+
+- `WRITING.sapxep` / `tranh` / `doan` / `chuhan`: đề viết. `sapxep`: `{ id, ten, items:[{ words, dap }] }`; `chuhan`: `{ id, lv, ten, items:[{ s:"câu có ___", p, a, n }] }`; `doan`: `{ id, ten, de, … }`.
+- `SPEAKING`: `{ chu, q:{ h, p, n }, tu:[…] }`.
+- `LISTENING`: `{ id, ten, chu, lines:[{ ai:"nam"|"nu", h, p, n }], … }`; câu hỏi `mc` (chọn đáp án) hoặc `fill` (điền từ).
+- `READING`: `{ id, ten, chu, t:[[chữ, pinyin, nghĩa] | "dấu câu"], … }`; câu hỏi `mc`, `tf`, `word`, `order`.
+- Khối cuối file gắn `lv` cho bài cũ và `unshift` bài cho người mới. Bài mới thêm vào cuối danh sách tương ứng, không chèn giữa.
+
+## Tiến độ lưu theo gì
+
+| Trường trong `S` | Khóa |
+|---|---|
+| `words` | chữ Hán (`h`) |
+| `extra` | chữ Hán (thẻ từ gia sư AI soạn) |
+| `done` | `"g-" + id` bài ngữ pháp; `id` bài nghe / đọc |
+| `drafts` | `id` đề đoạn văn |
+| `road` | `id` bước lộ trình |
+| `mistakes` | `item` (chữ, câu) |
+
+Đổi một khóa trong bảng là người học mất phần tiến độ đó.
