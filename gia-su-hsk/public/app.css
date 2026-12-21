@@ -139,17 +139,6 @@ rt{font-family:var(--ui);font-size:.42em;letter-spacing:0;font-weight:500;user-s
 .tzg span{position:relative;z-index:1;font-family:var(--zh-serif)}
 
 /* ---------- Home ---------- */
-/* Lời chào đầu trang chủ: hiện dần từng dòng; câu dài xuống dòng cân, không tràn khung */
-.greet{text-align:center;max-width:760px;margin:0 auto 22px}
-.greet>*{animation:greetIn .9s ease both}
-.greet>:nth-child(2){animation-delay:.15s} .greet>:nth-child(3){animation-delay:.3s} .greet>:nth-child(4){animation-delay:.45s}
-@keyframes greetIn{from{opacity:0;transform:translateY(6px)}}
-.greet-zh{border:0;background:none;padding:0;color:var(--ink);font-size:30px;line-height:1.45;font-weight:700;cursor:pointer;text-wrap:balance;overflow-wrap:anywhere}
-.greet-py{font-size:15px;color:var(--ink-2);margin-top:6px;text-wrap:balance;overflow-wrap:anywhere}
-.greet-vi{font-size:13px;color:var(--muted);margin-top:4px;text-wrap:balance}
-.greet .btn{margin-top:10px}
-@media (max-width:600px){.greet-zh{font-size:23px}}
-@media (prefers-reduced-motion:reduce){.greet>*{animation:none}}
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
 .hero-main{position:relative;overflow:hidden;background:var(--hero);color:#fff;border:0}
 .hero-main .big-zh{position:absolute;right:-10px;bottom:-40px;font-family:var(--zh-serif);font-size:210px;line-height:1;opacity:.08;font-weight:700}
@@ -219,6 +208,35 @@ rt{font-family:var(--ui);font-size:.42em;letter-spacing:0;font-weight:500;user-s
 @keyframes fade{from{opacity:0}}
 .modal{background:var(--card);border-radius:24px;max-width:720px;width:100%;max-height:calc(100vh - 40px);overflow:auto;padding:26px;position:relative;animation:rise .25s}
 .xbtn{position:absolute;top:14px;right:14px;border:0;background:var(--line-2);width:34px;height:34px;border-radius:50%;font-size:18px}
+/* Lời chào khi mở app: popup dùng khung modal chung; màu nhấn --ga / nền --gs theo buổi (b-chung/sang/trua/toi/khuya) */
+.greet-bg{background:rgba(20,14,8,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal.greet-pop{--ga:#E8708F;--gs:#FFD9E3;--pop:#fff;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"txt art";max-width:780px;padding:0;
+  background:var(--pop);border-radius:30px;box-shadow:0 30px 60px -20px rgba(20,14,8,.45);animation:greetPop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.greet-pop.b-sang{--ga:#E9B949;--gs:#FFF1C2} .greet-pop.b-trua{--ga:#F08C6A;--gs:#FFDCCB}
+.greet-pop.b-toi{--ga:#B566C4;--gs:#F2D6F2} .greet-pop.b-khuya{--ga:#4F64B0;--gs:#D6DEF6}
+[data-theme="dark"] .greet-pop{--pop:#2B2438}
+@keyframes greetPop{from{opacity:0;transform:scale(.9)}}
+.greet-pop .xbtn{z-index:2;background:rgba(255,255,255,.7);color:#2D2327}
+.greet-txt{grid-area:txt;padding:38px 34px 32px;display:flex;flex-direction:column;align-items:flex-start}
+.greet-when{margin:0 0 12px;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--ga) 70%,var(--ink))}
+.greet-zh{border:0;background:none;padding:0;text-align:inherit;color:var(--ink);font-size:30px;line-height:1.4;font-weight:800;cursor:pointer;text-wrap:balance;overflow-wrap:anywhere}
+.greet-py{font-size:15px;color:var(--ink-2);margin-top:10px;text-wrap:balance;overflow-wrap:anywhere}
+.greet-vi{font-size:14px;color:var(--muted);margin-top:6px;text-wrap:balance}
+.greet-go{margin-top:24px;background:var(--seal);color:#fff;box-shadow:0 8px 18px -8px var(--seal)}
+.greet-art{grid-area:art;position:relative;overflow:hidden;min-height:320px;display:grid;place-items:center;background:linear-gradient(160deg,var(--gs) 0%,var(--ga) 100%)}
+[data-theme="dark"] .greet-art{background:linear-gradient(160deg,color-mix(in srgb,var(--ga) 45%,#2B2438) 0%,color-mix(in srgb,var(--ga) 80%,#2B2438) 100%)}
+.greet-ic{font-size:120px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.15));animation:greetBob 2.4s ease-in-out infinite}
+@keyframes greetBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) scale(1.04)}}
+.greet-art .fly{position:absolute;font-style:normal;color:#fff;opacity:.85;line-height:1;animation:greetFly 4.5s ease-in infinite}
+.fly.f0{left:14%;bottom:12%;font-size:18px} .fly.f1{left:30%;bottom:28%;font-size:12px;animation-delay:1.2s} .fly.f2{left:78%;bottom:16%;font-size:22px;animation-delay:.6s}
+.fly.f3{left:84%;bottom:52%;font-size:14px;animation-delay:2.4s} .fly.f4{left:58%;bottom:8%;font-size:14px;animation-delay:3s} .fly.f5{left:20%;bottom:60%;font-size:16px;animation-delay:1.8s}
+@keyframes greetFly{0%{transform:translateY(0) scale(.8);opacity:0}20%{opacity:.9}100%{transform:translateY(-160px) scale(1.1);opacity:0}}
+@media (max-width:600px){
+  .modal.greet-pop{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "txt";max-width:90vw;border-radius:26px}
+  .greet-art{min-height:180px} .greet-ic{font-size:92px}
+  .greet-txt{padding:22px 20px 24px;align-items:center;text-align:center} .greet-zh{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){.greet-pop,.greet-ic,.greet-art .fly{animation:none}}
 .wd-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
 .wd-tiles{display:flex;gap:6px}
 .wd-tiles .tzg{width:84px}.wd-tiles .tzg span{font-size:56px}

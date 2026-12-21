@@ -81,24 +81,39 @@ const TIPS = [
   () => `<b>不</b> đọc <b>bú</b> trước thanh 4: 不是 bú shì, 不去 bú qù.`,
   () => `<b>己 / 已 / 巳</b>: hở hẳn · hở một nửa · khép kín. Kỷ (mình) · Dĩ (đã) · Tỵ.`
 ];
-/* ---------- Lời chào đầu trang chủ: chọn một lần mỗi lần mở app, không lặp câu của lần trước ---------- */
+/* ---------- Lời chào (popup khi mở app): chọn câu theo buổi, không lặp câu của lần mở trước ---------- */
 const buoiOf = h => h >= 5 && h < 11 ? "sang" : h >= 11 && h < 14 ? "trua" : h >= 18 && h < 22 ? "toi" : h >= 22 || h < 5 ? "khuya" : null;
+const chaoBuoi = (h = new Date().getHours()) => h < 11 ? "Chào buổi sáng" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
 function pickGreeting(now = new Date()) {
-  const b = buoiOf(now.getHours()), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting);
-  const rieng = con.filter(i => LOI_CHAO[i].buoi === b), chung = con.filter(i => LOI_CHAO[i].buoi === null);
-  S.lastGreeting = pick(rieng.length && Math.random() < 0.5 ? rieng : chung); // trong khung có câu riêng: 50/50
+  if (!LOI_CHAO.length) return null;
+  const b = buoiOf(now.getHours()), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting); // lastGreeting quá số câu thì không bỏ câu nào
+  const rieng = con.filter(i => b && LOI_CHAO[i].buoi === b), chung = con.filter(i => !LOI_CHAO[i].buoi);
+  // trong buổi có câu riêng: 50/50; thiếu câu chung thì lấy câu bất kỳ còn lại; chỉ có 1 câu thì đành lặp
+  S.lastGreeting = pick(rieng.length && Math.random() < 0.5 ? rieng : chung.length ? chung : con.length ? con : [0]);
   Store.save();
   return S.lastGreeting;
 }
-let greetI = null;
-function greetHTML() {
-  const g = LOI_CHAO[greetI];
-  return `<button class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${esc(g.zh)}</button>
-    <div class="greet-py">${esc(g.py)}</div><div class="greet-vi">${esc(g.vi)}</div>
-    <button class="btn sm ghost" data-greet>↻ Đổi câu</button>`;
+function showGreeting() {
+  const i = pickGreeting(); if (i === null) return;
+  const g = LOI_CHAO[i], d = new Date();
+  closeModal();
+  const bg = document.createElement("div"); bg.className = "modal-bg greet-bg"; bg.id = "modal";
+  bg.innerHTML = `<div class="modal greet-pop b-${esc(g.buoi || "chung")}" role="dialog" aria-modal="true" aria-labelledby="greetZh">
+    <button class="xbtn" data-close aria-label="Đóng">✕</button>
+    <div class="greet-art" aria-hidden="true"><span class="greet-ic">${esc(g.icon || "💕")}</span>${["♥", "✦", "♥", "✦", "♥", "✦"].map((c, k) => `<i class="fly f${k}">${c}</i>`).join("")}</div>
+    <div class="greet-txt">
+      <p class="greet-when">${chaoBuoi()} · ${d.toLocaleDateString("vi-VN", { weekday: "long" })}, ${d.getDate()}/${d.getMonth() + 1}</p>
+      <button id="greetZh" class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${esc(g.zh)}</button>
+      <div class="greet-py">${esc(g.py)}</div>
+      <div class="greet-vi">${esc(g.vi)}</div>
+      <button class="btn greet-go" data-close>Vào học thôi 💕</button>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
+  bg.querySelector(".greet-go").focus();
 }
 VIEWS.home = () => {
-  if (greetI === null) greetI = pickGreeting();
   const L = curLv(), goalW = LV_GOAL[L], mastered = Object.keys(S.words).filter(h => isMastered(h) && WORD[h]?.l <= L).length;
   const learning = Object.keys(S.words).length;
   const d = today(), steps = sessionSteps(), extra = extraTasks(), M = S.settings.dailyMin;
@@ -106,14 +121,11 @@ VIEWS.home = () => {
   const week = [...Array(7)].map((_, i) => { const dt = addDays(i - 6); const k = todayStr(dt); const x = S.days[k];
     const on = x && (x.tone + x.review + x.newWords + x.sentence + x.min) > 0;
     return `<i class="${on ? "on" : ""} ${i === 6 ? "today" : ""}" title="${k}">${["CN","T2","T3","T4","T5","T6","T7"][dt.getDay()]}</i>`; }).join("");
-  const hour = new Date().getHours();
-  const greet = hour < 11 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
   return `
-  <div class="greet">${greetHTML()}</div>
   <div class="hero">
     <div class="card hero-main">
       <div class="big-zh">加油</div>
-      <p class="eyebrow">${greet} · ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <p class="eyebrow">${chaoBuoi()} · ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</p>
       <h2>Hôm nay mình học ${d.min} / ${M} phút</h2>
       <div class="ink2" style="color:inherit;opacity:.75">Buổi học: xong ${doneN}/${steps.length} bước. ${doneN === steps.length ? "Xong hết rồi, 太棒了！" : "Từng chút một, mỗi ngày."}</div>
       <div class="ringwrap">
@@ -152,8 +164,6 @@ function skillCards() {
 }
 VIEWS.practice = () => skillCards() + `<div class="grid g2" style="margin-top:18px"><button class="card skill-card" data-go="roadmap"><span class="ic">路</span><h3>Lộ trình học</h3><div class="small muted">Từ phát âm đến HSK 4, từng bước</div></button><button class="card skill-card" data-go="mock"><span class="ic">考</span><h3>Thi thử HSK ${curLv()}</h3><div class="small muted">${S.mock[curLv()] ? `Cao nhất ${S.mock[curLv()]}%` : "10 câu theo cấp"}</div></button></div>` + `<button class="card skill-card" data-go="docs" style="margin-top:18px;width:100%"><span class="ic">册</span><h3>Tài liệu HSK 1–4</h3><div class="small muted">Cấu trúc đề, ngữ pháp trọng tâm, từ theo cấp, cài app</div></button>`;
 VIEWS.home_after = v => {
-  const gr = v.querySelector(".greet");
-  gr.onclick = e => { if (e.target.closest("[data-greet]")) { greetI = pickGreeting(); gr.innerHTML = greetHTML(); } };
   v.querySelectorAll("[data-task]").forEach(b => b.onclick = () => extraTasks()[+b.dataset.task].go());
   v.querySelectorAll("[data-sess]").forEach(b => b.onclick = () => sessionSteps()[+b.dataset.sess].go());
   v.querySelectorAll("[data-dmin]").forEach(b => b.onclick = () => { S.settings.dailyMin = +b.dataset.dmin; Store.save(); render(); });
