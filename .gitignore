@@ -1,0 +1,5 @@
+tools/.goc/
+tools/.nhap/
+.dev.vars
+.env
+.DS_Store
