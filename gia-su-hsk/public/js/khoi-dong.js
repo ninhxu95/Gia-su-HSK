@@ -19,4 +19,4 @@ Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && Object.assign(WORD[
 document.body.classList.toggle("framed", IN_FRAME);
 updateTutor(); render(); checkAI();
 
-if ("serviceWorker" in navigator && location.protocol === "https:" && !IN_FRAME) navigator.serviceWorker.register("./sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:" && !IN_FRAME) navigator.serviceWorker.register("/sw.js").catch(() => {});
