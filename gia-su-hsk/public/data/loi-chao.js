@@ -9,6 +9,7 @@
      vi   câu tiếng Việt
      buoi null = câu chung, hiện mọi lúc; hoặc câu theo buổi:
           "sang" (5–11h) · "trua" (11–14h) · "toi" (18–22h) · "khuya" (22–5h)
+          (14–18h là buổi chiều: chưa có câu riêng nên hiện câu chung)
           Trong buổi có câu riêng: nửa số lần chọn câu của buổi, nửa còn lại chọn câu chung.
      icon một emoji hiện to trong popup; bỏ trống ("" hoặc không ghi) thì dùng 💕
 

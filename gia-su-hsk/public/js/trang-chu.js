@@ -82,35 +82,67 @@ const TIPS = [
   () => `<b>己 / 已 / 巳</b>: hở hẳn · hở một nửa · khép kín. Kỷ (mình) · Dĩ (đã) · Tỵ.`
 ];
 /* ---------- Lời chào (popup khi mở app): chọn câu theo buổi, không lặp câu của lần mở trước ---------- */
-const buoiOf = h => h >= 5 && h < 11 ? "sang" : h >= 11 && h < 14 ? "trua" : h >= 18 && h < 22 ? "toi" : h >= 22 || h < 5 ? "khuya" : null;
-const chaoBuoi = (h = new Date().getHours()) => h < 11 ? "Chào buổi sáng" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+/* Buổi theo giờ máy người dùng lúc gọi (không lưu): dòng chào, nhóm câu và màu nhấn đều dùng hàm này */
+function buoiCua(d) {
+  const h = d.getHours();
+  return h >= 5 && h < 11 ? "sang" : h >= 11 && h < 14 ? "trua" : h >= 14 && h < 18 ? "chieu" : h >= 18 && h < 22 ? "toi" : "khuya";
+}
+const CHAO = { sang: "Chào buổi sáng", trua: "Chào buổi trưa", chieu: "Chào buổi chiều", toi: "Chào buổi tối", khuya: "Chào buổi khuya" };
+const chaoBuoi = (d = new Date()) => CHAO[buoiCua(d)];
+const ngayThu = d => `${d.toLocaleDateString("vi-VN", { weekday: "long" })}, ${d.getDate()}/${d.getMonth() + 1}`;
 function pickGreeting(now = new Date()) {
   if (!LOI_CHAO.length) return null;
-  const b = buoiOf(now.getHours()), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting); // lastGreeting quá số câu thì không bỏ câu nào
-  const rieng = con.filter(i => b && LOI_CHAO[i].buoi === b), chung = con.filter(i => !LOI_CHAO[i].buoi);
+  const b = buoiCua(now), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting); // lastGreeting quá số câu thì không bỏ câu nào
+  const rieng = con.filter(i => LOI_CHAO[i].buoi === b), chung = con.filter(i => !LOI_CHAO[i].buoi); // chiều chưa có câu riêng → câu chung
   // trong buổi có câu riêng: 50/50; thiếu câu chung thì lấy câu bất kỳ còn lại; chỉ có 1 câu thì đành lặp
   S.lastGreeting = pick(rieng.length && Math.random() < 0.5 ? rieng : chung.length ? chung : con.length ? con : [0]);
   Store.save();
   return S.lastGreeting;
 }
-function showGreeting() {
-  const i = pickGreeting(); if (i === null) return;
-  const g = LOI_CHAO[i], d = new Date();
-  closeModal();
-  const bg = document.createElement("div"); bg.className = "modal-bg greet-bg"; bg.id = "modal";
-  bg.innerHTML = `<div class="modal greet-pop b-${esc(g.buoi || "chung")}" role="dialog" aria-modal="true" aria-labelledby="greetZh">
-    <button class="xbtn" data-close aria-label="Đóng">✕</button>
-    <div class="greet-art" aria-hidden="true"><span class="greet-ic">${esc(g.icon || "💕")}</span>${["♥", "✦", "♥", "✦", "♥", "✦"].map((c, k) => `<i class="fly f${k}">${c}</i>`).join("")}</div>
+const GREET_STICKER = { sang: "☁️", trua: "🌼", chieu: "🍃", toi: "🌆", khuya: "⭐" };
+const motionOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function greetCardHTML(g, d) {
+  const zh = esc(g.zh).replace(/清香/g, `<span class="greet-hl">清香</span>`), st = GREET_STICKER[buoiCua(d)];
+  return `<div class="greet-art" aria-hidden="true"><span class="greet-blob"></span><span class="greet-ic">${esc(g.icon || "💕")}</span>
+      ${[0, 1, 2].map(k => `<i class="stk s${k}">${st}</i>`).join("")}${["♥", "✦", "♥", "♥", "✦", "♥", "✦", "♥"].map((c, k) => `<i class="fly f${k}">${c}</i>`).join("")}</div>
     <div class="greet-txt">
-      <p class="greet-when">${chaoBuoi()} · ${d.toLocaleDateString("vi-VN", { weekday: "long" })}, ${d.getDate()}/${d.getMonth() + 1}</p>
-      <button id="greetZh" class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${esc(g.zh)}</button>
+      <p id="greetWhen" class="greet-when">${chaoBuoi(d)} · ${ngayThu(d)}</p>
+      <button id="greetZh" class="greet-zh zhs" data-say="${esc(g.zh)}" title="Bấm để nghe" lang="zh-CN">${zh}<span class="greet-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
       <div class="greet-py">${esc(g.py)}</div>
       <div class="greet-vi">${esc(g.vi)}</div>
-      <button class="btn greet-go" data-close>Vào học thôi 💕</button>
-    </div>
+      <div class="greet-acts"><button class="btn greet-go" data-greet-go>Vào học thôi 💕</button></div>
+    </div>`;
+}
+function showGreeting() {
+  const i = pickGreeting(); if (i === null) return;
+  closeModal();
+  const d = new Date(), bg = document.createElement("div"); bg.className = "modal-bg greet-bg"; bg.id = "modal";
+  bg.innerHTML = `<div class="modal greet-pop b-${buoiCua(d)}" role="dialog" aria-modal="true" aria-labelledby="greetWhen" aria-describedby="greetZh">
+    <i class="greet-tape t1" aria-hidden="true"></i><i class="greet-tape t2" aria-hidden="true"></i>
+    <button class="xbtn" data-close aria-label="Đóng">✕</button>
+    <div class="greet-card">${greetCardHTML(LOI_CHAO[i], d)}</div>
+    <div class="greet-burst" aria-hidden="true"></div>
   </div>`;
   document.body.appendChild(bg);
-  bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
+  let busy = false;
+  bg.onclick = e => {
+    if (e.target === bg || e.target.closest("[data-close]")) return closeModal();
+    const zh = e.target.closest(".greet-zh");
+    if (zh && "speechSynthesis" in window) { // nảy chữ + sóng âm đến khi đọc xong (speak do khoi-dong.js gọi qua data-say)
+      zh.classList.add("noi");
+      setTimeout(function tat() { if (speechSynthesis.speaking) setTimeout(tat, 300); else zh.classList.remove("noi"); }, 900);
+    }
+    if (busy) return;
+    const go = e.target.closest("[data-greet-go]");
+    if (go) { // bung chùm tim từ nút rồi mới đóng
+      if (!motionOK()) return closeModal();
+      busy = true;
+      const r = go.getBoundingClientRect(), p = bg.querySelector(".greet-pop").getBoundingClientRect(), burst = bg.querySelector(".greet-burst");
+      burst.innerHTML = [...Array(14)].map((_, k) => { const a = k / 14 * 2 * Math.PI, dist = 50 + Math.random() * 50;
+        return `<i style="left:${r.left - p.left + r.width / 2}px;top:${r.top - p.top + r.height / 2}px;--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 30}px">${k % 3 ? "♥" : "💕"}</i>`; }).join("");
+      setTimeout(() => bg.isConnected && closeModal(), 600); // đã đóng bằng Esc/✕ trong lúc bung tim thì thôi
+    }
+  };
   bg.querySelector(".greet-go").focus();
 }
 VIEWS.home = () => {

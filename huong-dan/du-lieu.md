@@ -61,7 +61,7 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 ## Thêm lời chào — `data/loi-chao.js`
 
 - Chép câu mẫu ở đầu file, dán vào **cuối** `LOI_CHAO`, sửa nội dung. Không cần sửa code: app tự đếm số câu.
-- Mỗi câu: `{ zh, py, vi, buoi, icon }`. `icon` là một emoji hiện to trong ô minh họa của popup; bỏ trống thì dùng 💕. `buoi: null` là câu chung (dùng mọi lúc); `"sang"`, `"trua"`, `"toi"`, `"khuya"` là câu theo khung giờ (khung giờ ở `buoiOf`, `js/trang-chu.js`).
+- Mỗi câu: `{ zh, py, vi, buoi, icon }`. `icon` là một emoji hiện to trong ô minh họa của popup; bỏ trống thì dùng 💕. `buoi: null` là câu chung (dùng mọi lúc); `"sang"`, `"trua"`, `"toi"`, `"khuya"` là câu theo buổi (giờ của từng buổi ở `buoiCua`, `js/trang-chu.js`). Buổi chiều (14:00–17:59) chưa có câu riêng nên chỉ hiện câu chung; muốn có thì thêm câu `buoi: "chieu"`, không cần sửa code.
 - `S.lastGreeting` lưu **chỉ số** câu vừa hiện: chỉ thêm câu vào cuối, không xóa hay đổi thứ tự (đổi thì chỉ lệch một lần chống lặp, không mất tiến độ). Chỉ số vượt quá số câu thì app bỏ qua.
 
 ## Tiến độ lưu theo gì
