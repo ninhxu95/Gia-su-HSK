@@ -31,6 +31,34 @@ function tasksToday() {
     { ic: skNav.ic, ten: so.ten, mo: `Kỹ năng hôm nay · ${so.mo}`, phut: 8, cur: d["sk_" + sk] || 0, goal: so.goal, go: () => go(sk) }
   ];
 }
+/* ---------- Buổi học mỗi ngày: chọn 10/15/20 phút → ôn SRS, từ mới theo cấp, 1 lượt nghe hoặc nói ---------- */
+const SESSION_SIZE = { 10: { rv: 10, nw: 3, p: [3, 3, 4] }, 15: { rv: 15, nw: 5, p: [5, 5, 5] }, 20: { rv: 20, nw: 8, p: [7, 7, 6] } };
+function sessionSteps() {
+  const d = today(), z = SESSION_SIZE[S.settings.dailyMin] || SESSION_SIZE[15], due = reviewQueue().length;
+  const rvGoal = due ? Math.min(z.rv, d.review + due) : Math.max(d.review, 1), rvCur = due ? d.review : rvGoal;
+  const speakDay = aiStatus.state === "ready" && new Date().getDate() % 2 === 1; // nói cần gia sư AI chấm; chưa kết nối thì luôn nghe
+  return [
+    { ic: "复", ten: "Ôn hôm nay", mo: due ? `Ôn ${rvGoal} thẻ từ và sổ lỗi` : "Không còn gì đến hạn", phut: z.p[0], cur: rvCur, goal: rvGoal,
+      go: () => { sub.rv = newRv(rvCur >= rvGoal ? Infinity : rvGoal - rvCur); go("review"); } },
+    { ic: "新", ten: `Học ${z.nw} từ mới HSK ${curLv()}`, mo: "Từ mới theo cấp đang học, kèm mẹo nhớ chữ", phut: z.p[1], cur: d.newWords, goal: z.nw,
+      go: () => { sub.lv = 0; sub.newN = Math.max(1, z.nw - d.newWords); startFlash("new"); } },
+    speakDay ? { ic: "说", ten: "Nói: trả lời 1 câu hỏi", mo: "Câu hỏi theo cấp, gia sư AI nhận xét", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("speaking") }
+      : { ic: "听", ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("listening") }
+  ];
+}
+const extraTasks = () => tasksToday().filter(t => t.ic !== "复"); // ôn đã có trong buổi học
+function taskHTML(t, attr) {
+  const done = t.cur >= t.goal;
+  return `<div class="task ${done ? "done" : ""}">
+        <div class="num">${done ? "✓" : t.ic}</div>
+        <div style="flex:1;min-width:0">
+          <h3>${t.ten}</h3><div class="small muted">${t.mo} · ${t.phut} phút</div>
+          <div class="bar"><i style="width:${Math.min(100, t.cur / t.goal * 100)}%"></i></div>
+        </div>
+        <button class="btn sm ${done ? "ghost" : "seal"}" ${attr}>${done ? "Làm thêm" : "Bắt đầu"}</button>
+      </div>`;
+}
+
 function recentWord() {
   const learned = Object.entries(S.words).sort((a, b) => (b[1].seen || "").localeCompare(a[1].seen || ""));
   return learned.length ? WORD[learned[0][0]] : ALL_WORDS[0];
@@ -53,8 +81,8 @@ const TIPS = [
 VIEWS.home = () => {
   const L = curLv(), goalW = LV_GOAL[L], mastered = Object.keys(S.words).filter(h => isMastered(h) && WORD[h]?.l <= L).length;
   const learning = Object.keys(S.words).length;
-  const d = today(), tasks = tasksToday();
-  const doneN = tasks.filter(t => t.cur >= t.goal).length;
+  const d = today(), steps = sessionSteps(), extra = extraTasks(), M = S.settings.dailyMin;
+  const doneN = steps.filter(t => t.cur >= t.goal).length, nextI = steps.findIndex(t => t.cur < t.goal);
   const week = [...Array(7)].map((_, i) => { const dt = addDays(i - 6); const k = todayStr(dt); const x = S.days[k];
     const on = x && (x.tone + x.review + x.newWords + x.sentence + x.min) > 0;
     return `<i class="${on ? "on" : ""} ${i === 6 ? "today" : ""}" title="${k}">${["CN","T2","T3","T4","T5","T6","T7"][dt.getDay()]}</i>`; }).join("");
@@ -65,8 +93,8 @@ VIEWS.home = () => {
     <div class="card hero-main">
       <div class="big-zh">加油</div>
       <p class="eyebrow">${greet} · ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</p>
-      <h2>Hôm nay mình học ${d.min} / 30 phút</h2>
-      <div class="ink2" style="color:inherit;opacity:.75">Hoàn thành ${doneN}/${tasks.length} việc. ${doneN === tasks.length ? "Xong hết rồi, 太棒了！" : "Từng chút một, mỗi ngày."}</div>
+      <h2>Hôm nay mình học ${d.min} / ${M} phút</h2>
+      <div class="ink2" style="color:inherit;opacity:.75">Buổi học: xong ${doneN}/${steps.length} bước. ${doneN === steps.length ? "Xong hết rồi, 太棒了！" : "Từng chút một, mỗi ngày."}</div>
       <div class="ringwrap">
         ${ringSVG(mastered / goalW, `Tiến độ HSK ${L}`, `HSK ${L}`)}
         <div>
@@ -78,7 +106,7 @@ VIEWS.home = () => {
     </div>
     <div class="card">
       <p class="eyebrow">Chuỗi ngày học</p>
-      <div class="row"><div class="stat-n streak-n">${S.streak.count}</div><div class="ink2">ngày liên tiếp<br><span class="small muted">${S.streak.last === todayStr() ? "Hôm nay đã giữ chuỗi ✓" : "Học 1 bài để giữ chuỗi"}</span></div></div>
+      <div class="row"><div class="stat-n streak-n">${streakNow()}</div><div class="ink2">ngày liên tiếp<br><span class="small muted">${S.streak.last === todayStr() ? "Hôm nay đã giữ chuỗi ✓" : "Học 1 bài để giữ chuỗi"}</span></div></div>
       <div class="streak-dots">${week}</div>
       <div class="info-block small ink2"><p class="eyebrow">Mẹo hôm nay</p>${TIPS[new Date().getDate() % TIPS.length]()}</div>
     </div>
@@ -86,18 +114,13 @@ VIEWS.home = () => {
   ${["nourl", "nokey", "offline"].includes(aiStatus.state) ? `<button class="card row" data-go="docs" style="margin-top:18px;width:100%;text-align:left;gap:12px">${aiStatusHTML()}<span class="spacer"></span><span class="small" style="color:var(--seal-ink);font-weight:600">Kết nối ngay →</span></button>` : ""}
   <div style="margin-top:18px">${lvBarHTML("Bài học và gia sư AI theo cấp này")}</div>
   ${roadCardHTML()}
-  <h2 class="sec">Việc hôm nay <span class="muted small" style="font-family:var(--ui);font-weight:500">· khoảng 30 phút</span></h2>
-  <div class="grid g2">
-    ${tasks.map((t, i) => { const done = t.cur >= t.goal; return `
-      <div class="task ${done ? "done" : ""}">
-        <div class="num">${done ? "✓" : t.ic}</div>
-        <div style="flex:1;min-width:0">
-          <h3>${t.ten}</h3><div class="small muted">${t.mo} · ${t.phut} phút</div>
-          <div class="bar"><i style="width:${Math.min(100, t.cur / t.goal * 100)}%"></i></div>
-        </div>
-        <button class="btn sm ${done ? "ghost" : "seal"}" data-task="${i}">${done ? "Làm thêm" : "Bắt đầu"}</button>
-      </div>`; }).join("")}
-  </div>
+  <div class="row" style="margin-top:28px"><h2 class="sec" style="margin:0">Buổi học hôm nay</h2><span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Số phút mỗi ngày">${[10, 15, 20].map(m => `<button data-dmin="${m}" class="${m === M ? "on" : ""}" aria-pressed="${m === M}">${m} phút</button>`).join("")}</div></div>
+  <div class="grid g2" style="margin-top:12px">${steps.map((t, i) => taskHTML(t, `data-sess="${i}"`)).join("")}</div>
+  <div style="text-align:center;margin-top:14px">${nextI < 0 ? `<span class="pill ok">Xong buổi học hôm nay ✓</span>`
+    : `<button class="btn seal" data-sess="${nextI}">${doneN ? `Tiếp tục buổi học · bước ${nextI + 1}/${steps.length}` : "Bắt đầu buổi học"}</button>`}</div>
+  <h2 class="sec">Làm thêm nếu còn thời gian</h2>
+  <div class="grid g2">${extra.map((t, i) => taskHTML(t, `data-task="${i}"`)).join("")}</div>
   <h2 class="sec">Luyện kỹ năng</h2>
   ${skillCards()}`;
 };
@@ -107,5 +130,9 @@ function skillCards() {
       <div class="bar"><i style="width:${s.t ? s.r / s.t * 100 : 0}%"></i></div><div class="small ink2" style="margin-top:4px">${s.t ? `Đúng ${Math.round(s.r / s.t * 100)}% · ${s.t} lượt` : "Chưa luyện"}</div></button>`; }).join("")}</div>`;
 }
 VIEWS.practice = () => skillCards() + `<div class="grid g2" style="margin-top:18px"><button class="card skill-card" data-go="roadmap"><span class="ic">路</span><h3>Lộ trình học</h3><div class="small muted">Từ phát âm đến HSK 4, từng bước</div></button><button class="card skill-card" data-go="mock"><span class="ic">考</span><h3>Thi thử HSK ${curLv()}</h3><div class="small muted">${S.mock[curLv()] ? `Cao nhất ${S.mock[curLv()]}%` : "10 câu theo cấp"}</div></button></div>` + `<button class="card skill-card" data-go="docs" style="margin-top:18px;width:100%"><span class="ic">册</span><h3>Tài liệu HSK 1–4</h3><div class="small muted">Cấu trúc đề, ngữ pháp trọng tâm, từ theo cấp, cài app</div></button>`;
-VIEWS.home_after = v => v.querySelectorAll("[data-task]").forEach(b => b.onclick = () => tasksToday()[+b.dataset.task].go());
+VIEWS.home_after = v => {
+  v.querySelectorAll("[data-task]").forEach(b => b.onclick = () => extraTasks()[+b.dataset.task].go());
+  v.querySelectorAll("[data-sess]").forEach(b => b.onclick = () => sessionSteps()[+b.dataset.sess].go());
+  v.querySelectorAll("[data-dmin]").forEach(b => b.onclick = () => { S.settings.dailyMin = +b.dataset.dmin; Store.save(); render(); });
+};
 

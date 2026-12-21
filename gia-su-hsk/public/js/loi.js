@@ -28,7 +28,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const DEFAULT_STATE = () => ({
-  settings: { pinyin: true, color: true, rate: 0.8, theme: "light", aiUrl: "", aiKey: "", level: 1 },
+  settings: { pinyin: true, color: true, rate: 0.8, theme: "light", aiUrl: "", aiKey: "", level: 1, dailyMin: 15 },
   streak: { last: null, count: 0 },
   days: {},          // "YYYY-MM-DD": { min, tone, review, newWords, sentence }
   words: {},         // 汉字: { box, due, right, wrong, seen }
@@ -75,6 +75,8 @@ function logActivity(field, n = 1) {
   }
   Store.save();
 }
+/* Chuỗi đang giữ: học hôm nay hoặc hôm qua; bỏ quá một ngày thì hiện 0 (bản lưu chỉ đổi khi học lại) */
+const streakNow = () => [todayStr(), todayStr(addDays(-1))].includes(S.streak.last) ? S.streak.count : 0;
 function skill(name, ok) { S.skills[name].t++; if (ok) S.skills[name].r++; Store.save(); }
 function addMistake(type, item, detail) {
   const ex = S.mistakes.find(m => m.type === type && m.item === item && !m.fixed);

@@ -149,7 +149,7 @@ const FC_MODES = [["h2n", "Chữ → nghĩa"], ["n2h", "Nghĩa → chữ"], ["li
 function startFlash(scope) {
   let q = [];
   if (scope === "due") q = dueList().map(w => w.h).slice(0, 20);
-  if (scope === "new") q = newList().slice(0, 5).map(w => w.h);
+  if (scope === "new") { q = newList().slice(0, sub.newN || 5).map(w => w.h); delete sub.newN; } // newN: buổi học hôm nay đặt
   if (scope === "topic") q = filteredWords().map(w => w.h).slice(0, 40);
   if (scope === "mistakes") q = [...new Set(S.mistakes.filter(m => !m.fixed && WORD[m.item]).map(m => m.item))];
   if (!q.length) {

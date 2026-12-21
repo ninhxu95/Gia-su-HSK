@@ -41,7 +41,7 @@ VIEWS.progress = () => {
   <div class="grid g4">
     <div class="card"><p class="eyebrow">Đã thuộc</p><div class="stat-n">${mastered}</div><div class="small muted">/ ${GOAL_WORDS} từ HSK 4</div></div>
     <div class="card"><p class="eyebrow">Đang học</p><div class="stat-n">${Object.keys(S.words).length - mastered}</div><div class="small muted">từ trong vòng ôn</div></div>
-    <div class="card"><p class="eyebrow">Chuỗi</p><div class="stat-n streak-n">${S.streak.count}</div><div class="small muted">ngày liên tiếp · ${studyDays} ngày đã học</div></div>
+    <div class="card"><p class="eyebrow">Chuỗi</p><div class="stat-n streak-n">${streakNow()}</div><div class="small muted">ngày liên tiếp · ${studyDays} ngày đã học</div></div>
     <div class="card"><p class="eyebrow">Thời gian</p><div class="stat-n">${totalMin}</div><div class="small muted">phút tổng cộng</div></div>
   </div>
   <div class="grid g2" style="margin-top:18px">
@@ -52,7 +52,7 @@ VIEWS.progress = () => {
   </div>
   <div class="card" style="margin-top:18px"><div class="row"><h3>Thời gian học 7 ngày qua</h3><span class="spacer"></span><span class="small muted">phút / ngày</span></div>
     <div class="viz" style="margin-top:22px"><div class="cols">${cols}
-      <div class="target-line" style="bottom:${30 / maxMin * 100}%"><span>mục tiêu 30′</span></div></div>
+      <div class="target-line" style="bottom:${S.settings.dailyMin / maxMin * 100}%"><span>mục tiêu ${S.settings.dailyMin}′</span></div></div>
     <div class="col-labels">${days7.map(({ dt }) => `<span>${["CN", "T2", "T3", "T4", "T5", "T6", "T7"][dt.getDay()]}</span>`).join("")}</div></div>
   </div>
   <h2 class="sec">Sổ lỗi hay mắc</h2>

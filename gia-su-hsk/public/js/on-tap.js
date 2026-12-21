@@ -9,6 +9,8 @@ function reviewQueue() {
   return shuffle([...words, ...mists]);
 }
 
+const newRv = (max = Infinity) => ({ queue: reviewQueue().slice(0, max), i: 0, flip: false, again: {}, stats: [0, 0, 0] });
+
 function rvGrade(g) {
   const r = sub.rv, it = r.queue[r.i];
   if (it.h) {
@@ -25,7 +27,7 @@ function rvGrade(g) {
 }
 
 VIEWS.review = () => {
-  const r = sub.rv = sub.rv || { queue: reviewQueue(), i: 0, flip: false, again: {}, stats: [0, 0, 0] };
+  const r = sub.rv = sub.rv || newRv();
   if (r.i >= r.queue.length) {
     const more = reviewQueue().length;
     return `<div class="fc-wrap"><div class="card" style="text-align:center">
