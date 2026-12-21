@@ -37,16 +37,19 @@ function sessionSteps() {
   const d = today(), z = SESSION_SIZE[S.settings.dailyMin] || SESSION_SIZE[15], due = reviewQueue().length;
   const rvGoal = due ? Math.min(z.rv, d.review + due) : Math.max(d.review, 1), rvCur = due ? d.review : rvGoal;
   const speakDay = aiStatus.state === "ready" && new Date().getDate() % 2 === 1; // nói cần gia sư AI chấm; chưa kết nối thì luôn nghe
+  const phatAm = currentStage().lv === 0; // còn ở chặng phát âm của Lộ trình: bước 2 là luyện thanh thay cho từ mới
   return [
     { ic: "复", ten: "Ôn hôm nay", mo: due ? `Ôn ${rvGoal} thẻ từ và sổ lỗi` : "Không còn gì đến hạn", phut: z.p[0], cur: rvCur, goal: rvGoal,
       go: () => { sub.rv = newRv(rvCur >= rvGoal ? Infinity : rvGoal - rvCur); go("review"); } },
-    { ic: "新", ten: `Học ${z.nw} từ mới HSK ${curLv()}`, mo: "Từ mới theo cấp đang học, kèm mẹo nhớ chữ", phut: z.p[1], cur: d.newWords, goal: z.nw,
+    phatAm ? { ic: "声", ten: "Luyện thanh: 10 câu nghe đoán thanh", mo: "Chặng phát âm: chú ý thanh 2 và 3", phut: z.p[1], cur: d.tone, goal: 10, go: () => go("pinyin", { ptab: "quiz" }) }
+      : { ic: "新", ten: `Học ${z.nw} từ mới HSK ${curLv()}`, mo: "Từ mới theo cấp đang học, kèm mẹo nhớ chữ", phut: z.p[1], cur: d.newWords, goal: z.nw,
       go: () => { sub.lv = 0; sub.newN = Math.max(1, z.nw - d.newWords); startFlash("new"); } },
     speakDay ? { ic: "说", ten: "Nói: trả lời 1 câu hỏi", mo: "Câu hỏi theo cấp, gia sư AI nhận xét", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("speaking") }
       : { ic: "听", ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("listening") }
   ];
 }
-const extraTasks = () => tasksToday().filter(t => t.ic !== "复"); // ôn đã có trong buổi học
+/* Bỏ việc đã có trong buổi học: ôn, và việc trùng bước 2 (chặng phát âm: nghe đoán thanh; sau đó: từ mới) */
+const extraTasks = () => { const dup = currentStage().lv === 0 ? "声" : "新"; return tasksToday().filter(t => t.ic !== "复" && t.ic !== dup); };
 function taskHTML(t, attr) {
   const done = t.cur >= t.goal;
   return `<div class="task ${done ? "done" : ""}">
