@@ -6,7 +6,7 @@
 let spTimer = null;
 VIEWS.speaking = () => {
   const list = byLv(SPEAKING), i = list.includes(SPEAKING[sub.spi]) ? sub.spi : SPEAKING.indexOf(list[0]), q = SPEAKING[i];
-  sub.sp = sub.sp && sub.sp.i === i ? sub.sp : { i, text: "", start: null, used: null };
+  sub.sp = sub.sp && sub.sp.i === i ? sub.sp : { i, text: S.drafts?.["sp-" + i] || "", start: null, used: null };
   const topics = [...new Set(list.map(s => s.chu))];
   return `
   ${lvBarHTML()}
@@ -37,7 +37,12 @@ VIEWS.speaking_after = v => {
     el.textContent = fmtTime(left); el.classList.toggle("over", left < 0);
   };
   spTimer = setInterval(tick, 500); tick();
-  inp.oninput = () => { if (!sub.sp.start) sub.sp.start = Date.now(); sub.sp.text = inp.value; $("#spCount").textContent = `${hanCount(inp.value)} chữ`; };
+  inp.oninput = () => { if (!sub.sp.start) sub.sp.start = Date.now(); sub.sp.text = inp.value; $("#spCount").textContent = `${hanCount(inp.value)} chữ`;
+    // Lưu nháp theo từng câu; ô trống thì xóa khóa
+    S.drafts = S.drafts || {};
+    if (inp.value.trim()) S.drafts["sp-" + sub.sp.i] = inp.value; else delete S.drafts["sp-" + sub.sp.i];
+    Store.save();
+  };
   if ("matchMedia" in window && matchMedia("(max-width:900px)").matches) v.querySelector("#spGrid").style.gridTemplateColumns = "minmax(0,1fr)";
   v.querySelector("#spGo").onclick = () => {
     const txt = inp.value.trim(); if (!txt) return toast("Bạn hãy gõ câu trả lời trước nhé.");

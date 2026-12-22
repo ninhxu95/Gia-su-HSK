@@ -10,7 +10,10 @@ function buildMock(L) {
   const opts = (w, key) => shuffle([w, ...others(12).filter(x => x.h !== w.h && x[key] !== w[key]).slice(0, 3)]);
   const qs = [];
   take(3).forEach(w => qs.push({ k: "listen", w, o: opts(w, "n").map(x => x.n), a: w.n }));
-  take(2).forEach(w => qs.push({ k: "py", w, o: shuffle([w.p, ...toneVariants(w.p)]), a: w.p }));
+  // Từ toàn thanh nhẹ không có phương án nhiễu nên không dùng cho câu thanh điệu
+  const py = [];
+  for (let i = 0; i < pool.length && py.length < 2;) if (pool[i].p.split(" ").some(toneOf)) py.push(...pool.splice(i, 1)); else i++;
+  py.forEach(w => qs.push({ k: "py", w, o: shuffle([w.p, ...toneVariants(w.p)]), a: w.p }));
   take(3).forEach(w => qs.push({ k: "mean", w, o: opts(w, "n").map(x => x.n), a: w.n }));
   shuffle(GRAMMAR.filter(g => g.lv === L).flatMap(g => g.bt)).slice(0, 2).forEach(b => qs.push({ k: "order", b }));
   return { L, qs, ans: {}, done: false, score: 0 };
@@ -19,12 +22,15 @@ const MOCK_TITLE = { listen: "Nghe — chọn nghĩa đúng", py: "Thanh điệu
 
 VIEWS.mock = () => {
   const L = curLv();
-  if (!sub.mk || sub.mk.L !== L) sub.mk = buildMock(L);
+  if (!sub.mk || sub.mk.L !== L) {
+    Object.keys(sub.ow || {}).forEach(k => { if (k.startsWith("mk-")) delete sub.ow[k]; }); // đề mới không dính bài làm cũ
+    sub.mk = buildMock(L);
+  }
   const m = sub.mk, [tot, pass] = MOCK_SCALE[L];
   m.qs.forEach((q, i) => { if (q.k === "order") orderCheck(`mk-${i}`, q.b.words, q.b.dap, { alt: q.b.alt }); });
   const body = m.qs.map((q, i) => {
     const a = m.ans[i], head = `<div class="small muted">Câu ${i + 1} · ${MOCK_TITLE[q.k]}</div>`;
-    if (q.k === "order") return `<div class="qbox">${head}<div style="margin-top:8px">${owHTML(`mk-${i}`, q.b.words)}</div></div>`;
+    if (q.k === "order") return `<div class="qbox">${head}<div style="margin-top:8px">${owHTML(`mk-${i}`, q.b.words, { exam: true, done: m.done })}</div></div>`;
     const stem = q.k === "listen" ? `<button class="btn jade" data-say="${esc(q.w.h)}" style="margin-top:8px">▶ Nghe từ</button>${m.done ? ` <b class="zh">${esc(q.w.h)}</b> ${pyHTML(q.w.p)}` : ""}`
       : `<div class="zh" style="font-size:34px;margin-top:6px">${esc(q.w.h)}</div>${q.k === "mean" && m.done ? pyHTML(q.w.p) : ""}`;
     return `<div class="qbox">${head}${stem}<div class="answers two" style="margin-top:10px">${q.o.map(o => {
@@ -46,10 +52,14 @@ VIEWS.mock_after = v => {
   v.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { m.ans[+b.dataset.mk] = b.dataset.v; render(); });
   const sb = v.querySelector("#mkSubmit");
   if (sb) sb.onclick = () => {
-    const left = m.qs.filter((q, i) => q.k === "order" ? sub.ow?.[`mk-${i}`]?.res == null : m.ans[i] == null).length;
+    const left = m.qs.filter((q, i) => q.k === "order" ? sub.ow[`mk-${i}`].ans.length < q.b.words.length : m.ans[i] == null).length;
     if (left && !confirm(`Còn ${left} câu chưa làm. Vẫn nộp bài?`)) return;
     m.score = m.qs.filter((q, i) => {
-      if (q.k === "order") return sub.ow?.[`mk-${i}`]?.res === "ok";
+      if (q.k === "order") { // chấm khi nộp; chưa đủ mảnh thì sai, không ghi sổ lỗi
+        const st = sub.ow[`mk-${i}`], ok = st.ans.length === q.b.words.length && OW_CHECK[`mk-${i}`](st.ans).ok;
+        st.res = ok ? "ok" : "bad"; st.msg = `${ok ? "✓ Đúng" : "✗ Sai. Đáp án"}: ${q.b.dap}。`;
+        return ok;
+      }
       const ok = m.ans[i] === q.a;
       if (!ok) addMistake(q.k === "py" ? "tone" : "char", q.w.h, `Thi thử HSK ${m.L}: ${q.w.h} ${q.w.p} — ${q.w.n}`);
       return ok;
@@ -59,7 +69,7 @@ VIEWS.mock_after = v => {
     S.mock[m.L] = Math.max(S.mock[m.L] || 0, pct); logActivity("min", 0); render(); scrollTo({ top: 0 });
   };
   const nw = v.querySelector("#mkNew");
-  if (nw) nw.onclick = () => { m.qs.forEach((_, i) => delete sub.ow?.[`mk-${i}`]); sub.mk = null; render(); };
+  if (nw) nw.onclick = () => { sub.mk = null; render(); };
 };
 /* Cùng âm, khác thanh: đổi thanh ngẫu nhiên từng âm tiết để tạo 3 phương án nhiễu */
 function retone(syl, t) {

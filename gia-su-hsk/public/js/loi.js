@@ -108,16 +108,43 @@ function flatPy(p) {
 function pyHTML(p) {
   return `<span class="py-flat">${p.trim().split(/\s+/).map(s => `<span class="tc${toneOf(s)}">${esc(s)}</span>`).join(" ")}</span>`;
 }
+/* Chữ đa âm (觉, 乐, 行…): đọc riêng dễ sai âm nên đọc cả từ chứa nó */
+const syllables = p => p.toLowerCase().trim().split(/\s+/);
+const toneless = s => s.normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g, "");
+const DA_AM = (() => {
+  const am = {};
+  ALL_WORDS.forEach(w => {
+    const cs = [...w.h].filter(isHan), ss = syllables(w.p);
+    if (cs.length === ss.length) cs.forEach((c, i) => (am[c] ||= new Set()).add(ss[i]));
+  });
+  return new Set(Object.keys(am).filter(c => {
+    const co = [...am[c]].filter(toneOf), goc = co.map(toneless);
+    const nhe = [...am[c]].filter(s => !toneOf(s) && !goc.includes(s)); // thanh nhẹ khác hẳn âm: 了 le / liǎo
+    return !"一不".includes(c) && co.length + nhe.length > 1; // 一, 不 chỉ biến điệu
+  }));
+})();
+const MAX_WORD = Math.max(...ALL_WORDS.map(w => [...w.h].length));
+const sameSyl = (a, b) => a === b || (!!a && !!b && toneless(a) === toneless(b) && (!toneOf(a) || !toneOf(b)));
+/* Chữ cần đọc khi bấm chữ đa âm chars[at] (âm syl): từ dài nhất phủ vị trí đó và khớp âm */
+function sayFor(chars, at, syl) {
+  if (chars.length <= 4 && chars.every(isHan)) return chars.join("");
+  for (let len = Math.min(MAX_WORD, chars.length); len > 1; len--)
+    for (let from = Math.max(0, at - len + 1); from <= Math.min(at, chars.length - len); from++) {
+      const t = chars.slice(from, from + len).join("");
+      if (WORD[t] && sameSyl(syllables(WORD[t].p)[chars.slice(from, at).filter(isHan).length], syl.toLowerCase())) return t;
+    }
+  return chars[at];
+}
 /* Chữ Hán có pinyin trên từng chữ (ruby). Bấm chữ để nghe. */
 function rubyHTML(h, p, { speakable = true } = {}) {
   const chars = [...h], syls = p.trim().split(/\s+/);
   const hanCount = chars.filter(isHan).length;
   if (hanCount !== syls.length) return `<span class="zh">${esc(h)}</span><div class="py-hide">${pyHTML(p)}</div>`;
   let i = 0;
-  return chars.map(ch => {
+  return chars.map((ch, at) => {
     if (!isHan(ch)) return `<span>${esc(ch)}</span>`;
     const s = syls[i++];
-    return `<ruby ${speakable ? `data-say="${esc(ch)}"` : ""}>${esc(ch)}<rt class="tc${toneOf(s)}">${esc(s)}</rt></ruby>`;
+    return `<ruby ${speakable ? `data-say="${esc(DA_AM.has(ch) ? sayFor(chars, at, s) : ch)}"` : ""}>${esc(ch)}<rt class="tc${toneOf(s)}">${esc(s)}</rt></ruby>`;
   }).join("");
 }
 
@@ -160,13 +187,26 @@ function newList() {
   const at = fresh.filter(w => w.l === lv);
   return at.length ? at : fresh.filter(w => w.l > lv);
 }
+/* Hộp và ngày ôn kế tiếp. Chỉ lên hộp khi từ mới hoặc đã đến hạn, để bấm dồn trong ngày không thành "đã thuộc". */
+function nextSched(h, g) { // g: 0 quên, 1 khó, 2 nhớ, 3 dễ
+  const w = S.words[h] || { box: 0, due: todayStr() }, denHan = w.due <= todayStr();
+  const hen = box => ({ box, due: todayStr(addDays(INTERVALS[box])) });
+  if (g === 0) return hen(0);
+  if (!denHan) { // chưa đến hạn: không đẩy lịch lùi ra, "Khó" có thể kéo lại gần
+    const kho = hen(Math.max(1, w.box)).due;
+    return { box: w.box, due: g === 1 && kho < w.due ? kho : w.due };
+  }
+  return hen(g === 1 ? Math.max(1, w.box) : Math.min(INTERVALS.length - 1, w.box + (g === 3 ? 2 : 1)));
+}
+/* Số ngày ghi dưới nút chấm (cả hai chuỗi YYYY-MM-DD đều đọc là UTC nên hiệu không lệch múi giờ) */
+const nextDays = (h, g) => (Date.parse(nextSched(h, g).due) - Date.parse(todayStr())) / 864e5;
 function gradeWord(h, g) { // g: 0 quên, 1 khó, 2 nhớ, 3 dễ
   let w = S.words[h];
   if (!w) { w = S.words[h] = { box: 0, due: todayStr(), right: 0, wrong: 0, seen: todayStr() }; logActivity("newWords"); }
   else logActivity("review");
-  if (g === 0) { w.box = 0; w.wrong++; addMistake("char", h, `Quên chữ ${h} (${flatPy(WORD[h].p)}) — ${WORD[h].n}`); }
-  else { w.right++; w.box = g === 1 ? Math.max(1, w.box) : Math.min(INTERVALS.length - 1, w.box + (g === 3 ? 2 : 1)); }
-  w.due = todayStr(addDays(INTERVALS[w.box]));
+  if (g === 0) { w.wrong++; addMistake("char", h, `Quên chữ ${h} (${flatPy(WORD[h].p)}) — ${WORD[h].n}`); }
+  else w.right++;
+  Object.assign(w, nextSched(h, g));
   skill("vocab", g >= 2);
 }
 
@@ -187,37 +227,44 @@ const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "
 const hanCount = s => [...String(s || "")].filter(isHan).length;
 
 /* ---------- Ghép mảnh thành câu ---------- */
-const OW_CHECK = {};
+const OW_CHECK = {}, OW_DAP = {};
 function owState(key, n) {
   sub.ow = sub.ow || {};
-  if (!sub.ow[key]) {
+  if (!sub.ow[key]?.order) { // sau "Làm lại" chỉ còn tried/logged/wrong
     let order = [...Array(n).keys()];
     if (n > 1) do { order = shuffle(order); } while (order.every((v, i) => v === i));
-    sub.ow[key] = { order, ans: [], res: null, msg: "" };
+    sub.ow[key] = { ...sub.ow[key], order, ans: [], res: null, msg: "" };
   }
   return sub.ow[key];
 }
-function owHTML(key, tokens, { sep = "" } = {}) {
+/* exam: chỉ chấm khi nộp bài (không Kiểm tra, không Xem đáp án); done: đã nộp, khóa mảnh */
+function owHTML(key, tokens, { sep = "", exam = false, done = false } = {}) {
   const st = owState(key, tokens.length), pool = st.order.filter(i => !st.ans.includes(i));
+  const off = done ? "disabled" : "";
   return `<div class="ow ${st.res ? "ow-" + st.res : ""}">
-    <div class="ow-ans">${st.ans.length ? st.ans.map(i => `<button class="owc zh on" data-ow="${key}" data-owi="${i}">${esc(tokens[i])}</button>`).join(sep) : `<span class="muted small">Bấm các mảnh bên dưới theo đúng thứ tự</span>`}</div>
-    <div class="ow-pool">${pool.map(i => `<button class="owc zh" data-ow="${key}" data-owi="${i}">${esc(tokens[i])}</button>`).join("")}</div>
+    <div class="ow-ans">${st.ans.length ? st.ans.map(i => `<button class="owc zh on" data-ow="${key}" data-owi="${i}" ${off}>${esc(tokens[i])}</button>`).join(sep) : `<span class="muted small">Bấm các mảnh bên dưới theo đúng thứ tự</span>`}</div>
+    <div class="ow-pool">${pool.map(i => `<button class="owc zh" data-ow="${key}" data-owi="${i}" ${off}>${esc(tokens[i])}</button>`).join("")}</div>
     <div class="row" style="margin-top:8px">
-      <button class="btn sm seal" data-owcheck="${key}" ${st.ans.length < tokens.length ? "disabled" : ""}>Kiểm tra</button>
-      <button class="btn sm ghost" data-owreset="${key}">Làm lại</button>
-      <span class="small ${st.res === "ok" ? "ok-t" : "bad-t"}">${st.msg}</span></div></div>`;
+      ${exam ? "" : `<button class="btn sm seal" data-owcheck="${key}" ${st.ans.length < tokens.length ? "disabled" : ""}>Kiểm tra</button>`}
+      ${done ? "" : `<button class="btn sm ghost" data-owreset="${key}">Làm lại</button>`}
+      ${!exam && st.wrong >= 2 && !st.shown && st.res !== "ok" ? `<button class="btn sm ghost" data-owshow="${key}">Xem đáp án</button>` : ""}
+      <span class="small ${st.res === "ok" ? "ok-t" : "bad-t"}">${st.msg}</span></div>
+    ${st.shown ? `<div class="small ink2" style="margin-top:6px">Đáp án: <span class="zh">${esc(OW_DAP[key] ?? tokens.join(""))}</span></div>` : ""}</div>`;
 }
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-owi]");
   if (c) { const st = sub.ow[c.dataset.ow], i = +c.dataset.owi; if (st.res === "ok") return;
     st.res = null; st.msg = ""; st.ans = st.ans.includes(i) ? st.ans.filter(x => x !== i) : [...st.ans, i]; render(); return; }
   const k = e.target.closest("[data-owcheck]");
-  if (k) { const st = sub.ow[k.dataset.owcheck]; if (st.res === "ok") return; const r = OW_CHECK[k.dataset.owcheck](st.ans); st.res = r.ok ? "ok" : "bad"; st.msg = r.msg; render(); return; }
+  if (k) { const st = sub.ow[k.dataset.owcheck]; if (st.res === "ok") return; const r = OW_CHECK[k.dataset.owcheck](st.ans); st.res = r.ok ? "ok" : "bad"; st.msg = r.msg; if (!r.ok) st.wrong = (st.wrong || 0) + 1; render(); return; }
+  const sh = e.target.closest("[data-owshow]");
+  if (sh) { sub.ow[sh.dataset.owshow].shown = true; render(); return; }
   const rs = e.target.closest("[data-owreset]");
-  if (rs) { delete sub.ow[rs.dataset.owreset]; render(); }
+  if (rs) { const { tried, logged, wrong } = sub.ow[rs.dataset.owreset]; sub.ow[rs.dataset.owreset] = { tried, logged, wrong }; render(); }
 });
 /* Bài sắp xếp từ: so với đáp án; lần kiểm tra đầu tính vào kỹ năng, sai thì ghi lỗi ngữ pháp */
 function orderCheck(key, words, dap, { alt = [], area = "grammar", onOK } = {}) {
+  OW_DAP[key] = dap;
   OW_CHECK[key] = ans => {
     const st = sub.ow[key], s = ans.map(i => words[i]).join(""), ok = [dap, ...alt].some(d => norm(d) === norm(s));
     if (!st.tried) { st.tried = true; skill(area, ok); }

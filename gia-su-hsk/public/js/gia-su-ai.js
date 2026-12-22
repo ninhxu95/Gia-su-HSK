@@ -94,14 +94,26 @@ function aiErrorHTML(err) {
 
 /* ---------- Gia sư AI: gọi, chờ, báo lỗi, thử lại. Kết quả giữ trong aiCache để không mất khi vẽ lại trang ---------- */
 const aiCache = {};
+const aiBusy = new Set(); // lượt đang chờ: cacheKey, không có thì chính phần tử out (chặn bấm đúp)
 async function aiRun(out, prompt, onResult, loadingMsg, cacheKey) {
-  out.innerHTML = loaderHTML(loadingMsg);
-  try { const html = onResult(parseJSON(await callAI(prompt))); if (cacheKey) aiCache[cacheKey] = html; out.innerHTML = html; }
+  const lock = cacheKey || out;
+  if (aiBusy.has(lock)) return toast("Gia sư đang trả lời, bạn chờ một chút nhé.");
+  aiBusy.add(lock);
+  // Ô chờ mang cacheKey và nằm cả trong aiCache: trang vẽ lại thì vẫn tìm được đúng chỗ để hiện kết quả
+  const wait = cacheKey ? `<div data-ai="${cacheKey}">${loaderHTML(loadingMsg)}</div>` : loaderHTML(loadingMsg);
+  const old = aiCache[cacheKey];
+  if (cacheKey) aiCache[cacheKey] = wait;
+  out.innerHTML = wait;
+  const target = () => (cacheKey && document.querySelector(`[data-ai="${cacheKey}"]`)?.parentNode) || out;
+  try { const html = onResult(parseJSON(await callAI(prompt))), el = target(); if (cacheKey) aiCache[cacheKey] = html; el.innerHTML = html; }
   catch (err) {
     console.error(err);
-    out.innerHTML = aiErrorHTML(err);
-    out.querySelector("[data-retry]").onclick = () => aiRun(out, prompt, onResult, loadingMsg, cacheKey);
+    const el = target();
+    if (cacheKey) { if (old === undefined) delete aiCache[cacheKey]; else aiCache[cacheKey] = old; }
+    el.innerHTML = aiErrorHTML(err);
+    el.querySelector("[data-retry]").onclick = () => aiRun(el, prompt, onResult, loadingMsg, cacheKey);
   }
+  finally { aiBusy.delete(lock); }
 }
 const typeOf = loai => /thanh/i.test(loai) ? "tone" : /chữ/i.test(loai) ? "char" : "gram";
 function logErrors(loi, where) { (loi || []).forEach(e => addMistake(typeOf(e.loai), `${e.sai} → ${e.sua}`, `${e.loai}: ${e.giai_thich} (${where})`)); }

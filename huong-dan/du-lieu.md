@@ -71,7 +71,7 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `words` | chữ Hán (`h`) |
 | `extra` | chữ Hán (thẻ từ gia sư AI soạn) |
 | `done` | `"g-" + id` bài ngữ pháp; `id` bài nghe / đọc |
-| `drafts` | `id` đề đoạn văn |
+| `drafts` | `id` đề đoạn văn; `"sp-" + chỉ số` câu trong `SPEAKING` (chuỗi, nháp trang Nói) |
 | `road` | `id` bước lộ trình |
 | `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
 | `lastGreeting` | chỉ số trong `LOI_CHAO` |
