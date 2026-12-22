@@ -29,7 +29,7 @@ function docSaoLuu(text) {
 
   let f;
   try { f = JSON.parse(text); } catch (e) { throw Error("File bị hỏng hoặc không phải file JSON."); }
-  if (!laObj(f) || f.app !== "giasu-hsk" || !laSo(f.v)) throw Error("Đây không phải file sao lưu của Gia sư HSK.");
+  if (!laObj(f) || f.app !== "giasu-hsk" || !laSo(f.v)) throw Error("Đây không phải file sao lưu của Gia Sư Của Em.");
   if (f.v > 1) throw Error("File này do bản app mới hơn xuất ra. Hãy tải lại trang để cập nhật app rồi nhập lại.");
   const d = f.data, moi = DEFAULT_STATE();
   if (!laObj(d)) throw Error("File sao lưu không có dữ liệu tiến độ.");

@@ -151,7 +151,8 @@ function openWord(h, focusPractice = false) {
 function closeModal() {
   const dangMo = $("#modal");
   goModal();
-  if (route === "vocab" || route === "home") render();
+  if (dangMo?.matches(".them-bg")) { if (history.state?.them) history.back(); }
+  else if (route === "vocab" || route === "home") render();
   if (dangMo) traFocus(moTu);
 }
 

@@ -4,6 +4,7 @@
    KHỞI ĐỘNG
    ============================================================ */
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-them]")) return moThem();
   const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
   const s = e.target.closest("[data-say]"); if (s) { speak(s.dataset.say); if (e.detail) s.blur(); } // bấm chuột thì bỏ focus, để Space vẫn lật thẻ
 });

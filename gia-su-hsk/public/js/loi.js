@@ -306,9 +306,9 @@ const NAV = [
   { id: "reading", ten: "Đọc", ic: "读", mo: "Bấm chữ xem nghĩa, 4 dạng câu hỏi" },
   { id: "mock", ten: "Thi thử", ic: "考", mo: "10 câu theo cấp, quy đổi điểm HSK" },
   { sep: "" },
-  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1 },
-  { id: "practice", ten: "Luyện kỹ năng", short: "Luyện", ic: "练", mobileOnly: 1 }
+  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1, phu: "Sổ lỗi, sao lưu" }
 ];
+const TEN_APP = "<b>Gia Sư Của Em</b><small>Chấm điểm bằng tim</small>";
 const SKILL_ROUTES = ["grammar", "writing", "speaking", "listening", "reading"];
 let route = "home";
 let sub = {}; // trạng thái con của từng trang
@@ -321,11 +321,20 @@ function openRoute(r) {
   route = r; render(); scrollTo({ top: 0 });
 }
 function go(r, opts = {}) {
-  if (r !== hashRoute()) try { history.pushState(null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
-  Object.assign(sub, opts); openRoute(r);
+  const them = $(".them-bg"), m = them && moTu;
+  if (them && r === route) return closeModal(); // chọn trang đang mở trong bảng "Thêm"
+  goModal();
+  // mục lịch sử của bảng "Thêm" được thay bằng trang vừa chọn, để Back không phải bấm hai lần
+  if (r !== hashRoute()) try { history[history.state?.them ? "replaceState" : "pushState"](null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
+  Object.assign(sub, opts); openRoute(r); traFocus(m, true);
 }
-/* Back, Forward, sửa hash trên thanh địa chỉ. Gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần */
-addEventListener("popstate", () => { const m = $("#modal") && moTu; goModal(); openRoute(hashRoute()); traFocus(m, true); });
+/* Back, Forward, sửa hash trên thanh địa chỉ. Gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần.
+   Cùng trang: chỉ là mục lịch sử của bảng "Thêm", không vẽ lại để giữ chỗ đang cuộn */
+addEventListener("popstate", () => {
+  const m = $("#modal") && moTu; goModal();
+  const r = hashRoute(); if (r !== route) openRoute(r);
+  traFocus(m, true);
+});
 
 /* Modal: khóa nền bằng inert. Mọi đường gỡ #modal phải qua goModal(), sót inert là app không bấm được */
 let moTu = null; // chỗ đã mở modal, ghi trước khi inert làm mất focus
@@ -366,13 +375,26 @@ function traFocus(m, doiTrang) {
   if (m.a != null) try { x.setSelectionRange(m.a, m.b); } catch (e) {}
 }
 function renderNav() {
-  $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div><b>Gia sư Hán ngữ</b><small>Đang học HSK ${curLv()} · mục tiêu HSK 4</small></div></div>` +
-    NAV.filter(n => !n.mobileOnly).map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
+  $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div>${TEN_APP}</div></div>` +
+    NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
       `<button class="nav-item ${route === n.id ? "on" : ""}" data-go="${n.id}"><span class="ic">${n.ic}</span>${n.ten}</button>`).join("") +
     `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm.</div>`;
-  const bottom = ["home", "pinyin", "vocab", "practice", "progress"].map(id => NAV.find(n => n.id === id));
-  $("#bottom").innerHTML = bottom.map(n => { const on = route === n.id || (n.id === "practice" && SKILL_ROUTES.includes(route));
-    return `<button class="${on ? "on" : ""}" data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`; }).join("");
+  const bottom = NAV.filter(n => n.bottom);
+  $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
+    `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog"><span class="ic">多</span>Thêm</button>`;
+}
+/* Bảng "Thêm" trên điện thoại: mọi trang của menu trái. Có một mục lịch sử riêng để nút Back chỉ đóng bảng */
+function moThem() {
+  const bg = document.createElement("div"); bg.className = "modal-bg them-bg"; bg.id = "modal";
+  bg.innerHTML = `<div class="modal them" role="dialog" aria-modal="true" aria-label="Tất cả trang">
+    <div class="them-dau"><div>${TEN_APP}</div><button class="xbtn" data-close aria-label="Đóng">×</button></div>
+    ${NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
+      `<button class="them-i" data-go="${n.id}" ${route === n.id ? 'aria-current="page"' : ""}><span class="ic">${n.ic}</span><span>${n.ten}${n.phu ? `<small>${n.phu}</small>` : ""}</span></button>`).join("")}
+  </div>`;
+  moModal(bg);
+  if (!history.state?.them) try { history.pushState({ them: 1 }, ""); } catch (e) {}
+  bg.querySelector(".xbtn").focus();
+  bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
 }
 function applySettings() {
   const st = S.settings;

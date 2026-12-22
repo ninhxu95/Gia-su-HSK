@@ -9,9 +9,10 @@ Xóa phần này sau khi các nhánh đã gộp vào `main`.
 - [x] Đợt 1, nhánh `sua-loi-1-2`: 1 nút `btn seal` bị bóp và nghiêng · 8 từ mới sai cấp · 10 lịch ôn lỗi cũ · 15 menu trái bị cắt · 16 tìm không dấu · 21 tương phản, cỡ nút chọn cấp
 - [x] Đợt 2, nhánh `sua-loi-1-2`: 2, 12 Thi thử · 4 lên hộp quá nhanh · 5 ô tìm với bộ gõ · 9 nhãn số ngày · 11 câu thanh điệu 1 lựa chọn · 13 bấm đúp nút AI · 14 chữ đa âm · 17 nháp trang Nói · 18 nút "Xem đáp án"
 - [x] Đợt 3: 3 model Groq (`sua-ai-groq`) · 6 nút Back, `#hash` (`dieu-huong-hash`) · 7 xuất, nhập, hoàn tác tiến độ (`sao-luu`)
+- [x] Sau đợt 4, nhánh `sua-loi-4`: bảng "Thêm" trên điện thoại (bỏ trang Luyện) · đổi tên app · bỏ model qwen
 - [x] Đợt 4, nhánh `sua-loi-4`: 19 hiệu ứng, giữ focus · 20 focus trong modal, nhãn nút × · 22 chuỗi ngày, "Xem thêm" ở sổ lỗi, Cmd+1
 
-Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lưu trên iPhone, iPad), bộ gõ thật, giọng đọc, offline, gia sư AI với khóa thật.
+Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lưu trên iPhone, iPad), bộ gõ thật, giọng đọc, offline, nút Back của điện thoại với bảng "Thêm".
 
 ## Gia sư AI
 
@@ -21,10 +22,10 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
   |---|---|---|
   | `llama-3.3-70b-versatile` | 16/8/2026 | bỏ nếu đã có `openai/gpt-oss-120b`, không thì thay bằng nó |
   | `llama-3.1-8b-instant` | 16/8/2026 | `openai/gpt-oss-20b` |
-  | `qwen/qwen3-32b` | 17/7/2026 | `openai/gpt-oss-120b` |
-  | `qwen/qwen3.6-27b` | 14/9/2026 | `qwen/qwen3.8-27b` (bản Preview, để cuối) |
+  | `qwen/qwen3-32b` | 17/7/2026 | bỏ |
+  | `qwen/qwen3.6-27b` và mọi model qwen khác | 14/9/2026 | bỏ |
 
-  Thứ tự nên dùng: `openai/gpt-oss-120b` → `openai/gpt-oss-20b` → `qwen/qwen3.8-27b`. Chuyển model khi gặp 429, từ 500 trở lên, 404, hoặc 400 có `error.code` là `model_decommissioned` / `model_not_found`; 400 khác, 401, 403 thì báo lỗi ngay. Dùng JSON mode với qwen phải gửi `reasoning_format: "hidden"`; gpt-oss không nhận tham số này. Nguồn: console.groq.com/docs/deprecations, /docs/models, /docs/reasoning.
+  Chỉ dùng, theo thứ tự: `openai/gpt-oss-120b` → `openai/gpt-oss-20b` (đã chốt, app cũng vậy). Chuyển model khi gặp 429, từ 500 trở lên, 404, hoặc 400 có `error.code` là `model_decommissioned` / `model_not_found`; 400 khác, 401, 403 thì báo lỗi ngay. Xóa `reasoning_format` nếu có: gpt-oss không nhận tham số này. Nguồn: console.groq.com/docs/deprecations, /docs/models, /docs/reasoning.
 - `callAI` không có giới hạn thời gian chờ: request treo thì nút đó bị khóa đến khi trình duyệt tự hủy hoặc tải lại trang.
 - Chú thích "~30 lượt/phút miễn phí" trong `gia-su-ai.js` và câu báo "chờ 1 phút" có thể đã cũ: trang giới hạn của Groq ghi 10 lượt/phút và 100 lượt/ngày cho các model này. Hết lượt theo ngày thì chờ 1 phút không đủ.
 

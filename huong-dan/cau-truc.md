@@ -29,12 +29,12 @@ gia-su-hsk/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
                             toast, ôn từ (isDue, nextSched, nextDays, gradeWord), ôn sổ lỗi (isMistDue, gradeMistake), ghép câu (owHTML, orderCheck),
-                            speakSeq, NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal), giữ focus
+                            speakSeq, NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal), bảng "Thêm" (moThem), giữ focus
                             (nhoFocus, traFocus), câu hỏi Nghe/Đọc (questionHTML…),
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
-      trang-chu.js          lời chào: buoiCua, pickGreeting, showGreeting (popup); VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks), VIEWS.practice
+      trang-chu.js          lời chào: buoiCua, pickGreeting, showGreeting (popup); VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks)
       phat-am.js            VIEWS.pinyin
       tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
       ngu-phap.js           VIEWS.grammar
@@ -78,7 +78,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 
 | File | Dùng từ |
 |---|---|
-| `loi.js` | `gia-su-ai.js`: `aiUrl`, `aiKey`, `aiStatusHTML`, `updateTutor` |
+| `loi.js` | `gia-su-ai.js`: `aiUrl`, `aiKey`, `aiStatusHTML`, `updateTutor` · `tu-vung.js`: `closeModal` |
 | `trang-chu.js` | `gia-su-ai.js`: `aiStatus`, `aiStatusHTML` · `lo-trinh.js`: `currentStage`, `roadCardHTML` · `tu-vung.js`: `openWord`, `startFlash`, `closeModal` · `on-tap.js`: `reviewQueue`, `newRv` |
 | `tu-vung.js` | `gia-su-ai.js`: `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML` |
 | `ngu-phap.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `correctPrompt`, `correctionHTML` |
@@ -97,7 +97,9 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 ## Địa chỉ trang
 
 - Mỗi trang có địa chỉ `#<id trong NAV>` (`#vocab`, `#mock`…); `hashRoute()` đọc hash, trống hoặc lạ thì về `home`. Đổi `id` trong `NAV` là hỏng link và lịch sử cũ.
-- Chuyển trang luôn qua `go(id, opts)`: ghi một mục lịch sử (`pushState`), tới trang đang mở thì không ghi. Back, Forward, sửa hash bằng tay đi qua `popstate`: gỡ `#modal` rồi vẽ trang. Không gán `route` trực tiếp, trừ lần đọc hash đầu tiên trong `khoi-dong.js`.
+- Chuyển trang luôn qua `go(id, opts)`: ghi một mục lịch sử (`pushState`), tới trang đang mở thì không ghi. Back, Forward, sửa hash bằng tay đi qua `popstate`: gỡ `#modal` rồi vẽ trang (cùng trang thì không vẽ lại). Không gán `route` trực tiếp, trừ lần đọc hash đầu tiên trong `khoi-dong.js`.
+- Thanh dưới trên điện thoại: các mục `bottom: 1` trong `NAV` và ô "Thêm" (sáng khi trang đang mở không có trên thanh). "Thêm" mở `moThem()`: bảng trượt từ dưới lên, liệt kê mọi mục của `NAV`, nên thêm trang vào `NAV` là có ở cả menu trái lẫn bảng này. Bảng có một mục lịch sử riêng (`history.state.them`) để Back chỉ đóng bảng; chọn trang thì `go()` thay mục đó, đóng cách khác thì `closeModal()` lùi lại một mục.
+- Tên app và dòng phụ ở `TEN_APP` (`js/loi.js`), dùng cho menu trái và đầu bảng "Thêm"; ngoài ra còn ở `index.html` và `manifest.webmanifest`.
 - `sub` (tab, bài đang mở) không nằm trong địa chỉ: tải lại trang thì `sub` trống, nên mọi `VIEWS.x` phải vẽ được với `sub = {}`.
 - `<a href="#">` làm nút thì phải `preventDefault()` (không thì hash thành trống, app về Trang chủ); nút mới dùng `<button>`.
 

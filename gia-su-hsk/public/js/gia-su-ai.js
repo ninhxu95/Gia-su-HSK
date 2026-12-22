@@ -7,12 +7,11 @@
    Cách 2 — qua Cloudflare Worker (khóa giữ trên server). */
 const DEFAULT_AI_URL = "https://gia-su-ai.ninhdang-radiology.workers.dev";
 const PROVIDERS = {
-  groq: { ten: "Groq", models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+  groq: { ten: "Groq", models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     req: (m, prompt, key) => ["https://api.groq.com/openai/v1/chat/completions", {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: { model: m, messages: [{ role: "system", content: "Luôn trả lời bằng đúng một đối tượng JSON hợp lệ." }, { role: "user", content: prompt }],
-        response_format: { type: "json_object" }, temperature: 0.6,
-        ...(m.startsWith("qwen/") && { reasoning_format: "hidden" }) } }], // qwen + JSON: Groq bắt buộc parsed/hidden; gpt-oss không nhận tham số này
+        response_format: { type: "json_object" }, temperature: 0.6 } }],
     text: d => d.choices?.[0]?.message?.content || "",
     why: d => d.error?.message || d.choices?.[0]?.finish_reason },
   gemini: { ten: "Gemini", models: ["gemini-3.8-flash", "gemini-4-hydrogen"],

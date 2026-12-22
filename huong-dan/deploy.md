@@ -23,7 +23,7 @@ Cả bản xem trước lẫn production:
 Trên `https://<tên-nhánh>.gia-su-hsk.pages.dev`, bằng trình duyệt thật:
 
 1. **Tắt mạng rồi tải lại**: mở trang một lần khi có mạng, đợi vài giây cho service worker cài xong (DevTools → Application → Service Workers: `activated`, Cache Storage có `giasu-hsk-goc-v<số mới>` với đủ file trong `SHELL`). Tắt mạng (DevTools → Network → Offline, hoặc tắt Wi-Fi), tải lại: app vẫn mở, chuyển qua vài mục trong menu không lỗi.
-2. **Cài lên màn hình chính trên iPhone**: mở link bằng Safari → nút Chia sẻ → Thêm vào MH chính. Biểu tượng là chữ 学 trên nền hồng, không có góc đen (ảnh `apple-touch-icon.png`), tên là "Gia sư HSK". Mở từ màn hình chính: chạy toàn màn hình, không có thanh địa chỉ Safari.
+2. **Cài lên màn hình chính trên iPhone**: mở link bằng Safari → nút Chia sẻ → Thêm vào MH chính. Biểu tượng là chữ 学 trên nền hồng, không có góc đen (ảnh `apple-touch-icon.png`), tên là "Gia Sư". Mở từ màn hình chính: chạy toàn màn hình, không có thanh địa chỉ Safari.
 3. **Gọi thử gia sư AI một lần**: vào Tài liệu HSK 1–4 → thẻ "Kết nối gia sư AI" → bấm "Thử gia sư". Đúng là hiện "✓ Gia sư trả lời" kèm một câu chào tiếng Trung. Nếu báo lỗi thì xem dòng trạng thái ngay trong thẻ (Worker `gia-su-ai` hay khóa dán trên máy). Không dán khóa thật vào máy dùng chung, và không chụp màn hình có khóa.
 
 Lưu ý: link xem trước là tên miền khác production, nên `localStorage` riêng. Tiến độ ở đó không phải tiến độ thật của người học.

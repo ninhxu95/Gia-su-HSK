@@ -1,4 +1,4 @@
-/* Giao diện Gia sư HSK: màu, bố cục, thẻ, pinyin, từng trang, mobile. */
+/* Giao diện Gia Sư Của Em: màu, bố cục, thẻ, pinyin, từng trang, mobile. */
 
 :root{
   /* Bảng màu chính */
@@ -280,7 +280,9 @@ rt{font-family:var(--ui);font-size:.42em;letter-spacing:0;font-weight:500;user-s
   .greet-pop .xbtn{width:44px;height:44px}
 }
 /* Giảm chuyển động: tim đứng yên, ECG tĩnh (translateX(0)), tắt mọi hiệu ứng */
+@keyframes them-len{from{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){
+  .modal.them{animation:none!important}
   .modal.greet-pop,.greet-heart,.greet-heart.manh,.greet-ecg path,.greet-pop .stk,.greet-zh.noi,.greet-wave i,.greet-go:hover,.greet-burst i{animation:none!important;transition:none!important}
   .greet-pop .stk{transform:rotate(var(--r,0))}
 }
@@ -406,6 +408,17 @@ mark{background:var(--seal-soft);color:var(--seal-ink);border-bottom:2px solid v
   .wd-head{grid-template-columns:minmax(0,1fr)}
   .fc{height:300px}
   .modal{padding:20px;border-radius:20px}
+  /* Bảng "Thêm": kiểu dòng theo menu ☰ của Luyen-de-HMTU (.navMi) */
+  .them-bg{align-items:flex-end;padding:0}
+  .modal.them{max-width:none;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px - env(safe-area-inset-top));padding:0 max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-radius:20px 20px 0 0;overscroll-behavior:contain;animation:them-len .25s ease-out}
+  .them-dau{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 6px 8px 12px;margin-bottom:4px;background:var(--card);border-bottom:1px solid var(--line)}
+  .them-dau b{display:block;font-size:17px;color:var(--ink)} .them small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .them-dau .xbtn{position:static;flex:none;width:44px;height:44px}
+  .them-i{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;margin-top:2px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:17px;font-weight:700;text-align:left}
+  .them-i .ic{flex:none;width:20px;font-family:var(--zh-serif);font-size:20px;line-height:1;font-weight:400;color:var(--ink-2)}
+  .them-i[aria-current],.them-i[aria-current] .ic{color:var(--seal-ink)}
+  .them-i:focus-visible,.them-dau .xbtn:focus-visible{outline:3px solid var(--seal);outline-offset:-3px}
+  .them .side-sep{margin:10px 12px 2px} .them .side-sep:empty{margin:6px 12px;border-top:1px solid var(--line)}
   .hbar-row{grid-template-columns:78px minmax(0,1fr) 42px}
 }
 @media print{
