@@ -1,4 +1,4 @@
-/* Trang Viết: sắp xếp từ, viết chữ Hán, viết theo tranh, đoạn văn 5 bước. */
+/* Trang Viết: sắp xếp từ, viết chữ Hán, viết theo tranh, đoạn văn 5 bước, luyện nét (js/luyen-net.js). */
 
 /* ============================================================
    VIẾT: sắp xếp từ · viết câu theo tranh · đoạn văn từng bước
@@ -17,10 +17,11 @@ const hintHTML = r => `<div class="ai-box"><p class="eyebrow">Gợi ý của gia
   ${(r.cau_truc || []).map(c => `<div class="err-item" style="border-color:var(--jade)"><b class="zh">${esc(c.mau)}</b><div class="small ink2">${esc(c.giai_thich)}</div></div>`).join("")}</div>`;
 
 /* Dạng bài viết có ở cấp đang học */
-const WTABS = [["sapxep", "Sắp xếp từ thành câu"], ["chuhan", "Viết chữ Hán theo pinyin"], ["tranh", "Viết câu theo tranh"], ["doan", "Đoạn văn 80–100 chữ"]];
+const WTABS = [["sapxep", "Sắp xếp từ thành câu"], ["chuhan", "Viết chữ Hán theo pinyin"], ["tranh", "Viết câu theo tranh"], ["doan", "Đoạn văn 80–100 chữ"], ["net", "Luyện nét"]];
 function writingCtx() {
-  const tabs = WTABS.filter(([k]) => WRITING[k].some(d => d.lv === curLv()));
+  const tabs = WTABS.filter(([k]) => k === "net" || WRITING[k].some(d => d.lv === curLv())); // luyện nét có ở mọi cấp, không có đề trong WRITING
   const tab = tabs.some(([k]) => k === sub.wtab) ? sub.wtab : tabs[0][0];
+  if (tab === "net") return { tabs, tab, set: [] };
   const set = WRITING[tab].filter(d => d.lv === curLv()), di = Math.min(sub.wde ?? 0, set.length - 1);
   return { tabs, tab, set, di, de: set[di] };
 }
@@ -54,8 +55,9 @@ VIEWS.writing = () => {
         ${ok != null ? `<div class="small ${ok ? "ok-t" : "bad-t"}" style="margin-top:6px">${ok ? "✓ Đúng" : `✗ Đáp án: ${esc(it.a)}`}${(it.hv || WORD[it.a]?.hv) ? ` · Hán Việt: ${esc(it.hv || WORD[it.a].hv)}` : ""} ${speakBtn(it.s.replace("___", it.a))}</div>` : ""}</div>`; }).join("")}</div>`;
   }
   if (tab === "doan") body = doanHTML(de);
+  if (tab === "net") body = netHTML();
   return lvBarHTML() + `<div class="tabs">${tabs.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-wtab="${k}">${t}</button>`).join("")}</div>
-    <div class="seg" style="margin-bottom:14px">${set.map((d, i) => `<button data-wde="${i}" class="${i === di ? "on" : ""}">${d.ten}</button>`).join("")}</div>${body}`;
+    ${set.length ? `<div class="seg" style="margin-bottom:14px">${set.map((d, i) => `<button data-wde="${i}" class="${i === di ? "on" : ""}">${d.ten}</button>`).join("")}</div>` : ""}${body}`;
 };
 
 /* ---------- Đoạn văn: 5 bước ---------- */
@@ -99,6 +101,7 @@ VIEWS.writing_after = v => {
   const { tab, de } = writingCtx();
   v.querySelectorAll("[data-wtab]").forEach(b => b.onclick = () => { sub.wtab = b.dataset.wtab; sub.wde = 0; render(); });
   v.querySelectorAll("[data-wde]").forEach(b => b.onclick = () => { sub.wde = +b.dataset.wde; render(); });
+  if (tab === "net") return netAfter(v);
   if (tab === "chuhan") {
     v.querySelectorAll("[data-wc]").forEach(i => i.oninput = () => sub.wc[i.dataset.wc] = i.value);
     v.querySelectorAll("[data-wccheck]").forEach(b => b.onclick = () => {

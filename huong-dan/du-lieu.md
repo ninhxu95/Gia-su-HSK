@@ -64,6 +64,25 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 - Mỗi câu: `{ zh, py, vi, buoi, icon }`. `icon` là một emoji hiện giữa trái tim đang đập của popup; bỏ trống thì dùng 💕. `buoi: null` là câu chung (dùng mọi lúc); `"sang"`, `"trua"`, `"chieu"`, `"toi"`, `"khuya"` là câu theo buổi (giờ của từng buổi ở `buoiCua`, `js/trang-chu.js`).
 - `S.lastGreeting` lưu **chỉ số** câu vừa hiện: chỉ thêm câu vào cuối, không xóa hay đổi thứ tự (đổi thì chỉ lệch một lần chống lặp, không mất tiến độ). Chỉ số vượt quá số câu thì app bỏ qua.
 
+## Luyện nét — `data/net-chu.js`, `ten-net.js`, `am-chu.js`
+
+**`NET_CHU[chữ]`** (mọi chữ Hán trong `TOPICS` và `HSK_RAW`): `{ strokes, medians, radStrokes?, t, b }`. `strokes`, `medians`, `radStrokes` theo định dạng Hanzi Writer (`radStrokes`: chỉ số nét thuộc bộ thủ, từ 0); `t` là chuỗi mã tên nét, mỗi nét một ký tự (khóa của `TEN_NET`); `b` là số bộ thủ Khang Hy (khóa của `BO_THU`).
+
+- Sinh bằng script, **không sửa tay**: `node tools/tao-net-chu.mjs` (thêm `--nhom` để xem các nét được tách mã). Script không tải mạng: lấy nguồn về `tools/.nhap/net/` trước, theo chú thích đầu script.
+- Giới hạn 3.000.000 byte, quá thì script báo lỗi và không ghi file.
+- Sửa chỗ nguồn sai trong script: `NGOAI_LE` (`"chữ + số nét từ 1"` → mã nét), `BO_SUA` (chữ → số bộ), `RAD_SUA` (chữ → `radStrokes`; `null` là không tô). Sửa xong sinh lại; đổi các bảng này thì cập nhật cả câu ghi thay đổi ở đầu file (trong script) và `giay-phep.md`.
+
+**`TEN_NET`** (`ten-net.js`): mã → `[tên Trung, tên Việt]`. **`BO_THU`** (cùng file): số bộ → `[chữ bộ (kèm biến thể), âm Hán Việt, nghĩa]`.
+
+**`AM_CHU_RAW`** (`am-chu.js`, soạn và duyệt tay): mỗi dòng `chữ|pinyin|Hán Việt`, cho chữ không phải từ đơn và âm thêm của chữ từ đơn (âm chính lấy ở `WORD[chữ]`). Chữ đa âm nhiều dòng, âm hay gặp đứng trước. Chưa chắc Hán Việt thì để trống và ghi vào `han-viet-chua-chac.md`.
+
+**Khi thêm từ có chữ mới vào `tu-vung.js`:**
+
+1. Chạy lại `node tools/tao-net-chu.mjs`.
+2. Chữ không phải từ đơn (hoặc có âm mới): thêm dòng vào `am-chu.js`.
+3. Bộ thủ chưa có trong `BO_THU`: thêm vào `ten-net.js`.
+4. Chạy `node tools/kiem-tra-net.mjs`, rồi tăng `CACHE`. `net-chu.js` ở kho riêng nhưng vẫn được lấy mạng trước, nên có mạng là nhận bản mới.
+
 ## Tiến độ lưu theo gì
 
 | Trường trong `S` | Khóa |
@@ -73,6 +92,7 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `done` | `"g-" + id` bài ngữ pháp; `id` bài nghe / đọc |
 | `drafts` | `id` đề đoạn văn; `"sp-" + chỉ số` câu trong `SPEAKING` (chuỗi, nháp trang Nói) |
 | `road` | `id` bước lộ trình |
+| `net` | chữ Hán (một chữ) |
 | `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
 | `lastGreeting` | chỉ số trong `LOI_CHAO` |
 
