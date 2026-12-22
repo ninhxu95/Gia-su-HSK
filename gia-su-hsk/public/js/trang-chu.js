@@ -92,7 +92,7 @@ const chaoBuoi = (d = new Date()) => CHAO[buoiCua(d)];
 function pickGreeting(now = new Date()) {
   if (!LOI_CHAO.length) return null;
   const b = buoiCua(now), con = LOI_CHAO.map((_, i) => i).filter(i => i !== S.lastGreeting); // lastGreeting quá số câu thì không bỏ câu nào
-  const rieng = con.filter(i => LOI_CHAO[i].buoi === b), chung = con.filter(i => !LOI_CHAO[i].buoi); // chiều chưa có câu riêng → câu chung
+  const rieng = con.filter(i => LOI_CHAO[i].buoi === b), chung = con.filter(i => !LOI_CHAO[i].buoi); // buổi không có câu riêng → câu chung
   // trong buổi có câu riêng: 50/50; thiếu câu chung thì lấy câu bất kỳ còn lại; chỉ có 1 câu thì đành lặp
   S.lastGreeting = pick(rieng.length && Math.random() < 0.5 ? rieng : chung.length ? chung : con.length ? con : [0]);
   Store.save();
