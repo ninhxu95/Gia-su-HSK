@@ -31,6 +31,22 @@ Cột "Âm cũ" là âm đã có trước khi duyệt. Cột "Đề xuất" là 
 | 咱们 | zán men | 4 | cha môn | cha môn (thấp) | 咱 Bạch thoại, chưa đối chiếu được |
 | 脏 | zāng | 4 | tạng | tang (thấp) | nghĩa "bẩn" = 髒; "tạng" là âm của 臟 (nội tạng) |
 
+## Chữ lẻ — `data/am-chu.js` (`AM_CHU_RAW`)
+
+| Chữ | Pinyin | Đề xuất / các âm thấy có | Ghi chú |
+|---|---|---|---|
+| 觉 | jiào | giáo | quen đọc "giác", chờ cùng 睡觉 |
+| 漂 | piào | phiếu / phiêu | chờ cùng 漂亮 |
+| 咖 | kā | — | chữ phiên âm, chờ cùng 咖啡 |
+| 啡 | fēi | — | chữ phiên âm, chờ cùng 咖啡 |
+| 空 | kòng | khống | |
+| 啤 | pí | bì / ti / tỳ | |
+| 卡 | kǎ | ca / tạp | |
+| 扮 | bàn | ban / phẫn | |
+| 胳 | gē | cách | |
+| 尽 | jǐn | tẫn / tận | |
+| 咱 | zán | cha / gia | |
+
 ## Viết chữ Hán — `data/ky-nang.js` (`WRITING.chuhan`)
 
 | Chữ | Pinyin | Câu | Đề xuất (mức chắc chắn) | Vì sao chưa chắc |

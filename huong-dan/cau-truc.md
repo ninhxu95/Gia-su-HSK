@@ -11,8 +11,11 @@ huong-dan/
   deploy.md                 deploy Cloudflare Pages, kiểm tra sau deploy
   viec-con-lai.md           lỗi và việc đã thấy nhưng chưa sửa
   han-viet-chua-chac.md     âm Hán Việt đang để trống, chờ duyệt
+  giay-phep.md              giấy phép thư viện và dữ liệu bên ngoài
 tools/
   kiem-tra-tach.mjs         script kiểm tra (xem mục Kiểm tra)
+  tao-net-chu.mjs           sinh data/net-chu.js (xem du-lieu.md)
+  kiem-tra-net.mjs          tự kiểm tab Luyện nét
   .goc/index.html           bản index.html gốc trước khi tách — chỉ có trên máy, không commit
   .nhap/                    file nháp của subagent — không commit
 gia-su-hsk/
@@ -25,6 +28,10 @@ gia-su-hsk/
       ngu-phap.js           GRAMMAR, G12, G34; khối gộp G12 + G34 vào GRAMMAR, xếp theo cấp
       ky-nang.js            WRITING, SPEAKING, LISTENING, READING; khối gắn lv + bài cho người mới
       loi-chao.js           LOI_CHAO: lời chào hiện trong popup khi mở app (câu chung + câu theo buổi)
+      ten-net.js            TEN_NET (tên nét), BO_THU (bộ thủ)
+      am-chu.js             AM_CHU_RAW: pinyin, âm Hán Việt của chữ lẻ
+      net-chu.js            NET_CHU: dữ liệu nét (sinh tự động, ~2,6MB, nạp động)
+      ARPHICPL.TXT          giấy phép của dữ liệu nét, phải đi kèm net-chu.js
     js/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
@@ -39,7 +46,8 @@ gia-su-hsk/
       tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
       ngu-phap.js           VIEWS.grammar
       noi.js                VIEWS.speaking
-      viet.js               VIEWS.writing, đoạn văn 5 bước
+      luyen-net.js          tab Luyện nét: netHTML, netAfter, tải lười (taiNet), chấm nét
+      viet.js               VIEWS.writing, đoạn văn 5 bước, tab Luyện nét
       nghe.js               VIEWS.listening
       doc.js                VIEWS.reading
       tai-lieu.js           VIEWS.docs, HSK_DOCS, nút cài app (installEvt)
@@ -48,6 +56,7 @@ gia-su-hsk/
       tien-do.js            VIEWS.progress, sổ lỗi
       on-tap.js             VIEWS.review (màn Ôn hôm nay: từ + sổ lỗi đến hạn, 3 nút), reviewQueue
       khoi-dong.js          gắn nút thanh trên, nạp tiến độ, render() đầu tiên, checkAI(), showGreeting(), register("/sw.js")
+    js/vendor/              hanzi-writer.min.js (thư viện ngoài, không sửa, nạp động)
     sw.js                   service worker (cache để chạy offline)
     manifest.webmanifest    thông tin cài app (PWA)
     icon.svg, icon-maskable.svg
@@ -65,10 +74,14 @@ Script thường (không `type="module"`): mọi file dùng chung một phạm v
 | 3 | `/data/ngu-phap.js` | — |
 | 4 | `/data/ky-nang.js` | — |
 | 5 | `/data/loi-chao.js` | — |
-| 6 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
-| 7 | `/js/gia-su-ai.js` | — |
-| 8–20 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` → `on-tap.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE` |
-| 21 | `/js/khoi-dong.js` | tất cả file trên |
+| 6 | `/data/ten-net.js` | — |
+| 7 | `/data/am-chu.js` | — |
+| 8 | `/js/loi.js` | `TOPICS`, `HSK_RAW` (tạo `ALL_WORDS`, `WORD` ngay khi nạp) |
+| 9 | `/js/gia-su-ai.js` | — |
+| 10–23 | `/js/trang-chu.js` → `phat-am.js` → `tu-vung.js` → `ngu-phap.js` → `noi.js` → `luyen-net.js` → `viet.js` → `nghe.js` → `doc.js` → `tai-lieu.js` → `lo-trinh.js` → `thi-thu.js` → `tien-do.js` → `on-tap.js` | `VIEWS` (từ `loi.js`); `phat-am.js` cần `TONE_TABLE`; `luyen-net.js` cần `ALL_WORDS`, `isHan` (`loi.js`) và `AM_CHU_RAW` ngay khi nạp |
+| 24 | `/js/khoi-dong.js` | tất cả file trên |
+
+`/data/net-chu.js` và `/js/vendor/hanzi-writer.min.js` **không** nằm trong `index.html`: `taiNet()` (`js/luyen-net.js`) chèn thẻ `<script>` khi mở tab Luyện nét lần đầu.
 
 Chỉ phần chạy ngay khi nạp (khai báo `const` tính từ dữ liệu, gán `VIEWS.x`) mới phụ thuộc thứ tự. Lời gọi hàm bên trong hàm chỉ chạy sau `khoi-dong.js`, lúc đó mọi file đã nạp xong.
 
@@ -83,7 +96,8 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 | `tu-vung.js` | `gia-su-ai.js`: `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML` |
 | `ngu-phap.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `correctPrompt`, `correctionHTML` |
 | `noi.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `sentenceLine`, `gradePrompt`, `gradeHTML` |
-| `viet.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML`, `gradePrompt`, `gradeHTML` |
+| `viet.js` | `gia-su-ai.js`: `aiCache`, `aiRun`, `logErrors`, `TUTOR`, `correctPrompt`, `correctionHTML`, `gradePrompt`, `gradeHTML` · `luyen-net.js`: `netHTML`, `netAfter` |
+| `luyen-net.js` | `viet.js`: `writingCtx` · `trang-chu.js`: `motionOK` · `vendor/`: `HanziWriter` · `data/net-chu.js`: `NET_CHU` (hai file nạp động) |
 | `nghe.js` | `gia-su-ai.js`: `sentenceLine` |
 | `doc.js` | `tu-vung.js`: `openWord` |
 | `tai-lieu.js` | `gia-su-ai.js`: `checkAI`, `aiRun`, `aiConnectHTML`, `updateTutor` · `tu-vung.js`: `startFlash` |
@@ -119,14 +133,21 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Buổi lấy từ giờ máy người dùng lúc popup hiện, không lưu: `buoiCua(date)` → `sang` 5:00–10:59, `trua` 11:00–13:59, `chieu` 14:00–17:59, `toi` 18:00–21:59, `khuya` 22:00–4:59. Cùng hàm này quyết định dòng chào trên trang chủ (`CHAO`, `chaoBuoi`; popup không có dòng chào), nhóm câu, màu popup (lớp `b-<buoi>`, biến `--g-*` trong `app.css`) và sticker (`GREET_STICKER`). Buổi có câu riêng (`buoi` trùng) thì 50% câu riêng, 50% câu chung; buổi không có câu riêng chỉ lấy câu chung. Không lặp câu vừa hiện: chỉ số lưu ở `S.lastGreeting` (mặc định `null`, người dùng cũ được `mergeState` điền). Mỗi buổi có 4 câu riêng. Code không phụ thuộc số câu: danh sách rỗng thì không hiện popup. Bấm chữ Hán đọc câu qua `data-say` → `speak`; chữ nảy và hiện sóng âm (lớp `noi`) đến khi đọc xong. Chuỗi 清香 trong câu được tô kiểu bút highlight (`span.greet-hl`). Chữ Hán không ngắt dòng giữa một từ: `zhWbr` chèn `<wbr>` giữa các từ theo `Intl.Segmenter` (máy không có thì sau dấu câu), CSS `word-break:keep-all`.
 - Bản lưu trước lần nhập file gần nhất: khóa `giasu_hsk4_v1_truoc_nhap` (`js/tien-do.js`, định dạng ở `huong-dan/du-lieu.md`).
 - Chuỗi ngày học: `S.streak` (`last`, `count`), tăng trong `logActivity`; phút học được đếm cũng giữ chuỗi. Hiển thị qua `streakNow()`: quá một ngày không học thì hiện 0.
+- Luyện nét: `S.net[chữ] = { r, t }` (số lần đạt, số lần viết ở mức Viết nhớ). Ba cài đặt: `S.settings.oViet` (`"mi"` 米 / `"dien"` 田), `tayTrai`, `butLong`. Viết nhớ chưa đạt khi số lần sai ≥ `max(3, ceil(30% số nét))` (`nguongSai`), lúc đó chữ vào sổ lỗi. Mỗi chữ chỉ chấm lần đầu trong một lượt (lượt mới bắt đầu khi vào lại tab); mức Tô không ghi điểm.
 - Khóa AI người học dán vào nằm ở `S.settings.aiKey`, địa chỉ Worker ở `S.settings.aiUrl`. Không đổi tên hai trường này, không ghi khóa ra console.
 
 ## Service worker
 
 - `sw.js`: lấy mạng trước, lưu bản dự phòng vào `CACHE`; mất mạng thì trả bản đã lưu, không có thì trả `/index.html`. `/api/` luôn đi qua mạng.
-- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v6`).
+- `SHELL` liệt kê mọi file `index.html` dùng (kể cả icon trong manifest), đường dẫn tuyệt đối. Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng số cuối của `CACHE`** (hiện `giasu-hsk-goc-v8`).
 - Không đưa file không tồn tại vào `SHELL`: `addAll` gặp 404 thì service worker cài hỏng.
+- `net-chu.js` và `hanzi-writer.min.js` (`FILE_NET`) ở kho riêng `CACHE_NET` (`giasu-hsk-net-v1`): lưu khi dùng lần đầu, không vào `SHELL`, tăng `CACHE` không xóa. Đổi tên hai file này thì sửa cả `FILE_NET` và `taiNet`. Muốn bỏ hẳn kho cũ thì tăng số của `CACHE_NET`.
 - Chỉ đăng ký khi trang chạy `https:` và không nằm trong khung xem trước, nên trên `http://127.0.0.1` không thử được offline. Thử trên link xem trước của Cloudflare.
+
+## Nhập nét viết tay (Luyện nét)
+
+- Canvas phủ trên ô viết nhận Pointer Events; nhấc bút mới phát lại cả nét thành `MouseEvent` cho Hanzi Writer chấm. Nhờ vậy nét dở (lòng bàn tay, `pointercancel`) bỏ được mà không bị chấm, và app tự vẽ nét (bút lông theo lực bấm, chỉ để hiển thị). Số lần sai do app tự đếm, vì quiz khởi động lại thì bộ đếm của thư viện về 0.
+- Ba writer (`mau`, `to`, `nho`) dùng lại suốt phiên: thư viện không gỡ listener trên `document`, tạo mới cho từng chữ sẽ bị dồn.
 
 ## Kiểm tra
 
@@ -135,6 +156,12 @@ node tools/kiem-tra-tach.mjs --cau-truc
 ```
 
 Phải báo **ĐẠT**. Kiểm: `SHELL` khớp `index.html` và manifest, file nào cũng có, `khoi-dong.js` đăng ký `register("/sw.js")`, `public/` không có `.md`, `.dev.vars`, `.env`, `.wrangler`.
+
+```bash
+node tools/kiem-tra-net.mjs
+```
+
+Phải báo **ĐẠT**. Kiểm tải lười, ngưỡng sai, thứ tự chữ, cách đọc, dữ liệu đủ cho mọi chữ, không lộ chữ ở mức Viết nhớ, chấm nét bằng Hanzi Writer thật trên DOM giả. Cần `net-chu.js` đã sinh.
 
 `node tools/kiem-tra-tach.mjs` (không tham số, cần `tools/.goc/index.html`) chỉ dùng cho lần tách file: ghép các file lại so với bản gốc (HTML, CSS, đủ từng dòng JS, tên không trùng), rồi chạy thử cả hai bản trong Node với trình duyệt giả và tiến độ cũ giả lập, so dữ liệu, `VIEWS`, kiểu của mọi tên và trạng thái `S`. Sau khi đã sửa code hay dữ liệu thì bước 1–3 sẽ báo khác, đúng như mong đợi.
 

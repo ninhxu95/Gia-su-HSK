@@ -28,7 +28,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 const DEFAULT_STATE = () => ({
-  settings: { pinyin: true, color: true, rate: 0.8, theme: "light", aiUrl: "", aiKey: "", level: 1, dailyMin: 15 },
+  settings: { pinyin: true, color: true, rate: 0.8, theme: "light", aiUrl: "", aiKey: "", level: 1, dailyMin: 15, oViet: "mi", tayTrai: false, butLong: false },
   streak: { last: null, count: 0 },
   days: {},          // "YYYY-MM-DD": { min, tone, review, newWords, sentence }
   words: {},         // 汉字: { box, due, right, wrong, seen }
@@ -38,6 +38,7 @@ const DEFAULT_STATE = () => ({
   road: {},          // bước lộ trình học viên tự đánh dấu xong
   done: {},          // bài đã hoàn thành: "g-<id>" ngữ pháp, id bài nghe/đọc → điểm
   mock: {},          // điểm thi thử cao nhất (%) theo cấp
+  net: {},           // luyện nét, mức Viết nhớ: chữ → { r: số lần đạt, t: số lần viết }
   lastGreeting: null, // chỉ số câu LOI_CHAO vừa hiện, để lần mở sau không lặp
   skills: { pinyin: { r: 0, t: 0 }, vocab: { r: 0, t: 0 }, grammar: { r: 0, t: 0 }, writing: { r: 0, t: 0 }, speaking: { r: 0, t: 0 }, listening: { r: 0, t: 0 }, reading: { r: 0, t: 0 } }
 });
@@ -477,7 +478,7 @@ function lvBarHTML(note = "") {
 }
 function setLevel(l) {
   S.settings.level = l; Store.save(); updateTutor();
-  ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv"].forEach(k => delete sub[k]);
+  ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv", "net"].forEach(k => delete sub[k]);
   toast(`Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.`); render();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-setlv]"); if (b) setLevel(+b.dataset.setlv); });

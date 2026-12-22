@@ -46,7 +46,6 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
 - `.brand-mark`, `.top-mark` trong `app.css` không còn chỗ nào dùng.
 - "Xóa toàn bộ tiến độ" không xóa bản lưu trước lần nhập file, nên nút "Hoàn tác lần nhập" vẫn còn.
 - Mở app ở hai tab: tab cũ có thể ghi đè tiến độ của tab kia, kể cả bản vừa nhập từ file.
-- `huong-dan/cau-truc.md` ghi `CACHE` hiện là `v6`, trong `sw.js` đã là `v7`.
 - Popup lời chào: trái tim, đường ECG và sticker chạy liên tục quá 5 giây (WCAG 2.2.2), chỉ dừng khi đóng popup hoặc máy bật giảm chuyển động. Có thể cho dừng sau vài vòng.
 
 ## `confirm()` cần thay bằng modal chung
@@ -67,3 +66,14 @@ Không thêm `confirm()` mới.
 - 32 mục trong bài đọc (`READING`, `data/ky-nang.js`) không có trong danh sách từ nên ô tra chữ không hiện âm Hán Việt. Phần lớn là cụm (每天, 六点, 半个, 看了…) và tên riêng (王小明). Nếu cần thì thêm phần tử thứ 4 cho từng mục, soạn và duyệt theo đợt.
 - 司 đọc "ty" trong 公司 nhưng "tư" trong 司机. Cả hai đều đúng, chưa thống nhất.
 - 只 là một mục gộp hai cách đọc: zhǐ "chỉ" và zhī "chích" (lượng từ). Âm đang ghi "chỉ" theo pinyin của mục. Chờ chốt cách tách chữ đa âm.
+
+## Luyện nét và nội dung chữ
+
+- `data/tu-vung.js`: dòng 660 "thỉnh giả" nên là "thỉnh giá", 732 "ứng cai" → "ưng cai", 876 "phóng thử giả" → "phóng thử giá", 923 "hàn giả" → "hàn giá" (`am-chu.js` đã ghi giá, ưng). Chưa sửa vì ngoài việc được giao.
+- `data/tu-vung.js` thiếu từ 换 (huàn, hoán, đổi; HSK 3).
+- Âm có thể đổi, chờ chốt: 松 tùng / tông, 于 vu / ư, 圾 ngập / sắc, 调 diào điều / điệu, 使 shǐ trong 大使馆 đọc sứ.
+- Tên nét nguồn không thống nhất, đang giữ theo cnchar: 撇折 hay 竖折 ở 车 东 互 发 舞 降 概 既; 竖钩 hay 弯钩 ở nét móc của 子 và 了.
+- Bộ thủ theo Khang Hy nên có chữ khó nhận ra (为 举 主 bộ 丶; 买 书 习 bộ 乙; 去 参 bộ 厶; 离 bộ 禸).
+- Đã dùng bút thì ngón tay bị bỏ qua đến hết lượt (ra vào lại tab mới dùng lại ngón tay). Lòng bàn tay chạm trước lần đầu dùng bút có thể bị chấm một nét sai.
+- Mức Viết nhớ: menu trái, thanh dưới và logo luôn có sẵn 学 听 说 读 写 考 进 词 法 首 路 复 多, nên khi viết các chữ này vẫn nhìn thấy chữ ở menu.
+- Viết đúng ở Luyện nét không tự gỡ chữ khỏi sổ lỗi.

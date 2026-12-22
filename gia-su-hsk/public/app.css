@@ -434,3 +434,55 @@ mark{background:var(--seal-soft);color:var(--seal-ink);border-bottom:2px solid v
 .road-stage.done{opacity:.85}.road-stage.done .road-ic{background:var(--jade-soft);color:var(--jade)}
 button.num{cursor:pointer;border:0;font:inherit}
 .blank{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--seal);text-align:center;margin:0 4px;font-size:15px;font-family:var(--ui)}
+
+/* ---------- Luyện nét ---------- */
+.net{display:flex;flex-direction:column;gap:14px}
+.net [hidden]{display:none!important} /* các khối dưới đặt display nên đè mất [hidden] */
+.net-khung{display:flex;flex-direction:column;align-items:center;gap:12px}
+.net-cot{display:flex;flex-direction:column;gap:4px;text-align:center;width:100%;max-width:150px;min-width:0} /* dọc hẹp: ô mẫu nhỏ */
+.net-cot:has(.net-muc){max-width:min(480px,calc(100vh - 230px));max-width:min(480px,calc(100dvh - 230px))}
+.net-o{position:relative;width:100%;aspect-ratio:1;background:var(--card);border:2px solid var(--seal);border-color:color-mix(in srgb,var(--seal) 45%,var(--card));border-radius:8px;overflow:hidden}
+/* Lưới: mask để màu vẫn theo biến CSS; nằm dưới .net-hw vì đứng trước trong DOM */
+.net-o::before{content:"";position:absolute;inset:0;background:var(--seal);opacity:.38;pointer-events:none;
+  -webkit-mask:var(--luoi) center/100% 100% no-repeat;mask:var(--luoi) center/100% 100% no-repeat;
+  --luoi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0V100M0 50H100' fill='none' stroke='black' stroke-width='1' stroke-dasharray='6 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+.net-o[data-o="mi"]::before{--luoi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0V100M0 50H100M0 0L100 100M100 0L0 100' fill='none' stroke='black' stroke-width='1' stroke-dasharray='6 5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+.net-hw,canvas.net-muc{position:absolute;inset:0;width:100%;height:100%}
+.net-hw svg{display:block}
+canvas.net-muc,.net-o:has(.net-muc){touch-action:none}
+.net-o:has(.net-muc){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#netTin{scroll-margin-bottom:90px} /* chừa thanh dưới */
+.net-nut{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.net-ten{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style-position:inside}
+.net-ten li{padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13.5px}
+.net-ten li.on{border-color:var(--seal);background:var(--seal-soft);color:var(--seal-ink);font-weight:700;box-shadow:0 0 0 1px var(--seal)}
+.net-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;max-height:260px;max-height:min(320px,40dvh);min-height:110px;overflow-y:auto;overscroll-behavior:contain;padding:3px}
+.net-chu{position:relative;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:var(--zh);font-size:24px;line-height:1.2}
+.net-chu.xong{background:var(--jade-soft);border-color:var(--jade)}
+.net-chu.loi{border:2px dashed var(--gold-ink);background:var(--gold-soft)}
+.net-chu.on{border:2px solid var(--seal);box-shadow:0 0 0 1px var(--seal);color:var(--seal-ink);font-weight:700}
+.net-chu.xong::after,.net-chu.loi::after{position:absolute;top:1px;right:4px;font:700 11px/1.2 var(--ui)}
+.net-chu.xong::after{content:"✓";color:var(--jade)}
+.net-chu.loi::after{content:"!";color:var(--gold-ink)}
+.net button:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.net-ds button:focus-visible{outline-offset:-3px} /* không bị khung cuộn cắt */
+.net-cho{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.net-quay{width:40px;height:40px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--seal);animation:net-quay .8s linear infinite}
+@keyframes net-quay{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.net-quay{animation:none}}
+@media (max-width:900px),(pointer:coarse){.net :is(.btn,.chip-btn,.speak,.seg button){min-height:44px;min-width:44px;justify-content:center}}
+@media (max-width:699px) and (orientation:portrait){.net-cot[data-trong]{display:none}} /* viết nhớ: ô mẫu còn trống, nhường chỗ cho ô viết */
+@media (min-width:700px){
+  .net-khung{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .net-cot,.net-cot:has(.net-muc){flex:1 1 0;max-width:min(440px,calc(100vh - 230px));max-width:min(440px,calc(100dvh - 230px))}
+  .net.trai .net-cot:has(.net-muc){order:-1}
+  .net-nut{order:1;flex-basis:100%}
+}
+/* Điện thoại xoay ngang: trừ thanh trên + thanh dưới để ô viết nằm trọn màn hình */
+@media (orientation:landscape) and (max-height:500px){
+  .net-khung{flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:flex-start}
+  .net-cot{flex:0 1 150px}
+  .net-cot:has(.net-muc){flex:0 0 auto;width:calc(100vh - 200px);width:max(180px,calc(100dvh - 200px));max-width:none}
+  .net.trai .net-cot:has(.net-muc){order:-1}
+  .net-nut{order:1;flex:0 0 auto;width:auto;flex-direction:column;flex-wrap:nowrap}
+}
