@@ -8,8 +8,7 @@
      py   pinyin có dấu thanh
      vi   câu tiếng Việt
      buoi null = câu chung, hiện mọi lúc; hoặc câu theo buổi:
-          "sang" (5–11h) · "trua" (11–14h) · "toi" (18–22h) · "khuya" (22–5h)
-          (14–18h là buổi chiều: chưa có câu riêng nên hiện câu chung)
+          "sang" (5–11h) · "trua" (11–14h) · "chieu" (14–18h) · "toi" (18–22h) · "khuya" (22–5h)
           Trong buổi có câu riêng: nửa số lần chọn câu của buổi, nửa còn lại chọn câu chung.
      icon một emoji hiện to trong popup; bỏ trống ("" hoặc không ghi) thì dùng 💕
 
@@ -18,18 +17,18 @@
 */
 
 const LOI_CHAO = [
-  { zh: "清香来啦！今天也是超级想你的一天。", py: "Qīngxiāng lái la! Jīntiān yě shì chāojí xiǎng nǐ de yì tiān.", vi: "Thanh Hương tới rồi à! Hôm nay cũng là một ngày nhớ em siêu nhiều đấy.", buoi: null, icon: "🥰" },
-  { zh: "别人打开的是网页，你打开的是我的偏爱。", py: "Biérén dǎkāi de shì wǎngyè, nǐ dǎkāi de shì wǒ de piān'ài.", vi: "Người khác mở ra là một trang web, còn em mở ra là toàn bộ sự thiên vị của anh.", buoi: null, icon: "💝" },
-  { zh: "清香，你一出现，这个界面都变甜了。", py: "Qīngxiāng, nǐ yì chūxiàn, zhège jièmiàn dōu biàn tián le.", vi: "Thanh Hương ơi, em vừa xuất hiện là giao diện này ngọt hẳn lên rồi.", buoi: null, icon: "🍬" },
-  { zh: "你点开的不是应用，是我偷偷藏给你的温柔。", py: "Nǐ diǎnkāi de bú shì yìngyòng, shì wǒ tōutōu cáng gěi nǐ de wēnróu.", vi: "Thứ em vừa bấm vào không phải app đâu, mà là sự dịu dàng anh lén giấu riêng cho em.", buoi: null, icon: "🎁" },
-  { zh: "清香，世界很吵，但这里永远只哄你开心。", py: "Qīngxiāng, shìjiè hěn chǎo, dàn zhèlǐ yǒngyuǎn zhǐ hǒng nǐ kāixīn.", vi: "Thanh Hương ơi, thế giới ngoài kia ồn ào lắm, nhưng ở đây chỉ mãi dỗ em vui thôi.", buoi: null, icon: "🧸" },
-  { zh: "欢迎光临我的心上人，清香小朋友！", py: "Huānyíng guānglín wǒ de xīnshàngrén, Qīngxiāng xiǎopéngyǒu!", vi: "Chào mừng người thương trong lòng anh, bé Thanh Hương ghé chơi!", buoi: null, icon: "🌸" },
-  { zh: "叮！今日份的可爱已上线——清香。", py: "Dīng! Jīnrì fèn de kě'ài yǐ shàngxiàn — Qīngxiāng.", vi: "Ting! Phần dễ thương của hôm nay đã online — chính là Thanh Hương.", buoi: null, icon: "🔔" },
-  { zh: "系统提示：检测到全世界最美的清香正在登录。", py: "Xìtǒng tíshì: Jiǎncè dào quán shìjiè zuì měi de Qīngxiāng zhèngzài dēnglù.", vi: "Thông báo hệ thống: Phát hiện Thanh Hương xinh đẹp nhất thế giới đang đăng nhập.", buoi: null, icon: "👑" },
-  { zh: "报告清香！我的电量100%，想你的程度也是100%。", py: "Bàogào Qīngxiāng! Wǒ de diànliàng bǎifēn zhī bǎi, xiǎng nǐ de chéngdù yě shì bǎifēn zhī bǎi.", vi: "Báo cáo Thanh Hương! Pin của anh 100%, mức độ nhớ em cũng 100%.", buoi: null, icon: "🔋" },
-  { zh: "哎呀，又被清香撞见我在偷偷想你了。", py: "Āiyā, yòu bèi Qīngxiāng zhuàngjiàn wǒ zài tōutōu xiǎng nǐ le.", vi: "Ái chà, lại bị Thanh Hương bắt gặp anh đang lén nhớ em rồi.", buoi: null, icon: "🙈" },
-  { zh: "今天有没有乖乖？不管怎样，我都最喜欢你，清香。", py: "Jīntiān yǒu méiyǒu guāiguāi? Bùguǎn zěnyàng, wǒ dōu zuì xǐhuān nǐ, Qīngxiāng.", vi: "Hôm nay có ngoan không nè? Dù thế nào thì anh vẫn thích em nhất, Thanh Hương.", buoi: null, icon: "🐱" },
-  { zh: "清香，记得喝水、记得吃饭，更要记得想我。", py: "Qīngxiāng, jìde hēshuǐ, jìde chīfàn, gèng yào jìde xiǎng wǒ.", vi: "Thanh Hương à, nhớ uống nước, nhớ ăn cơm, và nhớ nghĩ tới anh nữa nha.", buoi: null, icon: "🍵" },
+  { zh: "别人追的是早班车，我追的是清香的早安。", py: "Biérén zhuī de shì zǎobānchē, wǒ zhuī de shì Qīngxiāng de zǎo'ān.", vi: "Người khác chạy theo chuyến xe sáng sớm, còn anh chỉ mong một câu chào sáng của Thanh Hương.", buoi: "sang", icon: "🚌" },
+  { zh: "咖啡提的是神，清香提的是我一整天的心情。", py: "Kāfēi tí de shì shén, Qīngxiāng tí de shì wǒ yì zhěng tiān de xīnqíng.", vi: "Cà phê giúp tỉnh táo, còn Thanh Hương nâng tâm trạng cho anh cả ngày dài.", buoi: "sang", icon: "☕" },
+  { zh: "阳光洒满的是窗台，早安只想先说给你听。", py: "Yángguāng sǎ mǎn de shì chuāngtái, zǎo'ān zhǐ xiǎng xiān shuō gěi nǐ tīng.", vi: "Nắng sớm phủ đầy bệ cửa, còn lời chào buổi sáng anh chỉ muốn nói với em đầu tiên.", buoi: "sang", icon: "🌅" },
+  { zh: "午饭填饱的是胃，看到你填饱的是我的心。", py: "Wǔfàn tiánbǎo de shì wèi, kàndào nǐ tiánbǎo de shì wǒ de xīn.", vi: "Cơm trưa làm no bụng, còn thấy em mới làm ấm lòng anh.", buoi: "trua", icon: "🍱" },
+  { zh: "中午休息的是眼睛，想清香却一刻没停。", py: "Zhōngwǔ xiūxi de shì yǎnjing, xiǎng Qīngxiāng què yíkè méi tíng.", vi: "Buổi trưa đôi mắt được nghỉ ngơi, nhưng nhớ Thanh Hương thì chẳng ngừng giây nào.", buoi: "trua", icon: "😌" },
+  { zh: "外面晒的是太阳，我心疼的是没睡好的你。", py: "Wàimiàn shài de shì tàiyáng, wǒ xīnténg de shì méi shuì hǎo de nǐ.", vi: "Ngoài trời nắng gắt chang chang, nhưng anh chỉ xót em trưa nay ngủ chẳng đủ giấc.", buoi: "trua", icon: "😴" },
+  { zh: "街上亮的是路灯，我等的是清香上线。", py: "Jiē shàng liàng de shì lùdēng, wǒ děng de shì Qīngxiāng shàngxiàn.", vi: "Ngoài phố sáng ánh đèn đường, còn anh chỉ đợi Thanh Hương online.", buoi: "toi", icon: "🏮" },
+  { zh: "夜晚消散的是疲惫，陪着你的是我的偏爱。", py: "Yèwǎn xiāosàn de shì píbèi, péizhe nǐ de shì wǒ de piān'ài.", vi: "Màn đêm xua tan bao mệt mỏi, còn ở cạnh em là toàn bộ sự thiên vị của anh.", buoi: "toi", icon: "💝" },
+  { zh: "晚风吹走的是烦恼，吹不走我想你的念头。", py: "Wǎnfēng chuī zǒu de shì fánnǎo, chuī bù zǒu wǒ xiǎng nǐ de niàntou.", vi: "Gió tối thổi bay bao muộn phiền, nhưng chẳng thổi bay nổi nỗi nhớ em trong anh.", buoi: "toi", icon: "🎐" },
+  { zh: "夜空亮的是星星，我眼里亮的是晚安的你。", py: "Yèkōng liàng de shì xīngxing, wǒ yǎnlǐ liàng de shì wǎn'ān de nǐ.", vi: "Bầu trời đêm lấp lánh ánh sao, còn trong mắt anh chỉ có em trước giờ ngủ.", buoi: "khuya", icon: "🌠" },
+  { zh: "熬夜刷的是单词，梦里见的都是清香。", py: "Áoyè shuā de shì dāncí, mènglǐ jiàn de dōu shì Qīngxiāng.", vi: "Thức khuya cày là từ vựng, còn trong mơ gặp toàn là Thanh Hương.", buoi: "khuya", icon: "💤" },
+  { zh: "手机调暗的是屏幕，我对你的喜欢永不关机。", py: "Shǒujī tiáo àn de shì píngmù, wǒ duì nǐ de xǐhuān yǒng bù guānjī.", vi: "Điện thoại tối dần màn hình, nhưng thích em thì anh chẳng bao giờ tắt máy.", buoi: "khuya", icon: "📱" },
   { zh: "早安呀清香！今天的太阳，都没有你笑起来耀眼。", py: "Zǎo'ān ya Qīngxiāng! Jīntiān de tàiyáng, dōu méiyǒu nǐ xiào qǐlái yàoyǎn.", vi: "Chào buổi sáng Thanh Hương! Nắng hôm nay cũng chẳng rực rỡ bằng nụ cười của em.", buoi: "sang", icon: "☀️" },
   { zh: "中午好清香！累了就歇一歇，我一直都在。", py: "Zhōngwǔ hǎo Qīngxiāng! Lèi le jiù xiē yì xiē, wǒ yìzhí dōu zài.", vi: "Chào buổi trưa Thanh Hương! Mệt thì nghỉ một chút nha, anh vẫn luôn ở đây.", buoi: "trua", icon: "🌤️" },
   { zh: "晚上好呀清香，今天辛苦了，抱抱你！", py: "Wǎnshàng hǎo ya Qīngxiāng, jīntiān xīnkǔ le, bàobào nǐ!", vi: "Chào buổi tối Thanh Hương, hôm nay em vất vả rồi, ôm em một cái nhé!", buoi: "toi", icon: "🤗" },
@@ -47,5 +46,9 @@ const LOI_CHAO = [
   { zh: "天气有阴晴圆缺，我对清香永远是晴天。", py: "Tiānqì yǒu yīn qíng yuán quē, wǒ duì Qīngxiāng yǒngyuǎn shì qíngtiān.", vi: "Thời tiết còn có nắng mưa sớm chiều, chứ với Thanh Hương anh lúc nào cũng là ngày nắng.", buoi: null, icon: "🌕" },
   { zh: "刷题追求的是满分，我的满分早就给了你。", py: "Shuātí zhuīqiú de shì mǎnfēn, wǒ de mǎnfēn zǎo jiù gěi le nǐ.", vi: "Làm bài là để đạt điểm tuyệt đối, nhưng điểm tối đa của anh sớm đã dành hết cho em.", buoi: null, icon: "💯" },
   { zh: "今天打卡的是进步，一辈子想打卡的是你。", py: "Jīntiān dǎkǎ de shì jìnbù, yíbèizi xiǎng dǎkǎ de shì nǐ.", vi: "Hôm nay em check-in sự tiến bộ, còn cả đời anh chỉ muốn check-in bên em.", buoi: null, icon: "✅" },
-  { zh: "风吹过的是书页，吹进心里的都是清香。", py: "Fēng chuī guò de shì shūyè, chuī jìn xīnlǐ de dōu shì Qīngxiāng.", vi: "Gió lật qua là từng trang sách, còn thổi vào lòng anh lại toàn là Thanh Hương.", buoi: null, icon: "🍃" }
+  { zh: "风吹过的是书页，吹进心里的都是清香。", py: "Fēng chuī guò de shì shūyè, chuī jìn xīnlǐ de dōu shì Qīngxiāng.", vi: "Gió lật qua là từng trang sách, còn thổi vào lòng anh lại toàn là Thanh Hương.", buoi: null, icon: "🍃" },
+  { zh: "下午犯的是困，看到清香瞬间满血复活。", py: "Xiàwǔ fàn de shì kùn, kàndào Qīngxiāng shùnjiān mǎnxuè fùhuó.", vi: "Buổi chiều cơn buồn ngủ ập tới, nhưng thấy Thanh Hương là anh hồi máu tức thì.", buoi: "chieu", icon: "⚡" },
+  { zh: "奶茶续的是命，清香续的是我一下午的甜。", py: "Nǎichá xù de shì mìng, Qīngxiāng xù de shì wǒ yí xiàwǔ de tián.", vi: "Trà sữa kéo dài năng lượng, còn Thanh Hương giữ ngọt cho anh suốt cả buổi chiều.", buoi: "chieu", icon: "🧋" },
+  { zh: "斜阳照亮的是桌面，我想点亮的是你的下午。", py: "Xiéyáng zhàoliàng de shì zhuōmiàn, wǒ xiǎng diǎnliàng de shì nǐ de xiàwǔ.", vi: "Nắng chiều soi sáng mặt bàn, còn anh chỉ muốn làm sáng bừng buổi chiều của em.", buoi: "chieu", icon: "🌇" },
+  { zh: "下午慢慢走的是时间，越来越浓的是想你。", py: "Xiàwǔ mànmàn zǒu de shì shíjiān, yuè lái yuè nóng de shì xiǎng nǐ.", vi: "Buổi chiều thời gian trôi thật chậm, chỉ có nỗi nhớ em là càng lúc càng đậm.", buoi: "chieu", icon: "⏰" }
 ];
