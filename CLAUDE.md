@@ -1,4 +1,4 @@
-# Gia sư HSK: web gia sư tiếng Trung cho người Việt, HSK 1–4 (phát âm, chữ Hán, từ vựng, ngữ pháp, tiến độ và sổ lỗi)
+# Gia Sư Của Em (Gia-su-HSK): web gia sư tiếng Trung cho người Việt, HSK 1–4 (phát âm, chữ Hán, từ vựng, ngữ pháp, tiến độ và sổ lỗi)
 
 Làm theo khuôn của repo `Gia-su-iels`: HTML, CSS, JavaScript thuần, **không framework, không bước build**, không `npm install`. App nằm trong `gia-su-hsk/public/`: `index.html`, `app.css`, `data/*.js`, `js/*.js`, `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-maskable.svg`.
 

@@ -2,14 +2,51 @@
 
 Lỗi và việc đã thấy nhưng chưa sửa. Sửa xong thì xóa dòng tương ứng.
 
+## Đã sửa ngày 22/12/2026 (báo cáo kiểm tra, 22 mục)
+
+Xóa phần này sau khi các nhánh đã gộp vào `main`.
+
+- [x] Đợt 1, nhánh `sua-loi-1-2`: 1 nút `btn seal` bị bóp và nghiêng · 8 từ mới sai cấp · 10 lịch ôn lỗi cũ · 15 menu trái bị cắt · 16 tìm không dấu · 21 tương phản, cỡ nút chọn cấp
+- [x] Đợt 2, nhánh `sua-loi-1-2`: 2, 12 Thi thử · 4 lên hộp quá nhanh · 5 ô tìm với bộ gõ · 9 nhãn số ngày · 11 câu thanh điệu 1 lựa chọn · 13 bấm đúp nút AI · 14 chữ đa âm · 17 nháp trang Nói · 18 nút "Xem đáp án"
+- [x] Đợt 3: 3 model Groq (`sua-ai-groq`) · 6 nút Back, `#hash` (`dieu-huong-hash`) · 7 xuất, nhập, hoàn tác tiến độ (`sao-luu`)
+- [x] Sau đợt 4, nhánh `sua-loi-4`: bảng "Thêm" trên điện thoại (bỏ trang Luyện) · đổi tên app · bỏ model qwen
+- [x] Đợt 4, nhánh `sua-loi-4`: 19 hiệu ứng, giữ focus · 20 focus trong modal, nhãn nút × · 22 chuỗi ngày, "Xem thêm" ở sổ lỗi, Cmd+1
+
+Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lưu trên iPhone, iPad), bộ gõ thật, giọng đọc, offline, nút Back của điện thoại với bảng "Thêm".
+
+## Gia sư AI
+
+- **Worker `gia-su-ai`** (mã không ở repo này) cần rà lại model. Worker đang công bố `openai/gpt-oss-120b`, model này còn chạy; danh sách dự phòng không xem được từ ngoài. Nếu trong mã có model ở cột trái thì đổi:
+
+  | Đang ghi | Ngừng từ (gói free, developer) | Thay bằng |
+  |---|---|---|
+  | `llama-3.3-70b-versatile` | 16/8/2026 | bỏ nếu đã có `openai/gpt-oss-120b`, không thì thay bằng nó |
+  | `llama-3.1-8b-instant` | 16/8/2026 | `openai/gpt-oss-20b` |
+  | `qwen/qwen3-32b` | 17/7/2026 | bỏ |
+  | `qwen/qwen3.6-27b` và mọi model qwen khác | 14/9/2026 | bỏ |
+
+  Chỉ dùng, theo thứ tự: `openai/gpt-oss-120b` → `openai/gpt-oss-20b` (đã chốt, app cũng vậy). Chuyển model khi gặp 429, từ 500 trở lên, 404, hoặc 400 có `error.code` là `model_decommissioned` / `model_not_found`; 400 khác, 401, 403 thì báo lỗi ngay. Xóa `reasoning_format` nếu có: gpt-oss không nhận tham số này. Nguồn: console.groq.com/docs/deprecations, /docs/models, /docs/reasoning.
+- `callAI` không có giới hạn thời gian chờ: request treo thì nút đó bị khóa đến khi trình duyệt tự hủy hoặc tải lại trang.
+- Chú thích "~30 lượt/phút miễn phí" trong `gia-su-ai.js` và câu báo "chờ 1 phút" có thể đã cũ: trang giới hạn của Groq ghi 10 lượt/phút và 100 lượt/ngày cho các model này. Hết lượt theo ngày thì chờ 1 phút không đủ.
+
+## Nội dung
+
+- HSK 1, 2, 3 mỗi cấp chỉ có 1 bài nghe và 1 bài đọc (`LISTENING`, `READING` trong `data/ky-nang.js`), nên bước "Nghe" hằng ngày lặp lại cùng một bài. Cần soạn và duyệt thêm theo đợt.
+
 ## Ôn tập
 
+- Cân nhắc hạ cấp các từ "đã thuộc" bị thổi phồng: trước ngày 22/12/2026, từ mới bấm "Dễ" 2 lần trong một ngày là lên hộp 4. Dữ liệu cũ đang giữ nguyên. Bản lưu không ghi lịch sử chấm nên chỉ đoán được từ dấu hiệu như `box >= 4` mà `right <= 2`.
+- Chấm một thẻ từ ở "Ôn hôm nay" thì mọi lỗi về từ đó cũng lên hộp, kể cả lỗi chưa đến hạn (`rvGrade`, `js/on-tap.js`), giống lỗi 4 trước khi sửa.
+- Câu thanh điệu trong Thi thử đôi khi chỉ có 3 lựa chọn thay vì 4 (khoảng 0,008% số lần với từ 1 âm tiết), do `toneVariants` chỉ thử 40 lần ngẫu nhiên.
 - Nút "Ôn chữ hay quên" ở trang Tiến độ (`js/tien-do.js`, `data-revmist`) vẫn mở flashcard cũ (`startFlash("mistakes")`, 4 nút, chỉ ôn lỗi là từ có trong danh sách) chứ không mở màn "Ôn hôm nay". Giữ nguyên theo yêu cầu.
 
 ## Giao diện
 
-- `.seal` (`app.css`, ô logo 44×44px, xoay −4°) không bị `.btn.seal` ghi đè kích thước và độ xoay, nên mọi nút `btn seal` trên trang chủ ("Bắt đầu", "Tiếp tục buổi học…") chỉ còn ô 47×47px, nghiêng, chữ bị bóp. Có từ trước nhánh `loi-chao`; popup lời chào dùng lớp riêng `greet-go` nên không bị.
-- Modal chung (`openWord`, popup lời chào) chưa giữ focus bên trong: bấm Tab đi ra nút của trang phía sau lớp phủ. Đóng modal cũng không trả focus về chỗ cũ. Cách sửa: bắt Tab trên `#modal` hoặc đặt `inert` cho phần còn lại của trang, gỡ trong `closeModal`.
+- Tương phản chữ trắng còn thấp: `.who.nam` ở giao diện tối 2,84; `.ai-pill b` mặc định ở giao diện tối 2,77; đầu dải màu `.hero-main` ở giao diện sáng 3,59.
+- `.brand-mark`, `.top-mark` trong `app.css` không còn chỗ nào dùng.
+- "Xóa toàn bộ tiến độ" không xóa bản lưu trước lần nhập file, nên nút "Hoàn tác lần nhập" vẫn còn.
+- Mở app ở hai tab: tab cũ có thể ghi đè tiến độ của tab kia, kể cả bản vừa nhập từ file.
+- `huong-dan/cau-truc.md` ghi `CACHE` hiện là `v6`, trong `sw.js` đã là `v7`.
 - Popup lời chào: trái tim, đường ECG và sticker chạy liên tục quá 5 giây (WCAG 2.2.2), chỉ dừng khi đóng popup hoặc máy bật giảm chuyển động. Có thể cho dừng sau vài vòng.
 
 ## `confirm()` cần thay bằng modal chung

@@ -60,7 +60,21 @@ VIEWS.vocab_after = v => {
   const ft = v.querySelector("[data-flashtopic]"); if (ft) ft.onclick = () => startFlash("topic");
   const mo = v.querySelector("[data-more]"); if (mo) mo.onclick = () => { sub.vlimit = (sub.vlimit || PAGE) + PAGE; render(); };
   const q = v.querySelector("#vq");
-  if (q) { let t; q.oninput = () => { clearTimeout(t); t = setTimeout(() => { sub.q = q.value; sub.vlimit = PAGE; render(); const n = $("#vq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); }; }
+  if (q) { // đang soạn chữ bằng bộ gõ thì chờ xong, render() sẽ thay ô nhập
+    let t;
+    const tim = () => {
+      clearTimeout(t); sub.q = q.value; sub.vlimit = PAGE;
+      t = setTimeout(() => {
+        if (!q.isConnected) return; // đã chuyển trang hoặc đã vẽ lại
+        const dangGo = document.activeElement === q, a = q.selectionStart, b = q.selectionEnd;
+        render();
+        if (dangGo) { const n = $("#vq"); n.focus(); n.setSelectionRange(a, b); }
+      }, 300);
+    };
+    q.oninput = e => { if (!e.isComposing) tim(); };
+    q.addEventListener("compositionstart", () => clearTimeout(t));
+    q.addEventListener("compositionend", tim); // Chrome bắn input trước, Safari bắn sau
+  }
   flashAfter(v);
 };
 
@@ -96,10 +110,10 @@ function openWord(h, focusPractice = false) {
   closeModal();
   const bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "modal";
   const ws = S.words[h];
-  bg.innerHTML = `<div class="modal" role="dialog" aria-label="${esc(w.h)}">
-    <button class="xbtn" data-close>×</button>
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(w.h)}">
+    <button class="xbtn" data-close aria-label="Đóng">×</button>
     <div class="wd-head">
-      <div class="wd-tiles">${[...w.h].filter(isHan).map(c => `<button class="tzg" data-say="${c}" style="padding:0;cursor:pointer"><span>${c}</span></button>`).join("")}</div>
+      <div class="wd-tiles">${[...w.h].filter(isHan).map(c => `<button class="tzg" data-say="${esc(DA_AM.has(c) ? w.h : c)}" style="padding:0;cursor:pointer"><span>${c}</span></button>`).join("")}</div>
       <div>
         <div class="row"><span style="font-size:26px;font-weight:600">${pyHTML(w.p)}</span>${speakBtn(w.h)}</div>
         ${w.hv ? `<div class="small" style="color:var(--gold-ink);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:4px">Hán Việt: ${w.hv}</div>` : ""}
@@ -116,7 +130,8 @@ function openWord(h, focusPractice = false) {
       <div id="sentOut"></div>
     </div>
   </div>`;
-  document.body.appendChild(bg);
+  moModal(bg);
+  bg.querySelector(".xbtn").focus();
   bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
   const bindDetail = () => {
     const sl = bg.querySelector("[data-sayslow]"); if (sl) sl.onclick = e => speak(e.currentTarget.dataset.sayslow, 0.6);
@@ -133,7 +148,13 @@ function openWord(h, focusPractice = false) {
   if (focusPractice) setTimeout(() => { bg.querySelector("#practice").scrollIntoView({ behavior: "smooth" }); bg.querySelector("#sentIn").focus(); }, 200);
   else speak(w.h);
 }
-function closeModal() { $("#modal")?.remove(); if (route === "vocab" || route === "home") render(); }
+function closeModal() {
+  const dangMo = $("#modal");
+  goModal();
+  if (dangMo?.matches(".them-bg")) { if (history.state?.them) history.back(); }
+  else if (route === "vocab" || route === "home") render();
+  if (dangMo) traFocus(moTu);
+}
 
 function checkSentence(w) {
   const txt = $("#sentIn").value.trim();
@@ -210,9 +231,9 @@ function flashHTML() {
     <div class="row" style="justify-content:center;margin-top:12px">${speakBtn(w.h)}<button class="btn sm ghost" data-openw="${w.h}">Xem chi tiết & đặt câu</button></div>
     ${f.flip ? `<div class="grade">
       <button class="g-0" data-g="0">Quên<small>ôn lại ngay</small></button>
-      <button class="g-1" data-g="1">Khó<small>1 ngày</small></button>
-      <button class="g-2" data-g="2">Nhớ<small>${INTERVALS[Math.min(INTERVALS.length - 1, (S.words[w.h]?.box || 0) + 1)]} ngày</small></button>
-      <button class="g-3" data-g="3">Dễ<small>${INTERVALS[Math.min(INTERVALS.length - 1, (S.words[w.h]?.box || 0) + 2)]} ngày</small></button></div>` :
+      <button class="g-1" data-g="1">Khó<small>${nextDays(w.h, 1)} ngày</small></button>
+      <button class="g-2" data-g="2">Nhớ<small>${nextDays(w.h, 2)} ngày</small></button>
+      <button class="g-3" data-g="3">Dễ<small>${nextDays(w.h, 3)} ngày</small></button></div>` :
       `<div style="text-align:center;margin-top:16px"><button class="btn" data-flip>Lật thẻ (Space)</button></div>`}
   </div>`;
 }
@@ -238,9 +259,9 @@ function flashAfter(v) {
   const ln = v.querySelector("[data-lnext]"); if (ln) ln.onclick = () => fcNext(f.pick === f.queue[f.i] ? 2 : 0);
 }
 addEventListener("keydown", e => {
-  if (route !== "vocab" || sub.vtab !== "flash" || !sub.fc || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
+  if (route !== "vocab" || sub.vtab !== "flash" || !sub.fc || $("#modal") || e.metaKey || e.ctrlKey || e.altKey || /textarea|input/i.test(e.target.tagName)) return;
   const f = sub.fc; if (f.i >= f.queue.length || f.mode === "listen") return;
-  if (e.code === "Space") { e.preventDefault(); f.flip = !f.flip; render(); if (f.flip) speak(f.queue[f.i]); }
-  if (f.flip && ["1", "2", "3", "4"].includes(e.key)) fcNext(+e.key - 1);
+  if (e.code === "Space" && !e.target.closest("button,a,summary")) { e.preventDefault(); f.flip = !f.flip; render(); if (f.flip) speak(f.queue[f.i]); }
+  if (f.flip && !e.repeat && ["1", "2", "3", "4"].includes(e.key)) fcNext(+e.key - 1);
 });
 

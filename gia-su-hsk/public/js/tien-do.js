@@ -6,6 +6,143 @@
 const SKILL_LIST = [["pinyin", "Pinyin"], ["vocab", "Từ vựng"], ["grammar", "Ngữ pháp"], ["writing", "Viết"], ["speaking", "Nói"], ["listening", "Nghe"], ["reading", "Đọc"]];
 const MTYPE = { tone: ["Thanh điệu", "ty-tone"], char: ["Chữ Hán", "ty-char"], gram: ["Ngữ pháp", "ty-gram"] };
 
+/* ---------- Sao lưu tiến độ: xuất / nhập file JSON, hoàn tác lần nhập ---------- */
+const KEY_TRUOC_NHAP = KEY + "_truoc_nhap"; // tiến độ ngay trước lần nhập gần nhất
+/* Gói bản sao của S: bỏ khóa và địa chỉ AI, cả khi khóa bị dán nhầm vào ô viết bài */
+function goiTienDo(ngay) {
+  const khoa = aiKey();
+  return JSON.stringify({ app: "giasu-hsk", v: 1, ngay, data: S }, (k, v) =>
+    k === "aiKey" || k === "aiUrl" ? undefined : typeof v === "string" && khoa.length > 15 ? v.replaceAll(khoa, "") : v);
+}
+/* Đọc file nhập (dữ liệu ngoài, không tin). Sai khung thì ném Error có câu báo; mục lẻ sai kiểu thì bỏ và đếm vào `bo`.
+   Chỉ nhận trường liệt kê ở đây (nhiều chỗ in thẳng ngày, số vào innerHTML): thêm trường vào DEFAULT_STATE thì thêm vào đây. */
+function docSaoLuu(text) {
+  const laObj = x => !!x && typeof x === "object" && !Array.isArray(x), laChuoi = x => typeof x === "string";
+  const laSo = (x, max = 1e9) => Number.isFinite(x) && x >= 0 && x <= max;
+  const laNgay = x => laChuoi(x) && /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(Date.parse(x));
+  const laHop = x => Number.isInteger(x) && laSo(x, INTERVALS.length - 1);
+  const laTu = h => WORD[h]?.h === h; // loại cả "__proto__", "constructor"
+  const laNhap = x => laObj(x) && Number.isInteger(x.step) && laSo(x.step, STEPS.length - 1) && laChuoi(x.para)
+    && [x.ideas, x.sents].every(a => Array.isArray(a) && a.every(c => c === null || laChuoi(c))) // null: ý bỏ trống ở giữa
+    && (x.fixed === undefined || laObj(x.fixed) && Object.values(x.fixed).every(laChuoi));
+  const chon = (x, ks) => Object.fromEntries(ks.filter(k => x[k] !== undefined).map(k => [k, x[k]]));
+
+  let f;
+  try { f = JSON.parse(text); } catch (e) { throw Error("File bị hỏng hoặc không phải file JSON."); }
+  if (!laObj(f) || f.app !== "giasu-hsk" || !laSo(f.v)) throw Error("Đây không phải file sao lưu của Gia Sư Của Em.");
+  if (f.v > 1) throw Error("File này do bản app mới hơn xuất ra. Hãy tải lại trang để cập nhật app rồi nhập lại.");
+  const d = f.data, moi = DEFAULT_STATE();
+  if (!laObj(d)) throw Error("File sao lưu không có dữ liệu tiến độ.");
+  for (const k of Object.keys(moi)) if (k !== "lastGreeting" && d[k] !== undefined && !(Array.isArray(moi[k]) ? Array.isArray(d[k]) : laObj(d[k])))
+    throw Error(`File sao lưu bị hỏng ở phần "${k}".`);
+
+  let bo = 0;
+  const loc = (phan, nhan) => { // nhan trả undefined: mục sai, bỏ
+    const vao = Object.entries(d[phan] || {}), ra = vao.map(([k, v]) => [k, nhan(k, v)]).filter(x => x[1] !== undefined);
+    bo += vao.length - ra.length; moi[phan] = Object.fromEntries(ra);
+  };
+  loc("words", (h, w) => laTu(h) && laObj(w) && laHop(w.box) && laNgay(w.due) && laNgay(w.seen) && laSo(w.right) && laSo(w.wrong)
+    ? chon(w, ["box", "due", "right", "wrong", "seen"]) : undefined);
+  loc("extra", (h, x) => laTu(h) && laObj(x) && laObj(x.vd) && [x.vd.h, x.vd.p, x.vd.n, x.bo, x.meo].every(laChuoi) && Array.isArray(x.cum) && x.cum.every(laChuoi)
+    ? { vd: chon(x.vd, ["h", "p", "n"]), cum: x.cum, bo: x.bo, meo: x.meo } : undefined);
+  loc("days", (k, x) => laNgay(k) && laObj(x) && Object.values(x).every(n => laSo(n)) ? { min: 0, tone: 0, review: 0, newWords: 0, sentence: 0, ...x } : undefined);
+  loc("drafts", (k, x) => k.startsWith("sp-") ? (laChuoi(x) ? x : undefined) : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
+  loc("done", (k, x) => laSo(x) ? x : undefined);
+  loc("road", (k, x) => typeof x === "boolean" ? x : undefined);
+  loc("mock", (k, x) => /^[1-4]$/.test(k) && laSo(x, 100) ? x : undefined);
+
+  const ms = d.mistakes || [];
+  moi.mistakes = ms.filter(m => laObj(m) && Object.keys(MTYPE).includes(m.type) && Number.isFinite(m.id) && laChuoi(m.item) && !(m.item in {}) && laChuoi(m.detail) && laNgay(m.date)
+    && (m.count === undefined || laSo(m.count)) && (m.fixed === undefined || typeof m.fixed === "boolean") && (m.box === undefined || laHop(m.box)) && (m.due === undefined || laNgay(m.due)))
+    .slice(0, 300).map(m => chon(m, ["id", "type", "item", "detail", "date", "count", "fixed", "box", "due"]));
+  bo += ms.length - moi.mistakes.length;
+
+  const sk = d.skills || {}, st = d.settings || {}, sr = d.streak;
+  for (const k of Object.keys(moi.skills)) if (sk[k] !== undefined) { if (laObj(sk[k]) && laSo(sk[k].r) && laSo(sk[k].t)) moi.skills[k] = chon(sk[k], ["r", "t"]); else bo++; }
+  const CHO = { pinyin: [true, false], color: [true, false], rate: [0.6, 0.8, 1], theme: ["light", "dark"], level: [1, 2, 3, 4], dailyMin: [10, 15, 20] };
+  for (const k of Object.keys(CHO)) if (st[k] !== undefined) { if (CHO[k].includes(st[k])) moi.settings[k] = st[k]; else bo++; }
+  if (sr) { if ((sr.last === null || laNgay(sr.last)) && laSo(sr.count)) moi.streak = chon(sr, ["last", "count"]); else bo++; }
+  if (Number.isInteger(d.lastGreeting) && d.lastGreeting >= 0) moi.lastGreeting = d.lastGreeting;
+  return { ngay: laNgay(f.ngay) ? f.ngay : "", data: moi, bo };
+}
+/* Thay toàn bộ S, giữ khóa và địa chỉ AI của máy. Ghi ngay vì Store.save hoãn 250ms và nuốt lỗi; không ghi được thì ném lỗi, S giữ nguyên.
+   Gán S luôn: lỡ còn Store.save nào chạy trước khi trang tải lại thì cũng ghi bản mới. */
+function thayTienDo(data) {
+  const moi = mergeState(data);
+  moi.settings.aiKey = S.settings.aiKey; moi.settings.aiUrl = S.settings.aiUrl;
+  localStorage.setItem(KEY, JSON.stringify(moi));
+  clearTimeout(Store._t); S = moi;
+}
+const LOI_GHI = "Trình duyệt hết chỗ hoặc chặn lưu trữ, nên chưa thay đổi gì. Tiến độ hiện tại vẫn nguyên.";
+/* Hai hàm dưới trả câu báo lỗi, hoặc "" nếu xong */
+function nhapTienDo(data) {
+  let cu;
+  try {
+    cu = localStorage.getItem(KEY_TRUOC_NHAP);
+    localStorage.setItem(KEY_TRUOC_NHAP, goiTienDo(new Date().toISOString())); // không lưu được bản hiện tại thì không nhập
+    thayTienDo(data);
+    return "";
+  } catch (e) {
+    try { if (cu) localStorage.setItem(KEY_TRUOC_NHAP, cu); else if (cu === null) localStorage.removeItem(KEY_TRUOC_NHAP); } catch (e2) {}
+    return LOI_GHI;
+  }
+}
+function banTruocNhap() {
+  try { const t = JSON.parse(localStorage.getItem(KEY_TRUOC_NHAP)); return t?.data ? t : null; } catch (e) { return null; }
+}
+function hoanTacNhap() {
+  const t = banTruocNhap(); if (!t) return "Không còn bản lưu để hoàn tác.";
+  try { thayTienDo(t.data); localStorage.removeItem(KEY_TRUOC_NHAP); return ""; } catch (e) { return LOI_GHI; }
+}
+const tomTatTienDo = s => [Object.keys(s.words).length, Object.values(s.words).filter(w => w.box >= MASTER_BOX).length,
+  s.mistakes.filter(m => !m.fixed).length, Object.values(s.days).reduce((a, d) => a + (d.min || 0), 0)];
+function saoLuuHTML() {
+  const { file, loi, hoi } = sub.saoLuu || {}, truoc = banTruocNhap();
+  const a = file && tomTatTienDo(file.data), b = tomTatTienDo(S);
+  return `<div class="card" style="margin-top:18px"><h3>Sao lưu tiến độ</h3>
+    <div class="small muted" style="margin:4px 0 12px">Tiến độ chỉ nằm trong trình duyệt của máy này. Xuất file để cất giữ hoặc chuyển sang máy khác. File không chứa khóa gia sư AI.</div>
+    <button class="btn sm seal" data-xuat>Xuất file sao lưu</button>
+    <div class="info-block"><label class="small" for="slFile" style="display:block;margin-bottom:8px">Nhập từ file sao lưu (.json)</label>
+      <input type="file" id="slFile" accept=".json,application/json" style="width:100%;border-width:1.5px;border-style:solid;border-radius:14px;padding:10px 12px"></div>
+    ${loi ? `<div class="ai-box err small" role="alert">${esc(loi)}</div>` : ""}
+    ${file ? `<div class="ai-box" id="slXem" tabindex="-1"><b>File xuất ngày ${file.ngay ? file.ngay.split("-").reverse().join("/") : "không rõ"}</b>
+      <table class="dtable"><thead><tr><th></th><th>Trong file</th><th>Máy này</th></tr></thead>
+        <tbody>${["Từ đã học", "Từ đã thuộc", "Lỗi trong sổ", "Tổng phút học"].map((t, i) => `<tr><td>${t}</td><td>${a[i]}</td><td>${b[i]}</td></tr>`).join("")}</tbody></table>
+      ${file.bo ? `<div class="small bad-t" style="margin-top:8px">${file.bo} mục trong file bị sai định dạng hoặc quá giới hạn, sẽ bỏ qua.</div>` : ""}
+      <div class="small ink2" style="margin:10px 0">Tiến độ trên máy này sẽ được thay toàn bộ, không trộn. App tự lưu lại bản hiện tại để bạn hoàn tác được${truoc ? ", thay cho bản lưu của lần nhập trước" : ""}. Khóa gia sư AI giữ nguyên.</div>
+      <div class="row"><button class="btn sm seal" data-nhap>Thay tiến độ hiện tại</button><button class="btn sm ghost" data-nhaphuy>Hủy</button></div></div>` : ""}
+    ${truoc ? `<div class="info-block"><div class="small ink2" style="margin-bottom:8px">Đã nhập file lúc ${esc(new Date(truoc.ngay).toLocaleString("vi-VN"))}. Hoàn tác sẽ đưa tiến độ về đúng lúc trước khi nhập; <b>những gì học sau khi nhập sẽ mất</b>.</div>
+      <div class="row">${hoi ? `<button class="btn sm ghost" data-httthoi>Thôi, giữ nguyên</button><button class="btn sm seal" data-httchac>Bấm lần nữa để hoàn tác</button>` : `<button class="btn sm ghost" data-htt>Hoàn tác lần nhập</button>`}</div></div>` : ""}
+  </div>`;
+}
+function saoLuuAfter(v) {
+  const bam = (s, f) => { const b = v.querySelector(s); if (b) b.onclick = f; };
+  const ve = (x, focus) => { sub.saoLuu = x; if (route !== "progress") return; render(); $(focus)?.focus(); };
+  const xong = (loi, focus) => {
+    if (loi) return ve({ loi }, focus);
+    v.innerHTML = ""; // gỡ nút ngay: bấm đúp mà nhập hai lần thì bản lưu bị đè bằng tiến độ mới
+    location.reload(); // để không sót hàng đợi ôn, phiên học, thẻ từ cũ trong bộ nhớ
+  };
+  bam("[data-xuat]", () => {
+    const a = document.createElement("a"), ngay = todayStr();
+    a.href = URL.createObjectURL(new Blob([goiTienDo(ngay)], { type: "application/json" })); a.download = `giasu-hsk-${ngay}.json`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  });
+  v.querySelector("#slFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      if (f.size > 5e6) throw Error("File quá lớn (trên 5 MB), không phải file sao lưu của app.");
+      const text = await f.text().catch(() => { throw Error("Không đọc được file này."); });
+      ve({ file: docSaoLuu(text) }, "#slXem");
+    } catch (er) { ve({ loi: er.message }, "#slFile"); }
+  };
+  bam("[data-nhap]", () => xong(nhapTienDo(sub.saoLuu.file.data), "#slFile"));
+  bam("[data-nhaphuy]", () => ve(null, "#slFile"));
+  bam("[data-htt]", () => ve({ hoi: true }, "[data-httthoi]"));
+  bam("[data-httthoi]", () => ve(null, "[data-htt]"));
+  bam("[data-httchac]", () => xong(hoanTacNhap(), "[data-htt]"));
+}
+
 VIEWS.progress = () => {
   const mastered = Object.keys(S.words).filter(isMastered).length;
   const totalMin = Object.values(S.days).reduce((a, d) => a + (d.min || 0), 0);
@@ -33,7 +170,7 @@ VIEWS.progress = () => {
   const maxMin = Math.max(40, ...days7.map(x => x.d.min));
   const cols = days7.map(({ dt, d }) => `<div class="col"><span class="tip">${dt.toLocaleDateString("vi-VN", { weekday: "short", day: "numeric", month: "numeric" })}: ${d.min} phút</span><i style="height:${d.min / maxMin * 100}%"></i></div>`).join("");
 
-  const filt = sub.mfilt || "all";
+  const filt = sub.mfilt || "all", lim = sub.mlimit || PAGE;
   const ms = S.mistakes.filter(m => !m.fixed && (filt === "all" || m.type === filt));
   const counts = Object.fromEntries(Object.keys(MTYPE).map(k => [k, S.mistakes.filter(m => !m.fixed && m.type === k).length]));
 
@@ -64,7 +201,7 @@ VIEWS.progress = () => {
       <button class="btn sm seal" data-revmist>Ôn chữ hay quên</button>
       <button class="btn sm ghost" data-revtone>Luyện lại thanh sai</button>
     </div>
-    <div style="margin-top:10px">${ms.length ? ms.slice(0, 60).map(m => `
+    <div style="margin-top:10px">${ms.length ? ms.slice(0, lim).map(m => `
       <div class="mist"><span class="ty ${MTYPE[m.type][1]}">${MTYPE[m.type][0]}</span>
         <div style="flex:1;min-width:0"><b class="zh" style="font-size:17px">${esc(m.item)}</b> ${m.count > 1 ? `<span class="pill due">×${m.count}</span>` : ""}
           <div class="small ink2">${esc(m.detail)}</div><div class="small muted">${m.date}</div></div>
@@ -72,11 +209,15 @@ VIEWS.progress = () => {
         ${WORD[m.item] ? `<button class="btn sm ghost" data-openw="${esc(m.item)}">Xem</button>` : ""}
         <button class="btn sm ghost" data-fix="${m.id}" title="Đánh dấu đã nhớ">✓ Đã nhớ</button></div>`).join("") :
       `<div class="empty">Chưa có lỗi nào ở mục này. Lỗi khi luyện thanh, ôn flashcard hoặc đặt câu sẽ tự động vào đây.</div>`}</div>
+    ${ms.length > lim ? `<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-mmore>Xem thêm ${Math.min(PAGE, ms.length - lim)} lỗi (còn ${ms.length - lim})</button></div>` : ""}
   </div>
+  ${saoLuuHTML()}
   <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn sm ghost" data-reset>Xóa toàn bộ tiến độ</button></div>`;
 };
 VIEWS.progress_after = v => {
-  v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; render(); });
+  saoLuuAfter(v);
+  v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; sub.mlimit = PAGE; render(); });
+  const mm = v.querySelector("[data-mmore]"); if (mm) mm.onclick = () => { sub.mlimit = (sub.mlimit || PAGE) + PAGE; render(); };
   v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (m) m.fixed = true; Store.save(); render(); });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   v.querySelector("[data-revmist]").onclick = () => startFlash("mistakes");

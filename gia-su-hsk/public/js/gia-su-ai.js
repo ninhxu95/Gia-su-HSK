@@ -7,7 +7,7 @@
    Cách 2 — qua Cloudflare Worker (khóa giữ trên server). */
 const DEFAULT_AI_URL = "https://gia-su-ai.ninhdang-radiology.workers.dev";
 const PROVIDERS = {
-  groq: { ten: "Groq", models: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+  groq: { ten: "Groq", models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     req: (m, prompt, key) => ["https://api.groq.com/openai/v1/chat/completions", {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: { model: m, messages: [{ role: "system", content: "Luôn trả lời bằng đúng một đối tượng JSON hợp lệ." }, { role: "user", content: prompt }],
@@ -38,24 +38,30 @@ async function checkAI() {
   if (typeof render === "function") render();
 }
 function aiStatusHTML() {
-  const m = { checking: ["…", "Đang kiểm tra gia sư AI"], ready: ["✓", `Gia sư AI đã kết nối · ${aiStatus.model}`],
+  const m = { checking: ["…", "Đang kiểm tra gia sư AI"], ready: ["✓", `Gia sư AI đã kết nối · ${esc(aiStatus.model)}`],
     nourl: ["!", "Chưa kết nối gia sư AI (trang Tài liệu)"], nokey: ["!", "Worker chưa có khóa AI (GROQ_API_KEY)"],
     offline: ["✗", "Không kết nối được Worker (sai địa chỉ hoặc mất mạng)"] }[aiStatus.state];
   return `<span class="ai-pill ai-${aiStatus.state}"><b>${m[0]}</b> ${m[1]}</span>`;
 }
-/* Model này hết lượt (429) hoặc đang quá tải (5xx) thì chuyển sang model kế; hết danh sách thì chờ 2 giây thử lại một vòng */
-async function callDirect(prompt, i = 0, round = 0) {
+/* Model này hết lượt (429), đang quá tải (5xx) hoặc đã ngừng thì chuyển sang model kế; hết danh sách thì chờ 2 giây thử lại một vòng
+   (mọi model đều đã ngừng thì báo ngay). busyErr: lỗi 429/5xx gần nhất trong vòng, được ưu tiên báo hơn lỗi "model đã ngừng" */
+async function callDirect(prompt, i = 0, round = 0, busyErr = null) {
   const p = aiProvider(), [url, o] = p.req(p.models[i], prompt, aiKey());
   let res;
   try { res = await fetch(url, { method: "POST", headers: o.headers, body: JSON.stringify(o.body) }); }
-  catch (e) { throw new Error("network"); }
-  const busy = res.status === 429 || res.status >= 500;
-  if (busy && i + 1 < p.models.length) return callDirect(prompt, i + 1, round);
-  if (busy && round === 0) { await new Promise(r => setTimeout(r, 2000)); return callDirect(prompt, 0, 1); }
+  catch (e) { throw Object.assign(new Error("network"), { ten: p.ten }); }
   const d = await res.json().catch(() => ({}));
   const text = p.text(d);
-  if (!res.ok || !text) { const e = new Error(res.status === 429 ? "rate" : res.status >= 500 ? "busy" : "upstream"); e.detail = `${p.ten} ${p.models[i]} ${res.status}: ${p.why(d) || "không có nội dung"}`; throw e; }
-  return text;
+  if (res.ok && text) return text;
+  const busy = res.status === 429 || res.status >= 500;
+  const gone = res.status === 404 || (res.status === 400 && /^model_(decommissioned|not_found)$/.test(d.error?.code));
+  const e = new Error(res.status === 429 ? "rate" : busy ? "busy" : "upstream");
+  e.ten = p.ten; e.detail = `${p.ten} ${p.models[i]} ${res.status}: ${p.why(d) || "không có nội dung"}`;
+  if (!busy && !gone) throw e;
+  if (busy) busyErr = e;
+  if (i + 1 < p.models.length) return callDirect(prompt, i + 1, round, busyErr);
+  if (busyErr && round === 0) { await new Promise(r => setTimeout(r, 2000)); return callDirect(prompt, 0, 1); }
+  throw busyErr || e;
 }
 async function callAI(prompt) {
   if (aiKey()) return callDirect(prompt);
@@ -75,13 +81,14 @@ function parseJSON(txt) {
 }
 const loaderHTML = msg => `<div class="ai-box"><span class="loader"><i></i><i></i><i></i></span> <span class="muted small">${msg || "Gia sư đang đọc câu của bạn…"}</span></div>`;
 function aiErrorHTML(err) {
+  const ten = err && err.ten && esc(err.ten); // chỉ có khi gọi thẳng bằng khóa; qua Worker thì không biết chắc nhà cung cấp
   const msg = {
     "no-url": "Chưa nhập địa chỉ Worker. Vào trang Tài liệu → Kết nối gia sư AI để dán địa chỉ.",
-    network: "Không kết nối được Worker. Kiểm tra mạng hoặc địa chỉ Worker rồi thử lại nhé.",
+    network: ten ? `Không kết nối được ${ten}. Kiểm tra mạng rồi thử lại nhé.` : "Không kết nối được Worker. Kiểm tra mạng hoặc địa chỉ Worker rồi thử lại nhé.",
     "no-key": "Worker chưa có khóa AI. Thêm GROQ_API_KEY trong cài đặt của Worker.",
     "forbidden-origin": "Worker đang chặn trang này. Kiểm tra biến ALLOWED_ORIGIN của Worker.",
     "bad-json": "Gia sư trả lời chưa đúng định dạng. Bấm thử lại là được.",
-    upstream: "Gemini từ chối yêu cầu. Mở “Chi tiết lỗi” bên dưới để xem lý do.",
+    upstream: `${ten || "Máy chủ AI"} từ chối yêu cầu. Mở “Chi tiết lỗi” bên dưới để xem lý do.`,
     busy: "Máy chủ AI đang quá tải (thường chỉ vài phút). Chờ một lát rồi bấm Thử lại nhé.",
     rate: "Đã hết lượt hỏi miễn phí trong phút này. Chờ 1 phút rồi bấm Thử lại nhé.",
     location: "Gemini chặn vùng máy chủ của Worker. Vào trang Tài liệu → Kết nối gia sư AI, dán khóa Gemini để gọi thẳng từ máy này."
@@ -94,14 +101,26 @@ function aiErrorHTML(err) {
 
 /* ---------- Gia sư AI: gọi, chờ, báo lỗi, thử lại. Kết quả giữ trong aiCache để không mất khi vẽ lại trang ---------- */
 const aiCache = {};
+const aiBusy = new Set(); // lượt đang chờ: cacheKey, không có thì chính phần tử out (chặn bấm đúp)
 async function aiRun(out, prompt, onResult, loadingMsg, cacheKey) {
-  out.innerHTML = loaderHTML(loadingMsg);
-  try { const html = onResult(parseJSON(await callAI(prompt))); if (cacheKey) aiCache[cacheKey] = html; out.innerHTML = html; }
+  const lock = cacheKey || out;
+  if (aiBusy.has(lock)) return toast("Gia sư đang trả lời, bạn chờ một chút nhé.");
+  aiBusy.add(lock);
+  // Ô chờ mang cacheKey và nằm cả trong aiCache: trang vẽ lại thì vẫn tìm được đúng chỗ để hiện kết quả
+  const wait = cacheKey ? `<div data-ai="${cacheKey}">${loaderHTML(loadingMsg)}</div>` : loaderHTML(loadingMsg);
+  const old = aiCache[cacheKey];
+  if (cacheKey) aiCache[cacheKey] = wait;
+  out.innerHTML = wait;
+  const target = () => (cacheKey && document.querySelector(`[data-ai="${cacheKey}"]`)?.parentNode) || out;
+  try { const html = onResult(parseJSON(await callAI(prompt))), el = target(); if (cacheKey) aiCache[cacheKey] = html; el.innerHTML = html; }
   catch (err) {
     console.error(err);
-    out.innerHTML = aiErrorHTML(err);
-    out.querySelector("[data-retry]").onclick = () => aiRun(out, prompt, onResult, loadingMsg, cacheKey);
+    const el = target();
+    if (cacheKey) { if (old === undefined) delete aiCache[cacheKey]; else aiCache[cacheKey] = old; }
+    el.innerHTML = aiErrorHTML(err);
+    el.querySelector("[data-retry]").onclick = () => aiRun(el, prompt, onResult, loadingMsg, cacheKey);
   }
+  finally { aiBusy.delete(lock); }
 }
 const typeOf = loai => /thanh/i.test(loai) ? "tone" : /chữ/i.test(loai) ? "char" : "gram";
 function logErrors(loi, where) { (loi || []).forEach(e => addMistake(typeOf(e.loai), `${e.sai} → ${e.sua}`, `${e.loai}: ${e.giai_thich} (${where})`)); }

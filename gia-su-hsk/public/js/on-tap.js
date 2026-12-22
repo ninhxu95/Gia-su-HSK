@@ -59,8 +59,8 @@ VIEWS.review = () => {
     <div class="row" style="justify-content:center;margin-top:12px">${[...h].some(isHan) && h.length <= 4 ? speakBtn(h) : ""}${w ? `<button class="btn sm ghost" data-openw="${esc(h)}">Xem chi tiết</button>` : ""}</div>
     ${r.flip ? `<div class="grade" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       <button class="g-0" data-rg="0">Quên<small>ôn lại ngay</small></button>
-      <button class="g-1" data-rg="1">Khó<small>${INTERVALS[Math.max(1, box)]} ngày</small></button>
-      <button class="g-2" data-rg="2">Nhớ<small>${INTERVALS[Math.min(INTERVALS.length - 1, box + 1)]} ngày</small></button></div>` :
+      <button class="g-1" data-rg="1">Khó<small>${it.h ? nextDays(h, 1) : INTERVALS[Math.max(1, box)]} ngày</small></button>
+      <button class="g-2" data-rg="2">Nhớ<small>${it.h ? nextDays(h, 2) : INTERVALS[Math.min(INTERVALS.length - 1, box + 1)]} ngày</small></button></div>` :
       `<div style="text-align:center;margin-top:16px"><button class="btn" data-rvflip>Lật thẻ (Space)</button></div>`}
   </div>`;
 };
@@ -74,7 +74,7 @@ VIEWS.review_after = v => {
 };
 addEventListener("keydown", e => {
   const r = sub.rv;
-  if (route !== "review" || !r || r.i >= r.queue.length || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
-  if (e.code === "Space") { e.preventDefault(); r.flip = !r.flip; render(); }
-  if (r.flip && ["1", "2", "3"].includes(e.key)) rvGrade(+e.key - 1);
+  if (route !== "review" || !r || r.i >= r.queue.length || $("#modal") || e.metaKey || e.ctrlKey || e.altKey || /textarea|input/i.test(e.target.tagName)) return;
+  if (e.code === "Space" && !e.target.closest("button,a,summary")) { e.preventDefault(); r.flip = !r.flip; render(); }
+  if (r.flip && !e.repeat && ["1", "2", "3"].includes(e.key)) rvGrade(+e.key - 1);
 });

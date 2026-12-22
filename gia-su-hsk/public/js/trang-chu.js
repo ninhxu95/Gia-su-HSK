@@ -1,4 +1,4 @@
-/* Trang chủ và trang Luyện kỹ năng (mobile). */
+/* Trang chủ. */
 
 /* ---------- Trang chủ ---------- */
 const SKILL_OF_DAY = {
@@ -127,7 +127,7 @@ function showGreeting() {
     <div class="greet-card">${greetCardHTML(LOI_CHAO[i], d)}</div>
     <div class="greet-burst" aria-hidden="true"></div>
   </div>`;
-  document.body.appendChild(bg);
+  moModal(bg);
   let busy = false;
   bg.onclick = e => {
     if (e.target === bg || e.target.closest("[data-close]")) return closeModal();
@@ -175,7 +175,7 @@ VIEWS.home = () => {
     </div>
     <div class="card">
       <p class="eyebrow">Chuỗi ngày học</p>
-      <div class="row"><div class="stat-n streak-n">${streakNow()}</div><div class="ink2">ngày liên tiếp<br><span class="small muted">${S.streak.last === todayStr() ? "Hôm nay đã giữ chuỗi ✓" : "Học 1 bài để giữ chuỗi"}</span></div></div>
+      <div class="row"><div class="stat-n streak-n">${streakNow()}</div><div class="ink2">ngày liên tiếp<br><span class="small muted">${S.streak.last === todayStr() ? "Hôm nay đã giữ chuỗi ✓" : "Học hôm nay để giữ chuỗi"}</span></div></div>
       <div class="streak-dots">${week}</div>
       <div class="info-block small ink2"><p class="eyebrow">Mẹo hôm nay</p>${TIPS[new Date().getDate() % TIPS.length]()}</div>
     </div>
@@ -198,7 +198,6 @@ function skillCards() {
     return `<button class="card skill-card" data-go="${id}"><span class="ic">${n.ic}</span><h3>${n.ten}</h3><div class="small muted">${n.mo}</div>
       <div class="bar"><i style="width:${s.t ? s.r / s.t * 100 : 0}%"></i></div><div class="small ink2" style="margin-top:4px">${s.t ? `Đúng ${Math.round(s.r / s.t * 100)}% · ${s.t} lượt` : "Chưa luyện"}</div></button>`; }).join("")}</div>`;
 }
-VIEWS.practice = () => skillCards() + `<div class="grid g2" style="margin-top:18px"><button class="card skill-card" data-go="roadmap"><span class="ic">路</span><h3>Lộ trình học</h3><div class="small muted">Từ phát âm đến HSK 4, từng bước</div></button><button class="card skill-card" data-go="mock"><span class="ic">考</span><h3>Thi thử HSK ${curLv()}</h3><div class="small muted">${S.mock[curLv()] ? `Cao nhất ${S.mock[curLv()]}%` : "10 câu theo cấp"}</div></button></div>` + `<button class="card skill-card" data-go="docs" style="margin-top:18px;width:100%"><span class="ic">册</span><h3>Tài liệu HSK 1–4</h3><div class="small muted">Cấu trúc đề, ngữ pháp trọng tâm, từ theo cấp, cài app</div></button>`;
 VIEWS.home_after = v => {
   v.querySelectorAll("[data-task]").forEach(b => b.onclick = () => extraTasks()[+b.dataset.task].go());
   v.querySelectorAll("[data-sess]").forEach(b => b.onclick = () => sessionSteps()[+b.dataset.sess].go());

@@ -4,8 +4,9 @@
    KHỞI ĐỘNG
    ============================================================ */
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-them]")) return moThem();
   const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
-  const s = e.target.closest("[data-say]"); if (s) speak(s.dataset.say);
+  const s = e.target.closest("[data-say]"); if (s) { speak(s.dataset.say); if (e.detail) s.blur(); } // bấm chuột thì bỏ focus, để Space vẫn lật thẻ
 });
 $("#pyBtn").onclick = () => { S.settings.pinyin = !S.settings.pinyin; Store.save(); applySettings(); };
 $("#colorBtn").onclick = () => { S.settings.color = !S.settings.color; Store.save(); applySettings(); };
@@ -17,6 +18,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 S = mergeState(Store.load()); today();
 Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && Object.assign(WORD[h], x)); // thẻ từ gia sư đã soạn
 document.body.classList.toggle("framed", IN_FRAME);
+route = hashRoute(); // tải lại hoặc mở link có hash thì vào đúng trang
 updateTutor(); render(); checkAI();
 showGreeting(); // lời chào: một lần mỗi lần mở app, chuyển trang không hiện lại
 
