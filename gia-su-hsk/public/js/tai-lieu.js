@@ -26,7 +26,7 @@ const HSK_DOCS = {
 /* Mục ngữ pháp nào có bài luyện trong trang Ngữ pháp */
 const NP_GID = [[/Câu chữ 是/, "shi"], [/有 \/ 没有/, "you"], [/Câu hỏi với 吗/, "ma"], [/Phủ định 不/, "bumei"], [/的 sở hữu/, "de1"], [/在 \+ nơi chốn/, "zai"], [/会, 能, 想/, "neng"], [/很 \+ tính từ/, "hen"], [/Nói giờ/, "time"],
   [/比/, "bi"], [/过 kinh/, "guo"], [/着 trạng/, "zhe"], [/正在…呢/, "zhengzai"], [/要…了/, "yaole"], [/已经…了/, "le"], [/trình độ 得/, "de2"], [/因为…所以/, "yinwei"], [/离 khoảng cách/, "li"], [/别…了/, "bie"],
-  [/把/, "ba"], [/被/, "bei"], [/Bổ ngữ (kết quả|khả năng)/, "buyu"], [/是…的/, "shide"], [/越来越/, "yue"], [/一边/, "yibian"], [/除了/, "chule"], [/只有/, "zhiyou"], [/不但/, "budan"], [/如果/, "ruguo"], [/先…然后/, "xian"], [/一…就/, "yijiu"], [/跟 B 一样/, "yiyang"],
+  [/把/, "ba"], [/被/, "bei"], [/Bổ ngữ (kết quả|khả năng)/, "buyu"], [/越来越/, "yue"], [/一边/, "yibian"], [/除了/, "chule"], [/只有/, "zhiyou"], [/不但/, "budan"], [/如果/, "ruguo"], [/先…然后/, "xian"], [/一…就/, "yijiu"], [/跟 B 一样/, "yiyang"],
   [/不仅/, "bujin"], [/即使/, "jishi"], [/无论/, "wulun"], [/既然/, "jiran"], [/尽管/, "jinguan"], [/只要/, "zhiyao"], [/竟然/, "jingran"], [/连…都/, "lian"], [/对于 \/ 关于/, "guanyu"], [/叫 \/ 让/, "rang"]];
 
 function installHTML() {
@@ -60,7 +60,7 @@ VIEWS.docs = () => {
     <div>
       <div class="card"><p class="eyebrow">Ngữ pháp trọng tâm</p>
         <ul class="np">${d.np.map(x => { const g = NP_GID.find(([re]) => re.test(x));
-          return `<li class="zh-mix">${esc(x)}${g ? ` <button class="pill ok" data-gram="${g[1]}" style="border:0">Luyện →</button>` : ""}</li>`; }).join("")}</ul></div>
+          return `<li>${esc(x)}${g ? ` <button class="pill ok" data-gram="${g[1]}" style="border:0">Luyện →</button>` : ""}</li>`; }).join("")}</ul></div>
       <div class="card" style="margin-top:18px"><p class="eyebrow">Mẹo ôn thi</p><ul class="np">${d.meo.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
   </div>
@@ -71,14 +71,14 @@ VIEWS.docs_after = v => {
   v.querySelectorAll("[data-dgo]").forEach(b => b.onclick = () => { sub.lv = sub.dl || curLv(); sub.topic = "all"; sub.q = ""; sub.vlimit = PAGE;
     if (b.dataset.dgo === "flash") startFlash("new"); else go("vocab", { vtab: "list" }); });
   v.querySelectorAll("[data-gram]").forEach(b => b.onclick = () => { const g = GRAMMAR.find(x => x.id === b.dataset.gram);
-    if (g && g.lv !== curLv()) { S.settings.level = g.lv; Store.save(); updateTutor(); }
+    if (g && g.lv !== curLv()) setLevel(g.lv);
     go("grammar", { gid: b.dataset.gram }); });
   const ig = v.querySelector("#installGo"); if (ig) ig.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); };
   const as = v.querySelector("#aiSave");
   if (as) as.onclick = () => {
     S.settings.aiKey = v.querySelector("#aiKeyIn").value.trim();
     S.settings.aiUrl = v.querySelector("#aiUrlIn").value.trim().replace(/\/+$/, "");
-    Store.save(); toast("Đã lưu, đang kiểm tra kết nối…"); checkAI();
+    Store.save(); toast(S.settings.aiKey ? "Đã lưu khóa, chưa kiểm tra. Bấm “Thử gia sư” để thử." : "Đã lưu, đang kiểm tra kết nối…"); checkAI();
   };
   const at = v.querySelector("#aiTest");
   if (at) at.onclick = () => aiRun(v.querySelector("#aiTestOut"), 'Trả lời đúng JSON: {"loi_chao":"一句中文问候","nghia":"nghĩa tiếng Việt"}',

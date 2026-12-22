@@ -89,6 +89,8 @@ Chỉ trả về JSON:
  "bo": "tách bộ thủ từng chữ, dạng: 字 = 宀 (miên: mái nhà) + 子 (tử: con)",
  "meo": "một mẹo nhớ mặt chữ ngắn bằng tiếng Việt; nếu có chữ dễ nhầm thì nêu cách phân biệt"}`;
 }
+// Thiếu một trong các trường này là wordDetailHTML ném lỗi, thẻ không mở được
+const theHienDuoc = x => ["h", "p", "n"].every(k => typeof x?.vd?.[k] === "string") && Array.isArray(x.cum);
 function wordDetailHTML(w) {
   if (!w.vd) return `<div class="info-block" id="enrich"><p class="eyebrow">Ví dụ · bộ thủ · mẹo nhớ</p>
     <div class="small muted" style="margin-bottom:8px">Từ trong danh sách HSK chưa có ví dụ. Gia sư sẽ soạn và lưu lại cho lần sau.</div>
@@ -130,14 +132,15 @@ function openWord(h, focusPractice = false) {
       <div id="sentOut"></div>
     </div>
   </div>`;
-  moModal(bg);
+  moModal(bg, true);
   bg.querySelector(".xbtn").focus();
   bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
   const bindDetail = () => {
     const sl = bg.querySelector("[data-sayslow]"); if (sl) sl.onclick = e => speak(e.currentTarget.dataset.sayslow, 0.6);
     const eg = bg.querySelector("#enrichGo");
     if (eg) eg.onclick = () => aiRun(bg.querySelector("#enrichOut"), enrichPrompt(w), r => {
-      const x = { vd: r.vd, cum: r.cum || [], bo: r.bo || "", meo: r.meo || "" };
+      const x = { vd: r.vd, cum: r.cum, bo: r.bo, meo: r.meo };
+      if (!theHienDuoc(x) || !x.cum.length || ![x.vd.h, x.vd.p, x.vd.n, x.bo, x.meo, ...x.cum].every(s => typeof s === "string" && s.trim())) throw new Error("bad-json");
       S.extra[w.h] = x; Object.assign(w, x); Store.save();
       setTimeout(() => { bg.querySelector("#wdBody").innerHTML = wordDetailHTML(w); bindDetail(); }, 0);
       return "";
@@ -151,8 +154,8 @@ function openWord(h, focusPractice = false) {
 function closeModal() {
   const dangMo = $("#modal");
   goModal();
-  if (dangMo?.matches(".them-bg")) { if (history.state?.them) history.back(); }
-  else if (route === "vocab" || route === "home") render();
+  if (dangMo?.dataset.muc && !dangLui && history.state?.them) { dangLui = true; history.back(); }
+  if (!dangMo?.matches(".them-bg") && (route === "vocab" || route === "home")) render();
   if (dangMo) traFocus(moTu);
 }
 
@@ -171,7 +174,7 @@ function startFlash(scope) {
   let q = [];
   if (scope === "due") q = dueList().map(w => w.h).slice(0, 20);
   if (scope === "new") { q = newList().slice(0, sub.newN || 5).map(w => w.h); delete sub.newN; } // newN: buổi học hôm nay đặt
-  if (scope === "topic") q = filteredWords().map(w => w.h).slice(0, 40);
+  if (scope === "topic") q = shuffle(filteredWords().map(w => w.h)).slice(0, 40);
   if (scope === "mistakes") q = [...new Set(S.mistakes.filter(m => !m.fixed && WORD[m.item]).map(m => m.item))];
   if (!q.length) {
     if (scope === "due") { toast("Không còn từ đến hạn. Học thêm 5 từ mới nhé!"); return startFlash("new"); }
@@ -183,7 +186,7 @@ function startFlash(scope) {
   sub.vtab = "flash";
   closeModal(); go("vocab");
 }
-const SCOPE_NAME = { due: "Từ đến hạn", new: "5 từ mới", topic: "Theo chủ đề", mistakes: "Từ hay sai" };
+const SCOPE_NAME = { due: "Từ đến hạn", new: "Từ mới", topic: "Theo chủ đề", mistakes: "Từ hay sai" };
 
 function flashHTML() {
   const f = sub.fc;

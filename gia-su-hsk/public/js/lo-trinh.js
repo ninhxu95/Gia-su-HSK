@@ -40,7 +40,7 @@ function currentStage() { return ROAD.find(st => { const { ss, n } = stageProgre
 
 function roadCardHTML() {
   const st = currentStage(), { ss, n } = stageProgress(st), next = ss.find(s => !stepDone(s));
-  return `<button class="card row road-mini" data-go="roadmap" style="margin-top:18px;width:100%;text-align:left;gap:14px">
+  return `<button class="card row"data-go="roadmap" style="margin-top:18px;width:100%;text-align:left;gap:14px">
     <span class="road-ic">路</span><div style="flex:1;min-width:0"><p class="eyebrow">Lộ trình · ${st.tg}</p><b>${st.ten}</b>
     <div class="small muted">${next ? `Bước tiếp: ${next.ten}` : "Đã xong chặng này"} · ${n}/${ss.length} bước</div>
     <div class="bar"><i style="width:${n / ss.length * 100}%"></i></div></div><span class="small" style="color:var(--seal-ink);font-weight:600">Xem →</span></button>`;
@@ -67,7 +67,7 @@ VIEWS.roadmap_after = v => {
   v.querySelectorAll("[data-tick]").forEach(b => b.onclick = () => { const k = b.dataset.tick; S.road[k] = !S.road[k]; if (S.road[k]) logActivity("min", 0); Store.save(); render(); });
   v.querySelectorAll("[data-step-go]").forEach(b => b.onclick = () => {
     const [lv, id] = b.dataset.stepGo.split(":"), st = ROAD.find(x => x.lv === +lv);
-    if (+lv && +lv !== curLv()) { S.settings.level = +lv; Store.save(); updateTutor(); }
+    if (+lv && +lv !== curLv()) setLevel(+lv);
     st.steps().find(s => s.id === id).go();
   });
 };

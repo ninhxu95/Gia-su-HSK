@@ -48,6 +48,15 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
 - Mở app ở hai tab: tab cũ có thể ghi đè tiến độ của tab kia, kể cả bản vừa nhập từ file.
 - Popup lời chào: trái tim, đường ECG và sticker chạy liên tục quá 5 giây (WCAG 2.2.2), chỉ dừng khi đóng popup hoặc máy bật giảm chuyển động. Có thể cho dừng sau vài vòng.
 
+## Thấy thêm khi sửa báo cáo rà soát ngày 22/12/2026
+
+- Viết đoạn văn: đoạn chưa sửa tay, sửa câu ở bước 3 rồi bấm thẳng "Chấm bài" thì hiện "Chưa có đoạn văn", vì đoạn chỉ được ghép khi vào bước 4 (`js/viet.js`).
+- Viết đoạn văn: đoạn đã sửa tay thì câu sửa ở bước 3 không tự vào đoạn và app không nhắc.
+- Khóa AI: nhãn vẫn ghi "chưa kiểm tra" sau khi "Thử gia sư" thành công (`chuaThu`, `js/gia-su-ai.js`).
+- `logErrors`, `errListHTML` (`js/gia-su-ai.js`) ném lỗi nếu AI trả danh sách `loi` có phần tử null.
+- Nhập file sao lưu có hơn 300 lỗi thì vẫn cắt theo vị trí, kể cả mục chưa sửa (`js/tien-do.js`). File do app xuất ra không quá 300 mục.
+- Tương phản ở giao diện sáng: pinyin thanh 1 và thanh 4 khoảng 4,0 trên nền hồng nhạt và xanh nhạt (nền trắng thì đạt).
+
 ## `confirm()` cần thay bằng modal chung
 
 App chưa có modal xác nhận chung (modal hiện có chỉ là chi tiết từ: `openWord`/`closeModal` trong `js/tu-vung.js`). Ba chỗ còn dùng `confirm()`:

@@ -111,8 +111,8 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 ## Địa chỉ trang
 
 - Mỗi trang có địa chỉ `#<id trong NAV>` (`#vocab`, `#mock`…); `hashRoute()` đọc hash, trống hoặc lạ thì về `home`. Đổi `id` trong `NAV` là hỏng link và lịch sử cũ.
-- Chuyển trang luôn qua `go(id, opts)`: ghi một mục lịch sử (`pushState`), tới trang đang mở thì không ghi. Back, Forward, sửa hash bằng tay đi qua `popstate`: gỡ `#modal` rồi vẽ trang (cùng trang thì không vẽ lại). Không gán `route` trực tiếp, trừ lần đọc hash đầu tiên trong `khoi-dong.js`.
-- Thanh dưới trên điện thoại: các mục `bottom: 1` trong `NAV` và ô "Thêm" (sáng khi trang đang mở không có trên thanh). "Thêm" mở `moThem()`: bảng trượt từ dưới lên, liệt kê mọi mục của `NAV`, nên thêm trang vào `NAV` là có ở cả menu trái lẫn bảng này. Bảng có một mục lịch sử riêng (`history.state.them`) để Back chỉ đóng bảng; chọn trang thì `go()` thay mục đó, đóng cách khác thì `closeModal()` lùi lại một mục.
+- Chuyển trang luôn qua `go(id, opts)`: ghi một mục lịch sử (`pushState`), tới trang đang mở thì không ghi. Back, Forward, sửa hash bằng tay đi qua `popstate`: khác trang thì gỡ `#modal` rồi vẽ trang; cùng trang thì chỉ đóng modal như bấm nút ×. Không gán `route` trực tiếp, trừ lần đọc hash đầu tiên trong `khoi-dong.js`.
+- Thanh dưới trên điện thoại: các mục `bottom: 1` trong `NAV` và ô "Thêm" (sáng khi trang đang mở không có trên thanh). "Thêm" mở `moThem()`: bảng trượt từ dưới lên, liệt kê mọi mục của `NAV`, nên thêm trang vào `NAV` là có ở cả menu trái lẫn bảng này; cuối bảng có nút bật/tắt màu thanh điệu (`doiMau` ở `khoi-dong.js`, vì `#colorBtn` bị ẩn trên màn hẹp). Bảng "Thêm" và thẻ từ (`openWord`) có một mục lịch sử riêng (`moModal(bg, true)`, `history.state.them`) để Back chỉ đóng modal; chọn trang thì `go()` thay mục đó, đóng cách khác thì `closeModal()` lùi lại một mục. `history.back()` chạy bất đồng bộ: trong lúc chờ (`dangLui`) không ghi lịch sử, `popstate` đến mới ghi bù cho trang hoặc modal vừa mở.
 - Tên app và dòng phụ ở `TEN_APP` (`js/loi.js`), dùng cho menu trái và đầu bảng "Thêm"; ngoài ra còn ở `index.html` và `manifest.webmanifest`.
 - `sub` (tab, bài đang mở) không nằm trong địa chỉ: tải lại trang thì `sub` trống, nên mọi `VIEWS.x` phải vẽ được với `sub = {}`.
 - `<a href="#">` làm nút thì phải `preventDefault()` (không thì hash thành trống, app về Trang chủ); nút mới dùng `<button>`.
@@ -120,7 +120,8 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 ## Vẽ lại trang, focus, modal
 
 - `render()` thay cả `#side`, `#bottom`, `#view`; hiệu ứng `.view.moi` chỉ chạy khi đổi trang. Sau khi vẽ, focus được trả về đúng nút cũ (tìm theo `id`, rồi `data-*`), **chỉ với focus kiểu bàn phím** (`:focus-visible`): giữ cả focus do bấm chuột thì Space sẽ bấm lại nút đó thay vì lật thẻ.
-- Modal mới phải mở bằng `moModal(bg)` (khóa `#app` bằng `inert`) và dùng id `modal`; mọi đường đóng phải qua `goModal()` hoặc `closeModal()`. Sót `inert` là cả app không bấm được.
+- Modal mới phải mở bằng `moModal(bg)` (khóa `#app` bằng `inert`; thêm `true` để có mục lịch sử riêng) và dùng id `modal`; mọi đường đóng phải qua `goModal()` hoặc `closeModal()`. Sót `inert` là cả app không bấm được.
+- Nút chọn đánh dấu bằng class `on` (đáp án: `picked`), `ghiNutChon()` tự đặt `aria-pressed` theo bộ chọn `NUT_CHON` (`js/loi.js`): loại nút chọn mới thì thêm vào đó, đổi class ngoài `render()` thì gọi lại hàm; `toast()` ghi vào vùng `role="status"` có sẵn `#thongBao` trong `index.html`.
 - Phím tắt flashcard và Ôn hôm nay bỏ qua khi giữ Cmd, Ctrl, Alt.
 
 ## Lưu trữ

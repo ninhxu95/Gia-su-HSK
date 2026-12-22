@@ -80,7 +80,6 @@ VIEWS.pinyin = () => {
   }
 
   if (tab === "pairs") {
-    sub.pq = sub.pq || null;
     body = `<div class="grid g2">${CONFUSABLE.map((g, gi) => `
       <div class="card"><div class="row"><h3 style="font-size:22px">${g.nhom}</h3><span class="spacer"></span><button class="btn sm jade" data-pq="${gi}">Kiểm tra tai</button></div>
       <div class="small ink2" style="margin:6px 0 12px">${g.tip}</div>
