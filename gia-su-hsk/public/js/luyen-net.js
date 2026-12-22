@@ -63,7 +63,7 @@ function vaoNet() {
 /* an: mức Viết nhớ chưa xong, không được để lộ chữ */
 function thongTinNet(x, an) {
   const che = s => an ? s.replaceAll(x, "＿") : s, d = NET_CHU[x], bo = BO_THU[d.b];
-  return `<div class="card net-tt">
+  return `<div class="card">
     ${an ? "" : `<div class="row"><span class="zh" style="font-size:34px;line-height:1.2">${x}</span><span class="small muted">${d.strokes.length} nét</span></div>`}
     ${cachDoc(x).map((c, i) => { const w = viDu(x, c.p), n = i === 0 && WORD[x]?.n; return `<div style="margin-top:6px">
       <div class="row">${pyHTML(c.p)}${!an && c.hv ? `<span class="pill hsk">Hán Việt: ${esc(c.hv)}</span>` : ""}

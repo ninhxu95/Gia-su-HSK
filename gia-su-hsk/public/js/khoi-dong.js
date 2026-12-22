@@ -9,14 +9,21 @@ document.addEventListener("click", e => {
   const s = e.target.closest("[data-say]"); if (s) { speak(s.dataset.say); if (e.detail) s.blur(); } // bấm chuột thì bỏ focus, để Space vẫn lật thẻ
 });
 $("#pyBtn").onclick = () => { S.settings.pinyin = !S.settings.pinyin; Store.save(); applySettings(); };
-$("#colorBtn").onclick = () => { S.settings.color = !S.settings.color; Store.save(); applySettings(); };
+function doiMau() { S.settings.color = !S.settings.color; Store.save(); applySettings(); } // dùng cả ở bảng "Thêm"
+$("#colorBtn").onclick = doiMau;
 $("#themeBtn").onclick = () => { S.settings.theme = S.settings.theme === "dark" ? "light" : "dark"; Store.save(); applySettings(); };
-document.querySelectorAll("#rateSeg button").forEach(b => b.onclick = () => { S.settings.rate = +b.dataset.r; Store.save(); applySettings(); speak("你好"); });
-$("#rateCycle").onclick = () => { const r = [0.6, 0.8, 1]; S.settings.rate = r[(r.indexOf(S.settings.rate) + 1) % 3]; Store.save(); applySettings(); speak("你好"); };
-addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+function doiTocDo(rate) {
+  S.settings.rate = rate; Store.save(); applySettings();
+  const nhan = $("#lsRate"); if (nhan) nhan.textContent = `${rate}x`;
+  const giong = window.speechSynthesis;
+  if (!giong?.speaking && !giong?.pending) speak("你好"); // đang phát thì không đọc thử, kẻo ngắt
+}
+document.querySelectorAll("#rateSeg button").forEach(b => b.onclick = () => doiTocDo(+b.dataset.r));
+$("#rateCycle").onclick = () => { const r = [0.6, 0.8, 1]; doiTocDo(r[(r.indexOf(S.settings.rate) + 1) % 3]); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) closeModal(); }); // 229: Safari, phím kết thúc ghép chữ
 
 S = mergeState(Store.load()); today();
-Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && Object.assign(WORD[h], x)); // thẻ từ gia sư đã soạn
+Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && theHienDuoc(x) && Object.assign(WORD[h], x)); // thẻ từ gia sư đã soạn
 document.body.classList.toggle("framed", IN_FRAME);
 route = hashRoute(); // tải lại hoặc mở link có hash thì vào đúng trang
 updateTutor(); render(); checkAI();

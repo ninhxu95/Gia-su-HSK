@@ -3,12 +3,14 @@
 /* ---------- Đọc ---------- */
 VIEWS.reading = () => {
   const list = byLv(READING), R = list.find(x => x.id === sub.rid) || list[0];
+  // lượt làm mới thì bỏ câu sắp xếp cũ, kẻo lộ đáp án (đổi cấp xóa thẳng sub.rd)
+  if (sub.rd?.id !== R.id && sub.ow) delete sub.ow[`r-${R.id}-order`];
   sub.rd = sub.rd && sub.rd.id === R.id ? sub.rd : { id: R.id, ans: {}, done: false, tok: null, score: 0 };
   const st = sub.rd, tk = st.tok != null ? R.t[st.tok] : null;
   const oi = R.qs.findIndex(q => q.k === "order"), okey = `r-${R.id}-order`;
   if (oi >= 0) OW_CHECK[okey] = ans => { const ok = ans.every((v, i) => v === i); if (!sub.ow[okey].tried) { sub.ow[okey].tried = true; skill("reading", ok); }
     return { ok, msg: ok ? "✓ Đúng thứ tự." : "Chưa đúng, đọc lại bài xem câu nào đến trước nhé." }; };
-  const passage = R.t.map((t, i) => typeof t === "string" ? `<span class="punct">${t}</span>` :
+  const passage = R.t.map((t, i) => typeof t === "string" ? `<span>${t}</span>` :
     `<button class="tok ${st.tok === i ? "on" : ""}" data-tok="${i}">${rubyHTML(t[0], t[1], { speakable: false })}</button>`).join("");
   return lvBarHTML() + lessonChips(list, R, "rid") + `
   <div class="grid g2" style="margin-top:16px;align-items:start">
@@ -22,7 +24,7 @@ VIEWS.reading = () => {
       ${st.done ? `<div class="info-block"><p class="eyebrow">Bản dịch</p><div class="small ink2">${esc(R.dich)}</div></div>` : ""}
     </div>
     <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk">${st.score}/${R.qs.length}</span>` : ""}</div>
-      ${R.qs.map((q, i) => q.k === "order" ? `<div class="qbox"><div class="small muted">${esc(q.q.n)}</div><div style="margin-top:8px">${owHTML(okey, q.s, {})}</div>
+      ${R.qs.map((q, i) => q.k === "order" ? `<div class="qbox"><div class="small muted">${esc(q.q.n)}</div><div style="margin-top:8px">${owHTML(okey, q.s, { exam: st.done, done: st.done })}</div>
           ${st.done ? `<div class="small ink2">${esc(q.gt)}</div>` : ""}</div>` : questionHTML(q, `${R.id}-${i}`, st)).join("")}
       <div class="row" style="margin-top:14px">${st.done ? `<button class="btn ghost" id="rdRedo">Làm lại bài này</button>` : `<button class="btn seal" id="rdSubmit">Nộp bài</button>`}</div>
     </div>
@@ -36,8 +38,14 @@ VIEWS.reading_after = v => {
   bindQuestions(v, st);
   const sb = v.querySelector("#rdSubmit");
   if (sb) sb.onclick = () => {
-    if (R.qs.some((q, i) => q.k !== "order" && st.ans[`${R.id}-${i}`] == null)) return toast("Bạn còn câu chưa trả lời.");
-    st.score = scoreQuestions(R.qs, st, "reading", i => `${R.id}-${i}`, `Bài đọc "${R.ten}"`) + (sub.ow?.[okey]?.res === "ok" ? 1 : 0);
+    const oq = R.qs.find(q => q.k === "order"), ow = sub.ow?.[okey];
+    if (R.qs.some((q, i) => q.k !== "order" && st.ans[`${R.id}-${i}`] == null) || (oq && ow.ans.length < oq.s.length)) return toast("Bạn còn câu chưa trả lời.");
+    st.score = scoreQuestions(R.qs, st, "reading", i => `${R.id}-${i}`, `Bài đọc "${R.ten}"`);
+    if (oq) { // chấm câu sắp xếp khi nộp
+      const ok = OW_CHECK[okey](ow.ans).ok;
+      ow.res = ok ? "ok" : "bad"; ow.msg = ok ? "✓ Đúng thứ tự." : `✗ Sai. Đáp án: ${oq.s.join("。")}。`;
+      if (ok) st.score++;
+    }
     st.done = true; S.done[R.id] = st.score; logActivity("sk_reading"); render();
   };
   const rd = v.querySelector("#rdRedo"); if (rd) rd.onclick = () => { sub.rd = null; if (sub.ow) delete sub.ow[okey]; render(); };

@@ -63,6 +63,7 @@ VIEWS.writing = () => {
 /* ---------- Đoạn văn: 5 bước ---------- */
 const STEPS = ["Ý tưởng", "Gợi ý", "Viết từng câu", "Ghép đoạn", "Chấm bài"];
 function draft(id) { S.drafts = S.drafts || {}; return S.drafts[id] = S.drafts[id] || { step: 0, ideas: [], sents: [], para: "" }; }
+const ghepCau = d => d.sents.filter(Boolean).join("");
 function doanHTML(de) {
   const d = draft(de.id), st = d.step;
   const head = `<div class="card"><div class="row"><div><p class="eyebrow">Đề bài</p><h3 style="font-family:var(--display);font-size:22px">${de.ten}</h3>
@@ -84,12 +85,12 @@ function doanHTML(de) {
       <div id="dvs-${k}">${aiCache[`dvs-${de.id}-${k}`] || ""}</div></div>`).join("")}
     <button class="btn seal" data-step="3" style="margin-top:12px">Tiếp: ghép đoạn →</button>`;
   if (st === 3) {
-    if (!d.para) d.para = d.sents.filter(Boolean).join("");
+    if (!d.para) d.para = ghepCau(d);
     const n = hanCount(d.para);
     body = `<p class="ink2 small">Đọc lại cả đoạn, thêm từ nối (首先, 然后, 而且, 所以, 最后…) cho mạch lạc.</p>
       <textarea rows="6" id="dvPara" class="zh">${esc(d.para)}</textarea>
       <div class="row" style="margin-top:8px"><span class="pill ${n >= 80 && n <= 100 ? "hsk" : "due"}" id="dvCount">${n} chữ · cần 80–100</span>
-        <button class="btn sm ghost" data-say="${esc(d.para)}">🔊 Nghe đoạn văn</button><span class="spacer"></span><button class="btn seal" data-step="4">Tiếp: nộp chấm →</button></div>`;
+        <button class="btn sm ghost" id="dvSay" data-say="${esc(d.para)}">🔊 Nghe đoạn văn</button><span class="spacer"></span><button class="btn seal" data-step="4">Tiếp: nộp chấm →</button></div>`;
   }
   if (st === 4) body = `<div class="zh mine">${esc(d.para) || '<span class="muted">Chưa có đoạn văn.</span>'}</div>
     <div class="row" style="margin-top:10px"><button class="btn seal" id="dvGrade" ${d.para ? "" : "disabled"}>Chấm theo 4 tiêu chí HSK</button><button class="btn ghost" data-step="3">← Sửa đoạn</button><button class="btn ghost" id="dvNew">Viết lại từ đầu</button></div>
@@ -129,13 +130,15 @@ VIEWS.writing_after = v => {
   }
   if (tab !== "doan") return;
   const d = draft(de.id);
+  // Xét một lần lúc vẽ, không xét mỗi lần gõ: đang gõ, câu ghép có thể tình cờ trùng đoạn đã sửa tay
+  const suaTay = d.para !== ghepCau(d);
   v.querySelectorAll("[data-step]").forEach(b => b.onclick = () => {
     const to = +b.dataset.step;
     if (to >= 1 && d.ideas.filter(x => x && x.trim()).length < 2) return toast("Hãy viết ít nhất 2 ý bằng tiếng Việt trước nhé.");
     d.step = to; Store.save(); render();
   });
   v.querySelectorAll("[data-idea]").forEach(i => i.oninput = () => { d.ideas[+i.dataset.idea] = i.value; Store.save(); });
-  v.querySelectorAll("[data-sent]").forEach(t => t.oninput = () => { d.sents[+t.dataset.sent] = t.value; d.para = ""; Store.save(); });
+  v.querySelectorAll("[data-sent]").forEach(t => t.oninput = () => { d.sents[+t.dataset.sent] = t.value; if (!suaTay) d.para = ""; Store.save(); });
   const hb = v.querySelector("#dvHint");
   if (hb) hb.onclick = () => aiRun($("#dvHintOut"), hintPrompt(`đoạn văn 80–100 chữ, đề: ${de.de} (${de.ten}). Các ý bằng tiếng Việt của học viên: ${d.ideas.filter(Boolean).map((x, k) => `(${k + 1}) ${x}`).join("; ")}. Nên dùng các từ: ${de.tu.join(", ")}.`),
     r => { setTimeout(render, 0); return hintHTML(r); }, "Đang chuẩn bị gợi ý…", "dvh-" + de.id);
@@ -146,9 +149,9 @@ VIEWS.writing_after = v => {
       logActivity("sentence"); skill("writing", !!r.dung); logErrors(r.loi, `đoạn văn ${de.ten}`);
       setTimeout(render, 0); return correctionHTML(r);
     }, null, `dvs-${de.id}-${k}`); });
-  v.querySelectorAll("[data-use]").forEach(b => b.onclick = () => { const k = +b.dataset.use; d.sents[k] = d.fixed[k]; d.para = ""; Store.save(); render(); });
+  v.querySelectorAll("[data-use]").forEach(b => b.onclick = () => { const k = +b.dataset.use; d.sents[k] = d.fixed[k]; if (!suaTay) d.para = ""; Store.save(); render(); });
   const para = v.querySelector("#dvPara");
-  if (para) para.oninput = () => { d.para = para.value; Store.save(); const n = hanCount(para.value), c = $("#dvCount");
+  if (para) para.oninput = () => { d.para = para.value; Store.save(); v.querySelector("#dvSay").dataset.say = para.value; const n = hanCount(para.value), c = $("#dvCount");
     c.textContent = `${n} chữ · cần 80–100`; c.className = `pill ${n >= 80 && n <= 100 ? "hsk" : "due"}`; };
   const gb = v.querySelector("#dvGrade");
   if (gb) gb.onclick = () => aiRun($("#dvGradeOut"), gradePrompt(`Viết đoạn văn 80–100 chữ. Đề: ${de.de} (${de.ten}). Bài có ${hanCount(d.para)} chữ Hán; ngoài khoảng 80–100 thì trừ điểm "Hoàn thành yêu cầu".`, d.para), r => {

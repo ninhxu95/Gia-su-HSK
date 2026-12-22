@@ -151,7 +151,7 @@ function showGreeting() {
 }
 VIEWS.home = () => {
   const L = curLv(), goalW = LV_GOAL[L], mastered = Object.keys(S.words).filter(h => isMastered(h) && WORD[h]?.l <= L).length;
-  const learning = Object.keys(S.words).length;
+  const learning = Object.keys(S.words).filter(h => !isMastered(h)).length;
   const d = today(), steps = sessionSteps(), extra = extraTasks(), M = S.settings.dailyMin;
   const doneN = steps.filter(t => t.cur >= t.goal).length, nextI = steps.findIndex(t => t.cur < t.goal);
   const week = [...Array(7)].map((_, i) => { const dt = addDays(i - 6); const k = todayStr(dt); const x = S.days[k];

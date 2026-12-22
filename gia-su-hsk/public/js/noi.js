@@ -10,7 +10,7 @@ VIEWS.speaking = () => {
   const topics = [...new Set(list.map(s => s.chu))];
   return `
   ${lvBarHTML()}
-  <div class="grid" style="grid-template-columns:minmax(0,260px) minmax(0,1fr);align-items:start" id="spGrid">
+  <div class="grid" style="align-items:start" id="spGrid">
     <div class="card" style="padding:14px">${topics.map(t => `<p class="eyebrow" style="margin:10px 6px 6px">${t}</p>` +
       SPEAKING.map((s, k) => s.chu !== t || !list.includes(s) ? "" : `<button class="nav-item ${k === i ? "on" : ""}" data-spi="${k}"><span class="ic">${k + 1}</span><span class="zh small" style="line-height:1.4">${esc(s.q.h)}</span></button>`).join("")).join("")}</div>
     <div>
@@ -43,7 +43,6 @@ VIEWS.speaking_after = v => {
     if (inp.value.trim()) S.drafts["sp-" + sub.sp.i] = inp.value; else delete S.drafts["sp-" + sub.sp.i];
     Store.save();
   };
-  if ("matchMedia" in window && matchMedia("(max-width:900px)").matches) v.querySelector("#spGrid").style.gridTemplateColumns = "minmax(0,1fr)";
   v.querySelector("#spGo").onclick = () => {
     const txt = inp.value.trim(); if (!txt) return toast("Bạn hãy gõ câu trả lời trước nhé.");
     if (sub.sp.start && !sub.sp.used) sub.sp.used = Date.now();

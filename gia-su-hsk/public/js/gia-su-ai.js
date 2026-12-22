@@ -26,7 +26,7 @@ const aiKey = () => (S.settings.aiKey || "").trim();
 const aiProvider = () => PROVIDERS[/^gsk_/.test(aiKey()) ? "groq" : "gemini"];
 let aiStatus = { state: "checking" }; // checking | nourl | ready | nokey | offline
 async function checkAI() {
-  if (aiKey()) { const p = aiProvider(); aiStatus = { state: "ready", model: `${p.ten} · ${p.models[0]} · gọi thẳng` }; }
+  if (aiKey()) { const p = aiProvider(); aiStatus = { state: "ready", chuaThu: true, model: `${p.ten} · ${p.models[0]} · gọi thẳng` }; } // chưa gọi thử: khóa chỉ lưu trên máy, chưa biết còn dùng được
   else if (!aiUrl()) aiStatus = { state: "nourl" };
   else {
     aiStatus = { state: "checking" };
@@ -35,13 +35,15 @@ async function checkAI() {
       aiStatus = d.ready ? { state: "ready", model: d.model } : { state: "nokey" };
     } catch (e) { aiStatus = { state: "offline" }; }
   }
-  if (typeof render === "function") render();
+  render();
 }
 function aiStatusHTML() {
-  const m = { checking: ["…", "Đang kiểm tra gia sư AI"], ready: ["✓", `Gia sư AI đã kết nối · ${esc(aiStatus.model)}`],
+  const m = { checking: ["…", "Đang kiểm tra gia sư AI"],
+    ready: aiStatus.chuaThu ? ["•", `Đã lưu khóa, chưa kiểm tra · ${esc(aiStatus.model)}`] : ["✓", `Gia sư AI đã kết nối · ${esc(aiStatus.model)}`],
     nourl: ["!", "Chưa kết nối gia sư AI (trang Tài liệu)"], nokey: ["!", "Worker chưa có khóa AI (GROQ_API_KEY)"],
     offline: ["✗", "Không kết nối được Worker (sai địa chỉ hoặc mất mạng)"] }[aiStatus.state];
-  return `<span class="ai-pill ai-${aiStatus.state}"><b>${m[0]}</b> ${m[1]}</span>`;
+  const cls = aiStatus.chuaThu ? "" : ` ai-${aiStatus.state}`; // chưa thử: không tô xanh như đã kết nối
+  return `<span class="ai-pill${cls}"><b>${m[0]}</b> ${m[1]}</span>`;
 }
 /* Model này hết lượt (429), đang quá tải (5xx) hoặc đã ngừng thì chuyển sang model kế; hết danh sách thì chờ 2 giây thử lại một vòng
    (mọi model đều đã ngừng thì báo ngay). busyErr: lỗi 429/5xx gần nhất trong vòng, được ưu tiên báo hơn lỗi "model đã ngừng" */
@@ -127,13 +129,20 @@ function logErrors(loi, where) { (loi || []).forEach(e => addMistake(typeOf(e.lo
 const errListHTML = loi => (loi || []).map(e => `<div class="err-item"><span class="pill">${esc(e.loai)}</span> <s class="zh">${esc(e.sai)}</s> → <b class="zh">${esc(e.sua)}</b><div class="small ink2" style="margin-top:4px">${esc(e.giai_thich)}</div></div>`).join("");
 /* Đánh dấu phần viết sai ngay trong bài của học viên */
 function markErrors(text, loi) {
-  let h = esc(text);
-  (loi || []).forEach(e => { const s = esc(e.sai || ""); if (s && h.includes(s)) h = h.split(s).join(`<mark title="${esc(e.sua)}">${s}</mark>`); });
+  // Dò trên bài gốc rồi mới chèn thẻ. Hai lỗi chồng chữ: tô cụm bắt đầu trước, cùng chỗ bắt đầu thì tô cụm dài hơn
+  const t = String(text ?? ""), ds = (loi || []).filter(e => e?.sai).map(e => [String(e.sai), e.sua]).sort((a, b) => b[0].length - a[0].length);
+  let h = "";
+  for (let i = 0; i < t.length;) {
+    const [s, sua] = ds.find(([s]) => s && t.startsWith(s, i)) || [];
+    h += s ? `<mark title="${esc(sua)}">${esc(s)}</mark>` : esc(t[i]);
+    i += s ? s.length : 1;
+  }
   return h;
 }
 const sentenceLine = (h, p, n) => `<div class="row" style="align-items:flex-start">${speakBtn(h)}<div style="flex:1;min-width:0"><div class="sent">${rubyHTML(h || "", p || "")}</div>${n ? `<div class="small ink2">${esc(n)}</div>` : ""}</div></div>`;
 
-let TUTOR = `Bạn là gia sư tiếng Trung thân thiện cho người Việt đang ôn thi HSK 4. Luôn giải thích bằng tiếng Việt dễ hiểu, kèm pinyin và âm Hán Việt khi hữu ích. Học viên có thể gõ chữ Hán hoặc pinyin; nếu là pinyin thì hiểu ý và chuyển sang chữ Hán. Pinyin bạn trả về phải có dấu thanh, mỗi âm tiết cách nhau một dấu cách, không kèm dấu câu.`;
+// updateTutor() đặt lúc khởi động và khi đổi cấp
+let TUTOR = "";
 const LOI_SCHEMA = `"loi": [{"loai": "ngữ pháp | từ vựng | chữ Hán | thanh điệu | trật tự từ", "sai": "phần sai, trích đúng nguyên văn từ bài học viên", "sua": "phần sửa", "giai_thich": "giải thích ngắn bằng tiếng Việt"}]`;
 
 /* Sửa một câu (dùng cho Từ vựng, Ngữ pháp, Viết từng câu) */

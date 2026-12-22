@@ -11,7 +11,7 @@ VIEWS.listening = () => {
       <p class="eyebrow">Bài nghe HSK ${L.lv} · ${L.lines.length} lượt lời</p>
       <h3 style="font-family:var(--display);font-size:22px">${L.ten}</h3>
       <div class="player"><button class="btn jade" id="lsPlay" style="font-size:17px;padding:14px 24px">▶ ${st.plays ? "Nghe lại" : "Nghe hội thoại"}</button>
-        <button class="btn ghost" id="lsStop">■ Dừng</button><span class="small muted">Đã nghe ${st.plays} lần · tốc độ ${S.settings.rate}x</span></div>
+        <button class="btn ghost" id="lsStop">■ Dừng</button><span class="small muted">Đã nghe <span id="lsPlays">${st.plays}</span> lần · tốc độ <span id="lsRate">${S.settings.rate}x</span></span></div>
       <div class="wave" id="lsWave">${L.lines.map((l, i) => `<i class="${l.ai}" data-line="${i}"></i>`).join("")}</div>
       <div class="small muted">Giọng trầm là nam (男), giọng cao là nữ (女). Trên laptop nên đổi tốc độ 0.6x ở thanh trên cùng nếu nghe chưa kịp.</div>
       ${st.done ? `<div class="info-block"><p class="eyebrow">Transcript · bấm câu để nghe lại</p>
@@ -29,7 +29,7 @@ VIEWS.listening_after = v => {
   bindQuestions(v, st);
   v.querySelector("#lsPlay").onclick = () => {
     st.plays++; $("#lsPlay").textContent = "▶ Nghe lại";
-    v.querySelector(".player .muted").textContent = `Đã nghe ${st.plays} lần · tốc độ ${S.settings.rate}x`;
+    $("#lsPlays").textContent = st.plays;
     speakSeq(L.lines, { onLine: i => document.querySelectorAll("#lsWave i").forEach((el, k) => el.classList.toggle("on", k === i)),
       onEnd: () => document.querySelectorAll("#lsWave i").forEach(el => el.classList.remove("on")) });
   };

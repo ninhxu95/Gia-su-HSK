@@ -53,9 +53,17 @@ const Store = {
   _t: null,
   save() {
     clearTimeout(this._t);
-    this._t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250);
+    this._t = setTimeout(() => this.ghi(), 250);
+  },
+  ghi() {
+    if (!this._t) return; // không có lượt chờ thì không ghi, kẻo đè tiến độ của tab khác
+    clearTimeout(this._t); this._t = null;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   }
 };
+/* Rời trang trước khi hết 250ms thì ghi ngay; cần cả hai vì iOS hay bỏ qua pagehide */
+addEventListener("pagehide", () => Store.ghi());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Store.ghi(); });
 
 function mergeState(saved) {
   const d = DEFAULT_STATE();
@@ -84,7 +92,7 @@ function addMistake(type, item, detail) {
   const ex = S.mistakes.find(m => m.type === type && m.item === item && !m.fixed);
   if (ex) { ex.count = (ex.count || 1) + 1; ex.detail = detail; ex.date = todayStr(); ex.box = 0; ex.due = todayStr(); }
   else S.mistakes.unshift({ id: Date.now() + Math.random(), type, item, detail, date: todayStr(), count: 1, fixed: false });
-  S.mistakes = S.mistakes.slice(0, 300);
+  while (S.mistakes.length > 300) S.mistakes.splice(S.mistakes.map(m => !!m.fixed).lastIndexOf(true), 1); // bỏ mục đã sửa cũ nhất; không còn thì -1, tức mục cuối
   Store.save();
 }
 
@@ -170,15 +178,14 @@ function speak(text, rate) {
 const SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
 const speakBtn = (text, title = "Nghe") => `<button class="speak" data-say="${esc(text)}" title="${title}">${SPK}</button>`;
 
-/* ---------- Thông báo nhỏ ---------- */
+/* ---------- Thông báo nhỏ ----------
+   #thongBao có sẵn trong index.html, ngoài #app (bị inert khi mở modal): trình đọc màn hình chỉ đọc chắc khi vùng role="status" có từ trước */
 function toast(msg) {
-  document.querySelectorAll(".toast").forEach(t => t.remove());
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  $("#thongBao").replaceChildren(t); setTimeout(() => t.remove(), 3200);
 }
 
 /* ---------- Từ vựng: trạng thái ôn ---------- */
-function wstate(h) { return S.words[h]; }
 function isDue(h) { const w = S.words[h]; return w && w.due <= todayStr(); }
 function isMastered(h) { const w = S.words[h]; return w && w.box >= MASTER_BOX; }
 function dueList() { return ALL_WORDS.filter(w => isDue(w.h)); }
@@ -325,21 +332,33 @@ function go(r, opts = {}) {
   const them = $(".them-bg"), m = them && moTu;
   if (them && r === route) return closeModal(); // chọn trang đang mở trong bảng "Thêm"
   goModal();
-  // mục lịch sử của bảng "Thêm" được thay bằng trang vừa chọn, để Back không phải bấm hai lần
-  if (r !== hashRoute()) try { history[history.state?.them ? "replaceState" : "pushState"](null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
+  // mục lịch sử của modal được thay bằng trang vừa chọn, để Back không phải bấm hai lần; đang chờ lùi thì popstate sẽ ghi
+  if (!dangLui && r !== hashRoute()) try { history[history.state?.them ? "replaceState" : "pushState"](null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
   Object.assign(sub, opts); openRoute(r); traFocus(m, true);
 }
-/* Back, Forward, sửa hash trên thanh địa chỉ. Gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần.
-   Cùng trang: chỉ là mục lịch sử của bảng "Thêm", không vẽ lại để giữ chỗ đang cuộn */
+/* Back, Forward, sửa hash trên thanh địa chỉ. Cùng trang: chỉ là mục lịch sử của modal, đóng nó như bấm nút ×.
+   Khác trang: gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần */
+let dangLui = false; // closeModal() đã gọi history.back() nhưng popstate chưa đến
 addEventListener("popstate", () => {
+  const r = hashRoute();
+  if (dangLui) { // không phải người học bấm Back: giữ trang và modal vừa mở trong lúc chờ, giờ mới ghi mục lịch sử cho chúng
+    dangLui = false;
+    if (r !== route) history.pushState(null, "", "#" + route);
+    if ($("#modal")?.dataset.muc) ghiMuc();
+    return;
+  }
+  if (r === route) return $("#modal")?.dataset.muc ? closeModal() : goModal();
   const m = $("#modal") && moTu; goModal();
-  const r = hashRoute(); if (r !== route) openRoute(r);
-  traFocus(m, true);
+  openRoute(r); traFocus(m, true);
 });
 
 /* Modal: khóa nền bằng inert. Mọi đường gỡ #modal phải qua goModal(), sót inert là app không bấm được */
 let moTu = null; // chỗ đã mở modal, ghi trước khi inert làm mất focus
-function moModal(bg) { moTu = nhoFocus(); document.body.appendChild(bg); $("#app").inert = true; }
+function moModal(bg, muc) { // muc: có mục lịch sử riêng để nút Back chỉ đóng modal
+  moTu = nhoFocus(); document.body.appendChild(bg); $("#app").inert = true;
+  if (muc) { bg.dataset.muc = 1; ghiMuc(); }
+}
+function ghiMuc() { if (!history.state?.them) try { history.pushState({ them: 1 }, ""); } catch (e) {} }
 function goModal() { $("#modal")?.remove(); $("#app").inert = false; }
 
 /* render() thay cả khung nên nút đang focus bị xóa: ghi cách tìm lại trước khi vẽ.
@@ -378,25 +397,33 @@ function traFocus(m, doiTrang) {
 function renderNav() {
   $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div>${TEN_APP}</div></div>` +
     NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
-      `<button class="nav-item ${route === n.id ? "on" : ""}" data-go="${n.id}"><span class="ic">${n.ic}</span>${n.ten}</button>`).join("") +
+      `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.ten}</button>`).join("") +
     `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm.</div>`;
   const bottom = NAV.filter(n => n.bottom);
-  $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
+  $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
     `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog"><span class="ic">多</span>Thêm</button>`;
 }
-/* Bảng "Thêm" trên điện thoại: mọi trang của menu trái. Có một mục lịch sử riêng để nút Back chỉ đóng bảng */
+/* Bảng "Thêm" trên điện thoại: mọi trang của menu trái */
 function moThem() {
   const bg = document.createElement("div"); bg.className = "modal-bg them-bg"; bg.id = "modal";
   bg.innerHTML = `<div class="modal them" role="dialog" aria-modal="true" aria-label="Tất cả trang">
     <div class="them-dau"><div>${TEN_APP}</div><button class="xbtn" data-close aria-label="Đóng">×</button></div>
     ${NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
       `<button class="them-i" data-go="${n.id}" ${route === n.id ? 'aria-current="page"' : ""}><span class="ic">${n.ic}</span><span>${n.ten}${n.phu ? `<small>${n.phu}</small>` : ""}</span></button>`).join("")}
+    <div class="side-sep"></div>
+    <button class="them-i" data-mau><span class="ic">🎨</span><span>Màu thanh điệu<small></small></span></button>
   </div>`;
-  moModal(bg);
-  if (!history.state?.them) try { history.pushState({ them: 1 }, ""); } catch (e) {}
+  moModal(bg, true);
+  applySettings(); // ghi Bật/Tắt cho nút màu
   bg.querySelector(".xbtn").focus();
-  bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
+  bg.onclick = e => {
+    if (e.target === bg || e.target.closest("[data-close]")) closeModal();
+    else if (e.target.closest("[data-mau]")) doiMau(); // không đóng bảng
+  };
 }
+/* Báo nút đang chọn cho trình đọc màn hình, theo class đang hiện. Câu đã chấm (nút bị khóa) thì bỏ qua: lúc đó class là đúng/sai */
+const NUT_CHON = ".topic-chips button,.tabs button,.seg button,.stepper button,.tok,#spGrid .nav-item,#pyBtn,#colorBtn,.ans[data-q]:enabled,.ans[data-mk]:enabled";
+function ghiNutChon() { document.querySelectorAll(NUT_CHON).forEach(b => b.setAttribute("aria-pressed", b.matches(".on,.picked"))); }
 function applySettings() {
   const st = S.settings;
   document.documentElement.dataset.theme = st.theme;
@@ -404,19 +431,39 @@ function applySettings() {
   document.body.classList.toggle("nocolor", !st.color);
   $("#pyBtn").classList.toggle("on", st.pinyin);
   $("#colorBtn").classList.toggle("on", st.color);
+  const mau = $("[data-mau]");
+  if (mau) { mau.setAttribute("aria-pressed", st.color); mau.querySelector("small").textContent = st.color ? "Đang bật" : "Đang tắt"; }
   $("#themeBtn").textContent = st.theme === "dark" ? "☀" : "☾";
   document.querySelectorAll("#rateSeg button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.rate));
   $("#rateCycle").textContent = `🔊 ${st.rate}x`;
+  ghiNutChon();
+}
+/* Hàng cuộn ngang (chủ đề, bài học, tab): vẽ lại mà danh sách như cũ thì giữ chỗ cuộn.
+   Danh sách hoặc mục đang chọn đổi thì cuộn riêng hàng đó cho thấy mục đang chọn */
+function nhoHang() {
+  return [...$("#view").querySelectorAll(".topic-chips,.tabs")].map(h => { const nut = [...h.children];
+    return { h, x: h.scrollLeft, ds: nut.map(khoaData).join(), on: nut.findIndex(b => b.matches(".on")) }; });
+}
+function traHang(cu) {
+  nhoHang().forEach(({ h, ds, on }, i) => {
+    const c = cu[i]?.ds === ds ? cu[i] : null, nut = h.children[on];
+    if (c) h.scrollLeft = c.x;
+    if (!nut || c?.on === on) return;
+    const k = h.getBoundingClientRect(), r = nut.getBoundingClientRect(), thay = Math.min(r.right, k.right) - Math.max(r.left, k.left);
+    if (thay < (c ? 1 : r.width - 1)) h.scrollLeft += r.left - k.left - (k.width - r.width) / 2; // danh sách cũ: vừa bấm mục ló một nửa thì để yên
+  });
 }
 let trangDaVe; // trang của lần vẽ trước
 function render() {
-  const doiTrang = route !== trangDaVe, m = nhoFocus();
+  const doiTrang = route !== trangDaVe, m = nhoFocus(), hang = doiTrang ? [] : nhoHang();
   trangDaVe = route;
   renderNav(); applySettings();
   const n = NAV.find(x => x.id === route);
   $("#title").textContent = n.ten;
   const v = $("#view");
   v.innerHTML = `<div class="view${doiTrang ? " moi" : ""}">${VIEWS[route]()}</div>`;
+  ghiNutChon();
+  traHang(hang);
   VIEWS[route + "_after"]?.(v);
   if (!document.activeElement || document.activeElement === document.body) traFocus(m, doiTrang); // _after đã đặt focus thì thôi
 }
