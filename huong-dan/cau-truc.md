@@ -28,8 +28,9 @@ gia-su-hsk/
     js/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
-                            toast, ôn từ (isDue, gradeWord), ôn sổ lỗi (isMistDue, gradeMistake), ghép câu (owHTML, orderCheck),
-                            speakSeq, NAV, VIEWS, hashRoute, openRoute, go, render, câu hỏi Nghe/Đọc (questionHTML…),
+                            toast, ôn từ (isDue, nextSched, nextDays, gradeWord), ôn sổ lỗi (isMistDue, gradeMistake), ghép câu (owHTML, orderCheck),
+                            speakSeq, NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal), giữ focus
+                            (nhoFocus, traFocus), câu hỏi Nghe/Đọc (questionHTML…),
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
@@ -87,7 +88,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 | `doc.js` | `tu-vung.js`: `openWord` |
 | `tai-lieu.js` | `gia-su-ai.js`: `checkAI`, `aiRun`, `aiConnectHTML`, `updateTutor` · `tu-vung.js`: `startFlash` |
 | `lo-trinh.js` | `gia-su-ai.js`: `updateTutor` · `tu-vung.js`: `startFlash` |
-| `tien-do.js` | `tu-vung.js`: `openWord`, `startFlash` |
+| `tien-do.js` | `tu-vung.js`: `openWord`, `startFlash`, `PAGE` · `gia-su-ai.js`: `aiKey` · `viet.js`: `STEPS` |
 | `on-tap.js` | `tien-do.js`: `MTYPE` · `tu-vung.js`: `openWord` |
 | `khoi-dong.js` | `gia-su-ai.js`: `checkAI`, `updateTutor` · `tu-vung.js`: `closeModal` · `trang-chu.js`: `showGreeting` |
 
@@ -100,15 +101,22 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - `sub` (tab, bài đang mở) không nằm trong địa chỉ: tải lại trang thì `sub` trống, nên mọi `VIEWS.x` phải vẽ được với `sub = {}`.
 - `<a href="#">` làm nút thì phải `preventDefault()` (không thì hash thành trống, app về Trang chủ); nút mới dùng `<button>`.
 
+## Vẽ lại trang, focus, modal
+
+- `render()` thay cả `#side`, `#bottom`, `#view`; hiệu ứng `.view.moi` chỉ chạy khi đổi trang. Sau khi vẽ, focus được trả về đúng nút cũ (tìm theo `id`, rồi `data-*`), **chỉ với focus kiểu bàn phím** (`:focus-visible`): giữ cả focus do bấm chuột thì Space sẽ bấm lại nút đó thay vì lật thẻ.
+- Modal mới phải mở bằng `moModal(bg)` (khóa `#app` bằng `inert`) và dùng id `modal`; mọi đường đóng phải qua `goModal()` hoặc `closeModal()`. Sót `inert` là cả app không bấm được.
+- Phím tắt flashcard và Ôn hôm nay bỏ qua khi giữ Cmd, Ctrl, Alt.
+
 ## Lưu trữ
 
 - Toàn bộ tiến độ nằm trong một khóa `localStorage`: `KEY = "giasu_hsk4_v1"` (`js/loi.js`).
 - `DEFAULT_STATE()` tạo trạng thái mặc định; `mergeState(saved)` gộp bản đã lưu vào mặc định. Thêm trường mới thì thêm vào `DEFAULT_STATE`, không đổi tên hay bỏ trường đã có.
-- Lịch ôn: từ ở `S.words[h]` (`box`, `due`); mục sổ lỗi có thêm `box`, `due` ngay trên mục (mục cũ chưa có thì coi như đến hạn hôm nay, lên hộp `MASTER_BOX` thì tự `fixed = true`). Cả hai dùng chung `INTERVALS`.
+- Lịch ôn: từ ở `S.words[h]` (`box`, `due`); mục sổ lỗi có thêm `box`, `due` ngay trên mục (mục cũ chưa có thì coi như đến hạn hôm nay, lên hộp `MASTER_BOX` thì tự `fixed = true`). Cả hai dùng chung `INTERVALS`. Từ chỉ lên hộp khi là từ mới hoặc đã đến hạn (`nextSched`); nhãn số ngày dưới nút chấm lấy từ cùng hàm đó (`nextDays`). Sai lại một lỗi cũ thì lịch của lỗi đó về đầu (`addMistake`).
 - Buổi học mỗi ngày: số phút người học chọn ở `S.settings.dailyMin` (10 / 15 / 20, mặc định 15; người dùng cũ được `mergeState` điền). Ba bước: ôn, rồi từ mới theo cấp (còn ở chặng phát âm của Lộ trình, `currentStage().lv === 0`, thì thay bằng 10 câu nghe đoán thanh), rồi 1 lượt nghe hoặc nói. Mỗi bước tính xong theo bộ đếm trong ngày `S.days[ngày]`: `review`, `newWords` hoặc `tone`, `sk_listening` / `sk_speaking`. Mục "Làm thêm" bỏ các việc trùng với buổi học. Đổi số thẻ / số từ mỗi mức ở `SESSION_SIZE` (`js/trang-chu.js`).
 - Lời chào: `khoi-dong.js` gọi `showGreeting()` (`js/trang-chu.js`) đúng một lần sau `render()` đầu tiên, nên chuyển trang trong app không hiện lại; tải lại trang là lần mở mới. Popup dùng khung modal chung (`.modal-bg#modal`, `closeModal()` của `js/tu-vung.js`): đóng bằng ✕, Esc, bấm ra ngoài, hoặc nút "Vào học thôi 💕" (tim đập mạnh một nhịp, bung chùm tim ~0,75 giây rồi mới đóng). Thiệp một cột: trái tim đập "thình thịch" (hai nhịp rồi nghỉ, chu kỳ `--beat`) có icon của câu ở giữa, đường nhịp tim ECG (SVG, `ECG_BEAT`) chạy ngang cùng chu kỳ, rồi chữ Hán, pinyin, câu tiếng Việt, nút; 2 sticker theo buổi. Có `prefers-reduced-motion` thì JS bỏ bung tim, đóng ngay (`motionOK()`), CSS tắt mọi hiệu ứng (tim đứng yên, ECG tĩnh).
 - Buổi lấy từ giờ máy người dùng lúc popup hiện, không lưu: `buoiCua(date)` → `sang` 5:00–10:59, `trua` 11:00–13:59, `chieu` 14:00–17:59, `toi` 18:00–21:59, `khuya` 22:00–4:59. Cùng hàm này quyết định dòng chào trên trang chủ (`CHAO`, `chaoBuoi`; popup không có dòng chào), nhóm câu, màu popup (lớp `b-<buoi>`, biến `--g-*` trong `app.css`) và sticker (`GREET_STICKER`). Buổi có câu riêng (`buoi` trùng) thì 50% câu riêng, 50% câu chung; buổi không có câu riêng chỉ lấy câu chung. Không lặp câu vừa hiện: chỉ số lưu ở `S.lastGreeting` (mặc định `null`, người dùng cũ được `mergeState` điền). Mỗi buổi có 4 câu riêng. Code không phụ thuộc số câu: danh sách rỗng thì không hiện popup. Bấm chữ Hán đọc câu qua `data-say` → `speak`; chữ nảy và hiện sóng âm (lớp `noi`) đến khi đọc xong. Chuỗi 清香 trong câu được tô kiểu bút highlight (`span.greet-hl`). Chữ Hán không ngắt dòng giữa một từ: `zhWbr` chèn `<wbr>` giữa các từ theo `Intl.Segmenter` (máy không có thì sau dấu câu), CSS `word-break:keep-all`.
-- Chuỗi ngày học: `S.streak` (`last`, `count`), tăng trong `logActivity`. Hiển thị qua `streakNow()`: quá một ngày không học thì hiện 0.
+- Bản lưu trước lần nhập file gần nhất: khóa `giasu_hsk4_v1_truoc_nhap` (`js/tien-do.js`, định dạng ở `huong-dan/du-lieu.md`).
+- Chuỗi ngày học: `S.streak` (`last`, `count`), tăng trong `logActivity`; phút học được đếm cũng giữ chuỗi. Hiển thị qua `streakNow()`: quá một ngày không học thì hiện 0.
 - Khóa AI người học dán vào nằm ở `S.settings.aiKey`, địa chỉ Worker ở `S.settings.aiUrl`. Không đổi tên hai trường này, không ghi khóa ra console.
 
 ## Service worker
