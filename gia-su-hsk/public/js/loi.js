@@ -91,7 +91,7 @@ function addMistake(type, item, detail) {
 let lastInteract = Date.now();
 ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => lastInteract = Date.now(), { passive: true }));
 setInterval(() => {
-  if (document.visibilityState === "visible" && Date.now() - lastInteract < 120000) { today().min++; Store.save(); if (route === "home") render(); }
+  if (document.visibilityState === "visible" && Date.now() - lastInteract < 120000) { logActivity("min"); if (route === "home") render(); }
 }, 60000);
 
 /* ---------- Pinyin ---------- */
@@ -325,7 +325,46 @@ function go(r, opts = {}) {
   Object.assign(sub, opts); openRoute(r);
 }
 /* Back, Forward, sửa hash trên thanh địa chỉ. Gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần */
-addEventListener("popstate", () => { $("#modal")?.remove(); openRoute(hashRoute()); });
+addEventListener("popstate", () => { const m = $("#modal") && moTu; goModal(); openRoute(hashRoute()); traFocus(m, true); });
+
+/* Modal: khóa nền bằng inert. Mọi đường gỡ #modal phải qua goModal(), sót inert là app không bấm được */
+let moTu = null; // chỗ đã mở modal, ghi trước khi inert làm mất focus
+function moModal(bg) { moTu = nhoFocus(); document.body.appendChild(bg); $("#app").inert = true; }
+function goModal() { $("#modal")?.remove(); $("#app").inert = false; }
+
+/* render() thay cả khung nên nút đang focus bị xóa: ghi cách tìm lại trước khi vẽ.
+   Chỉ giữ focus kiểu bàn phím (:focus-visible); focus do bấm chuột thì để mất như cũ, không thì Space không còn lật thẻ */
+const FOCUSABLE = "button,a[href],input,select,textarea,summary,[tabindex]";
+const khoaData = e => e.tagName + JSON.stringify({ ...e.dataset });
+function nhoFocus() {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const khung = ["#side", "#bottom", "#view"].find(s => $(s).contains(el));
+  if (!khung || !el.matches(":focus-visible")) return null;
+  const all = [...$(khung).querySelectorAll(FOCUSABLE)], data = Object.keys(el.dataset).length ? khoaData(el) : "";
+  return { khung, id: el.id, data, nth: data ? all.filter(e => khoaData(e) === data).indexOf(el) : -1,
+    tag: el.tagName, i: all.indexOf(el), a: el.selectionStart, b: el.selectionEnd,
+    cham: !!el.closest(".grade"), lat: el.matches("[data-flip],[data-rvflip]") };
+}
+function timFocus(goc, m) {
+  const all = [...goc.querySelectorAll(FOCUSABLE)];
+  let x = (m.id && all.find(e => e.id === m.id)) || (m.data && all.filter(e => khoaData(e) === m.data)[m.nth]);
+  // flashcard: chấm xong về nút lật; lật xong về nhóm nút chấm, không đặt sẵn vào một nút (Space sẽ chấm nhầm)
+  if (!x && m.cham) return goc.querySelector("[data-flip],[data-rvflip]");
+  if (!x && m.lat) { const g = goc.querySelector(".grade"); if (g) g.tabIndex = -1; return g; }
+  if (!x && all[m.i]?.tagName === m.tag && !all[m.i].matches("[data-g],[data-rg]")) x = all[m.i];
+  if (x?.disabled) { const i = all.indexOf(x); x = all.slice(i + 1).find(e => !e.disabled) || all.slice(0, i).reverse().find(e => !e.disabled); }
+  return x;
+}
+function traFocus(m, doiTrang) {
+  if (!m) return;
+  let x;
+  if (doiTrang && m.khung === "#view") { x = $("#title"); x.tabIndex = -1; } // sang trang mới: đọc tên trang
+  else x = timFocus($(m.khung), m);
+  if (!x) return;
+  x.focus({ preventScroll: true });
+  if (m.a != null) try { x.setSelectionRange(m.a, m.b); } catch (e) {}
+}
 function renderNav() {
   $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div><b>Gia sư Hán ngữ</b><small>Đang học HSK ${curLv()} · mục tiêu HSK 4</small></div></div>` +
     NAV.filter(n => !n.mobileOnly).map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
@@ -346,13 +385,17 @@ function applySettings() {
   document.querySelectorAll("#rateSeg button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.rate));
   $("#rateCycle").textContent = `🔊 ${st.rate}x`;
 }
+let trangDaVe; // trang của lần vẽ trước
 function render() {
+  const doiTrang = route !== trangDaVe, m = nhoFocus();
+  trangDaVe = route;
   renderNav(); applySettings();
   const n = NAV.find(x => x.id === route);
   $("#title").textContent = n.ten;
   const v = $("#view");
-  v.innerHTML = `<div class="view">${VIEWS[route]()}</div>`;
+  v.innerHTML = `<div class="view${doiTrang ? " moi" : ""}">${VIEWS[route]()}</div>`;
   VIEWS[route + "_after"]?.(v);
+  if (!document.activeElement || document.activeElement === document.body) traFocus(m, doiTrang); // _after đã đặt focus thì thôi
 }
 
 /* ============================================================

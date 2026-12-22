@@ -170,7 +170,7 @@ VIEWS.progress = () => {
   const maxMin = Math.max(40, ...days7.map(x => x.d.min));
   const cols = days7.map(({ dt, d }) => `<div class="col"><span class="tip">${dt.toLocaleDateString("vi-VN", { weekday: "short", day: "numeric", month: "numeric" })}: ${d.min} phút</span><i style="height:${d.min / maxMin * 100}%"></i></div>`).join("");
 
-  const filt = sub.mfilt || "all";
+  const filt = sub.mfilt || "all", lim = sub.mlimit || PAGE;
   const ms = S.mistakes.filter(m => !m.fixed && (filt === "all" || m.type === filt));
   const counts = Object.fromEntries(Object.keys(MTYPE).map(k => [k, S.mistakes.filter(m => !m.fixed && m.type === k).length]));
 
@@ -201,7 +201,7 @@ VIEWS.progress = () => {
       <button class="btn sm seal" data-revmist>Ôn chữ hay quên</button>
       <button class="btn sm ghost" data-revtone>Luyện lại thanh sai</button>
     </div>
-    <div style="margin-top:10px">${ms.length ? ms.slice(0, 60).map(m => `
+    <div style="margin-top:10px">${ms.length ? ms.slice(0, lim).map(m => `
       <div class="mist"><span class="ty ${MTYPE[m.type][1]}">${MTYPE[m.type][0]}</span>
         <div style="flex:1;min-width:0"><b class="zh" style="font-size:17px">${esc(m.item)}</b> ${m.count > 1 ? `<span class="pill due">×${m.count}</span>` : ""}
           <div class="small ink2">${esc(m.detail)}</div><div class="small muted">${m.date}</div></div>
@@ -209,13 +209,15 @@ VIEWS.progress = () => {
         ${WORD[m.item] ? `<button class="btn sm ghost" data-openw="${esc(m.item)}">Xem</button>` : ""}
         <button class="btn sm ghost" data-fix="${m.id}" title="Đánh dấu đã nhớ">✓ Đã nhớ</button></div>`).join("") :
       `<div class="empty">Chưa có lỗi nào ở mục này. Lỗi khi luyện thanh, ôn flashcard hoặc đặt câu sẽ tự động vào đây.</div>`}</div>
+    ${ms.length > lim ? `<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-mmore>Xem thêm ${Math.min(PAGE, ms.length - lim)} lỗi (còn ${ms.length - lim})</button></div>` : ""}
   </div>
   ${saoLuuHTML()}
   <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn sm ghost" data-reset>Xóa toàn bộ tiến độ</button></div>`;
 };
 VIEWS.progress_after = v => {
   saoLuuAfter(v);
-  v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; render(); });
+  v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; sub.mlimit = PAGE; render(); });
+  const mm = v.querySelector("[data-mmore]"); if (mm) mm.onclick = () => { sub.mlimit = (sub.mlimit || PAGE) + PAGE; render(); };
   v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (m) m.fixed = true; Store.save(); render(); });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   v.querySelector("[data-revmist]").onclick = () => startFlash("mistakes");

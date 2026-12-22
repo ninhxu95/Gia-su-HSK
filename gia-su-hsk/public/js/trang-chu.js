@@ -127,7 +127,7 @@ function showGreeting() {
     <div class="greet-card">${greetCardHTML(LOI_CHAO[i], d)}</div>
     <div class="greet-burst" aria-hidden="true"></div>
   </div>`;
-  document.body.appendChild(bg);
+  moModal(bg);
   let busy = false;
   bg.onclick = e => {
     if (e.target === bg || e.target.closest("[data-close]")) return closeModal();
@@ -175,7 +175,7 @@ VIEWS.home = () => {
     </div>
     <div class="card">
       <p class="eyebrow">Chuỗi ngày học</p>
-      <div class="row"><div class="stat-n streak-n">${streakNow()}</div><div class="ink2">ngày liên tiếp<br><span class="small muted">${S.streak.last === todayStr() ? "Hôm nay đã giữ chuỗi ✓" : "Học 1 bài để giữ chuỗi"}</span></div></div>
+      <div class="row"><div class="stat-n streak-n">${streakNow()}</div><div class="ink2">ngày liên tiếp<br><span class="small muted">${S.streak.last === todayStr() ? "Hôm nay đã giữ chuỗi ✓" : "Học hôm nay để giữ chuỗi"}</span></div></div>
       <div class="streak-dots">${week}</div>
       <div class="info-block small ink2"><p class="eyebrow">Mẹo hôm nay</p>${TIPS[new Date().getDate() % TIPS.length]()}</div>
     </div>

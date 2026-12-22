@@ -74,7 +74,7 @@ VIEWS.review_after = v => {
 };
 addEventListener("keydown", e => {
   const r = sub.rv;
-  if (route !== "review" || !r || r.i >= r.queue.length || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
-  if (e.code === "Space") { e.preventDefault(); r.flip = !r.flip; render(); }
-  if (r.flip && ["1", "2", "3"].includes(e.key)) rvGrade(+e.key - 1);
+  if (route !== "review" || !r || r.i >= r.queue.length || $("#modal") || e.metaKey || e.ctrlKey || e.altKey || /textarea|input/i.test(e.target.tagName)) return;
+  if (e.code === "Space" && !e.target.closest("button,a,summary")) { e.preventDefault(); r.flip = !r.flip; render(); }
+  if (r.flip && !e.repeat && ["1", "2", "3"].includes(e.key)) rvGrade(+e.key - 1);
 });

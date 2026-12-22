@@ -5,7 +5,7 @@
    ============================================================ */
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
-  const s = e.target.closest("[data-say]"); if (s) speak(s.dataset.say);
+  const s = e.target.closest("[data-say]"); if (s) { speak(s.dataset.say); if (e.detail) s.blur(); } // bấm chuột thì bỏ focus, để Space vẫn lật thẻ
 });
 $("#pyBtn").onclick = () => { S.settings.pinyin = !S.settings.pinyin; Store.save(); applySettings(); };
 $("#colorBtn").onclick = () => { S.settings.color = !S.settings.color; Store.save(); applySettings(); };

@@ -81,7 +81,9 @@ input[type=search]{font:inherit;font-size:16px;border:1.5px solid var(--line);bo
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:2px}
 .seg button{border:0;background:none;padding:5px 10px;border-radius:99px;font-size:12.5px;color:var(--ink-2)}
 .seg button.on{background:var(--seal-ink);color:#fff}
-.view{padding:28px 32px;max-width:1120px;margin:0 auto;animation:rise .35s ease both}
+.view{padding:28px 32px;max-width:1120px;margin:0 auto}
+.view.moi{animation:rise .35s ease both} /* chỉ khi đổi trang */
+#title:focus{outline:none} /* chỉ nhận focus bằng code, cho trình đọc màn hình */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 .bottom{display:none}

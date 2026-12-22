@@ -110,8 +110,8 @@ function openWord(h, focusPractice = false) {
   closeModal();
   const bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "modal";
   const ws = S.words[h];
-  bg.innerHTML = `<div class="modal" role="dialog" aria-label="${esc(w.h)}">
-    <button class="xbtn" data-close>×</button>
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(w.h)}">
+    <button class="xbtn" data-close aria-label="Đóng">×</button>
     <div class="wd-head">
       <div class="wd-tiles">${[...w.h].filter(isHan).map(c => `<button class="tzg" data-say="${esc(DA_AM.has(c) ? w.h : c)}" style="padding:0;cursor:pointer"><span>${c}</span></button>`).join("")}</div>
       <div>
@@ -130,7 +130,8 @@ function openWord(h, focusPractice = false) {
       <div id="sentOut"></div>
     </div>
   </div>`;
-  document.body.appendChild(bg);
+  moModal(bg);
+  bg.querySelector(".xbtn").focus();
   bg.onclick = e => { if (e.target === bg || e.target.closest("[data-close]")) closeModal(); };
   const bindDetail = () => {
     const sl = bg.querySelector("[data-sayslow]"); if (sl) sl.onclick = e => speak(e.currentTarget.dataset.sayslow, 0.6);
@@ -147,7 +148,12 @@ function openWord(h, focusPractice = false) {
   if (focusPractice) setTimeout(() => { bg.querySelector("#practice").scrollIntoView({ behavior: "smooth" }); bg.querySelector("#sentIn").focus(); }, 200);
   else speak(w.h);
 }
-function closeModal() { $("#modal")?.remove(); if (route === "vocab" || route === "home") render(); }
+function closeModal() {
+  const dangMo = $("#modal");
+  goModal();
+  if (route === "vocab" || route === "home") render();
+  if (dangMo) traFocus(moTu);
+}
 
 function checkSentence(w) {
   const txt = $("#sentIn").value.trim();
@@ -252,9 +258,9 @@ function flashAfter(v) {
   const ln = v.querySelector("[data-lnext]"); if (ln) ln.onclick = () => fcNext(f.pick === f.queue[f.i] ? 2 : 0);
 }
 addEventListener("keydown", e => {
-  if (route !== "vocab" || sub.vtab !== "flash" || !sub.fc || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
+  if (route !== "vocab" || sub.vtab !== "flash" || !sub.fc || $("#modal") || e.metaKey || e.ctrlKey || e.altKey || /textarea|input/i.test(e.target.tagName)) return;
   const f = sub.fc; if (f.i >= f.queue.length || f.mode === "listen") return;
-  if (e.code === "Space") { e.preventDefault(); f.flip = !f.flip; render(); if (f.flip) speak(f.queue[f.i]); }
-  if (f.flip && ["1", "2", "3", "4"].includes(e.key)) fcNext(+e.key - 1);
+  if (e.code === "Space" && !e.target.closest("button,a,summary")) { e.preventDefault(); f.flip = !f.flip; render(); if (f.flip) speak(f.queue[f.i]); }
+  if (f.flip && !e.repeat && ["1", "2", "3", "4"].includes(e.key)) fcNext(+e.key - 1);
 });
 
