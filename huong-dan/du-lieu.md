@@ -77,3 +77,15 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `lastGreeting` | chỉ số trong `LOI_CHAO` |
 
 Đổi một khóa trong bảng là người học mất phần tiến độ đó.
+
+## File sao lưu tiến độ — `js/tien-do.js`
+
+Trang Tiến độ xuất `giasu-hsk-YYYY-MM-DD.json`:
+
+```js
+{ "app": "giasu-hsk", "v": 1, "ngay": "YYYY-MM-DD", "data": { /* như S, không có settings.aiKey, settings.aiUrl */ } }
+```
+
+- Nhập là thay toàn bộ, giữ `aiKey` / `aiUrl` của máy, rồi tải lại trang. `docSaoLuu` kiểm kiểu: sai khung (`app`, `v` > 1, `data`, cả phần sai kiểu, file trên 5 MB) thì từ chối; mục lẻ sai thì bỏ và báo số mục.
+- **Thêm trường vào `DEFAULT_STATE` thì thêm vào `docSaoLuu`**, không thì trường đó mất khi nhập. Đổi định dạng không tương thích thì tăng `v`.
+- Trước khi nhập, tiến độ hiện tại được lưu ở khóa `localStorage` `giasu_hsk4_v1_truoc_nhap` (cùng khung, `ngay` là ngày giờ ISO, không có khóa AI). Chỉ giữ bản ngay trước lần nhập gần nhất; hoàn tác xong thì xóa.
