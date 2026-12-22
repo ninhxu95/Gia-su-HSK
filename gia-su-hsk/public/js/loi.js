@@ -81,7 +81,7 @@ const streakNow = () => [todayStr(), todayStr(addDays(-1))].includes(S.streak.la
 function skill(name, ok) { S.skills[name].t++; if (ok) S.skills[name].r++; Store.save(); }
 function addMistake(type, item, detail) {
   const ex = S.mistakes.find(m => m.type === type && m.item === item && !m.fixed);
-  if (ex) { ex.count = (ex.count || 1) + 1; ex.detail = detail; ex.date = todayStr(); }
+  if (ex) { ex.count = (ex.count || 1) + 1; ex.detail = detail; ex.date = todayStr(); ex.box = 0; ex.due = todayStr(); }
   else S.mistakes.unshift({ id: Date.now() + Math.random(), type, item, detail, date: todayStr(), count: 1, fixed: false });
   S.mistakes = S.mistakes.slice(0, 300);
   Store.save();
@@ -183,7 +183,7 @@ function gradeMistake(m, g) { // g: 0 quên, 1 khó, 2 nhớ
 /* ============================================================
    THÀNH PHẦN DÙNG CHUNG: ghép mảnh câu, gia sư sửa câu, chấm bài
    ============================================================ */
-const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s，。！？、,.!?：:；;“”"'…]/g, "").toLowerCase();
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/[\s，。！？、,.!?：:；;“”"'…]/g, "").toLowerCase();
 const hanCount = s => [...String(s || "")].filter(isHan).length;
 
 /* ---------- Ghép mảnh thành câu ---------- */
@@ -357,7 +357,7 @@ function lvBarHTML(note = "") {
 }
 function setLevel(l) {
   S.settings.level = l; Store.save(); updateTutor();
-  ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk"].forEach(k => delete sub[k]);
+  ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv"].forEach(k => delete sub[k]);
   toast(`Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.`); render();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-setlv]"); if (b) setLevel(+b.dataset.setlv); });
