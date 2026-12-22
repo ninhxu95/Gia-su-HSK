@@ -314,10 +314,18 @@ let route = "home";
 let sub = {}; // trạng thái con của từng trang
 const VIEWS = {};
 
-function go(r, opts = {}) {
+/* Địa chỉ trang: #<id trong NAV>. Hash trống hoặc lạ thì về Trang chủ. */
+const hashRoute = () => NAV.find(n => "#" + n.id === location.hash)?.id || "home";
+function openRoute(r) {
   window.speechSynthesis?.cancel();
-  route = r; Object.assign(sub, opts); render(); scrollTo({ top: 0 });
+  route = r; render(); scrollTo({ top: 0 });
 }
+function go(r, opts = {}) {
+  if (r !== hashRoute()) try { history.pushState(null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
+  Object.assign(sub, opts); openRoute(r);
+}
+/* Back, Forward, sửa hash trên thanh địa chỉ. Gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần */
+addEventListener("popstate", () => { $("#modal")?.remove(); openRoute(hashRoute()); });
 function renderNav() {
   $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div><b>Gia sư Hán ngữ</b><small>Đang học HSK ${curLv()} · mục tiêu HSK 4</small></div></div>` +
     NAV.filter(n => !n.mobileOnly).map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :

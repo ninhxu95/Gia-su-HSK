@@ -17,6 +17,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 S = mergeState(Store.load()); today();
 Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && Object.assign(WORD[h], x)); // thẻ từ gia sư đã soạn
 document.body.classList.toggle("framed", IN_FRAME);
+route = hashRoute(); // tải lại hoặc mở link có hash thì vào đúng trang
 updateTutor(); render(); checkAI();
 showGreeting(); // lời chào: một lần mỗi lần mở app, chuyển trang không hiện lại
 

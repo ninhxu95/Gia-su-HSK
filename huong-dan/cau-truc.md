@@ -29,7 +29,7 @@ gia-su-hsk/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
                             toast, ôn từ (isDue, gradeWord), ôn sổ lỗi (isMistDue, gradeMistake), ghép câu (owHTML, orderCheck),
-                            speakSeq, NAV, VIEWS, go, render, câu hỏi Nghe/Đọc (questionHTML…),
+                            speakSeq, NAV, VIEWS, hashRoute, openRoute, go, render, câu hỏi Nghe/Đọc (questionHTML…),
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
@@ -92,6 +92,13 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 | `khoi-dong.js` | `gia-su-ai.js`: `checkAI`, `updateTutor` · `tu-vung.js`: `closeModal` · `trang-chu.js`: `showGreeting` |
 
 Đổi tên hay chuyển một hàm trong bảng này thì sửa mọi file đang gọi nó và cập nhật bảng.
+
+## Địa chỉ trang
+
+- Mỗi trang có địa chỉ `#<id trong NAV>` (`#vocab`, `#mock`…); `hashRoute()` đọc hash, trống hoặc lạ thì về `home`. Đổi `id` trong `NAV` là hỏng link và lịch sử cũ.
+- Chuyển trang luôn qua `go(id, opts)`: ghi một mục lịch sử (`pushState`), tới trang đang mở thì không ghi. Back, Forward, sửa hash bằng tay đi qua `popstate`: gỡ `#modal` rồi vẽ trang. Không gán `route` trực tiếp, trừ lần đọc hash đầu tiên trong `khoi-dong.js`.
+- `sub` (tab, bài đang mở) không nằm trong địa chỉ: tải lại trang thì `sub` trống, nên mọi `VIEWS.x` phải vẽ được với `sub = {}`.
+- `<a href="#">` làm nút thì phải `preventDefault()` (không thì hash thành trống, app về Trang chủ); nút mới dùng `<button>`.
 
 ## Lưu trữ
 
