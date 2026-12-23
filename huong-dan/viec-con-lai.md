@@ -14,23 +14,112 @@ Xóa phần này sau khi các nhánh đã gộp vào `main`.
 
 Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lưu trên iPhone, iPad), bộ gõ thật, giọng đọc, offline, nút Back của điện thoại với bảng "Thêm".
 
-## Báo cáo UX ngày 23/12/2026 (20 mục, làm theo đợt)
+## Sửa UX theo đợt (báo cáo ngày 23/12/2026, 20 mục)
 
-- [x] Đợt 1, nhánh `sua-ux-dot-1`: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
-- [x] Đợt 2, nhánh `sua-ux-dot-1`: người học HSK 2–4 không còn bị tính ở chặng phát âm · 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh († đã tái hiện) · 6 máy không có giọng Trung thì trang Nghe im lặng († đã tái hiện)
-- [ ] Đợt 3: 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
-- [ ] Đợt 4: 12 mạng yếu thì app trắng lâu (†) · 13 báo khi lưu tiến độ thất bại, giới hạn chờ AI · 14 trình đọc màn hình, focus bị thanh trên che · 15 chữ mờ dưới 4,5:1
-- [ ] Đợt 5: 16 trang Cài đặt · 17 "xong 1/3 bước", "HSK 1–1" · 18 lời chào mỗi ngày một lần · 19 tên tab theo trang · 20 ba hộp `confirm()`
+### Trạng thái
 
-† chưa tái hiện, phải tái hiện được mới sửa.
+Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `thu-gon-thanh-ben` (thanh bên thu gọn, `00b3c68`) nằm riêng, chưa gộp vào `main`; đã thử ghép với hai commit dưới đây, không xung đột.
 
-Thấy thêm khi làm Đợt 1 và 2, chưa sửa:
+| Đợt | Tình trạng | Commit |
+|---|---|---|
+| 1 | xong, đã duyệt | `fda235d` |
+| 2 | xong, đã duyệt | `38904a4` |
+| 3 | đã sửa và thử xong, **chờ duyệt; mã CHƯA commit**, còn nằm trong thư mục làm việc | — |
+| 4, 5 | chưa làm | — |
+
+Đợt 3 chưa commit gồm 14 file trong `gia-su-hsk/public/` (`app.css` và 13 file `js/`) cùng `huong-dan/cau-truc.md`, `huong-dan/du-lieu.md`. **Đừng `git checkout`, `restore`, `stash` hay `clean` khi chưa commit phần này.** Xem bằng `git status` và `git diff`.
+
+- [x] Đợt 1: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
+- [x] Đợt 2: chặng phát âm không tính cho HSK 2–4 · 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh († đã tái hiện) · 6 máy không có giọng Trung thì trang Nghe im lặng († đã tái hiện)
+- [x] Đợt 3 (chờ duyệt): mất bài Nghe, Đọc khi đổi cấp, mất bài thi thử khi tải lại · 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
+- [ ] Đợt 4, độ bền và khả năng truy cập:
+  - 12 (†) `sw.js`: mạng không trả lời sau khoảng 3 giây thì dùng bản trong cache. Sửa logic `sw.js` thì tăng `CACHE`.
+  - 13 Gọi AI: hủy sau khoảng 30 giây. Lưu tiến độ thất bại thì báo người dùng (`Store.ghi` trong `loi.js` đang nuốt lỗi).
+  - 14 `aria-hidden` cho mặt thẻ đang úp, `aria-label` cho các ô nhập (`#vq`, `#gIn`, `#spIn`, `#aiKeyIn`, `#aiUrlIn`, `[data-fill]`…), vùng `role="status"` đọc kết quả đúng/sai, `scroll-padding-top:80px`.
+  - 15 Bỏ `opacity` ở chữ mờ (số từ theo cấp, kỹ năng chưa luyện, số ngày dưới nút chấm), thay bằng `--ink-2`, tương phản ít nhất 4,5:1 ở cả hai giao diện.
+- [ ] Đợt 5, việc nhỏ:
+  - 16 Tách phần kết nối AI ra mục "Cài đặt" riêng.
+  - 17 Người mới chưa học gì thì không hiện "xong 1/3 bước"; dòng "HSK 1–1" thành "HSK 1".
+  - 18 Lời chào chỉ hiện một lần mỗi ngày.
+  - 19 `document.title` theo trang đang mở.
+  - 20 Thay 3 hộp `confirm()` bằng `hoi` (danh sách ở mục `confirm()` bên dưới).
+
+### Cách làm đã thống nhất
+
+- Làm từng đợt trên cùng nhánh. Hết đợt thì báo cáo rồi **dừng, chờ duyệt**. Duyệt xong mới commit đợt đó, bằng đúng thông điệp người dùng đưa. Không push khi chưa được bảo.
+- Lỗi có dấu † là nghi vấn: phải tái hiện được trên bản chưa sửa rồi mới sửa; không tái hiện được thì báo lại, đừng sửa.
+- Số dòng trong báo cáo có thể đã lệch: tìm theo tên hàm hoặc selector.
+- Không đụng `.claude/launch.json` (đang untracked, để yên, không commit). Không đổi cấu trúc `S` khi chưa cần; thêm trường thì dữ liệu cũ vẫn phải chạy.
+- Sửa xong mục nào thì cập nhật mục đó ở đây; đổi hàm chung hoặc dữ liệu thì cập nhật `cau-truc.md`, `du-lieu.md`.
+
+### Tiện ích dùng chung đã thêm
+
+| Tên | File | Dùng khi |
+|---|---|---|
+| `hoi({ ten, mo, ok, huy }, xong)` | `loi.js` | hỏi xác nhận, thay `confirm()`; Esc, Back, bấm ra ngoài là không đồng ý |
+| `doiCap(cấp)` | `loi.js` | mọi nút đổi cấp; còn bài làm dở thì hỏi trước (Đợt 2: Thi thử; Đợt 3 thêm Nghe, Đọc qua `baiDo`). Không gọi thẳng `setLevel` |
+| `giongTT()` | `loi.js` | `co` / `cho` (chưa hết 3 giây chờ danh sách giọng) / `thieu` / `khong` (trình duyệt không hỗ trợ); hướng dẫn cài là `giongHTML` (`nghe.js`) |
+| `nhap(k)`, `luuNhap(k, v)`, `xoaNhap(k, đã nộp)` | `loi.js` | nháp dạng chuỗi trong `S.drafts` |
+| `cauDaLam()` | `thi-thu.js` | số câu đã làm của đề chưa nộp |
+| `go(trang, { xem: cấp })`, `lvXem()` (Đợt 3) | `loi.js` | mở bài cấp khác mà không đổi cấp của app |
+| `coHoanTac(chữ, từ, lam, veLai)`, `boHoanTac()` (Đợt 3) | `loi.js` | bọc thao tác chấm để có nút "Hoàn tác" 5 giây; bản chụp chỉ ở bộ nhớ |
+| `buocTiepHTML()` (Đợt 3) | `trang-chu.js` | chèn ở chỗ vừa xong bài; bước trong `sessionSteps()` phải khai `r` (các trang thuộc bước đó) |
+| `luuDe()`, `moDe(x, cấp)` (Đợt 3) | `thi-thu.js` | lưu và dựng lại đề thi thử đang làm dở |
+
+Khóa trong `S.drafts`:
+
+| Khóa | Nội dung | Xóa khi |
+|---|---|---|
+| `<id đề>` (vd. `dv1`) | đoạn văn 5 bước, object | bấm "Viết lại từ đầu" (cố ý không tự xóa sau khi chấm) |
+| `sp-<chỉ số trong SPEAKING>` | trang Nói, chuỗi | AI chấm xong |
+| `tu-<chữ Hán>` | câu tự đặt ở thẻ từ, chuỗi | AI chấm xong |
+| `tranh-<id đề>-<thứ tự>` | câu theo tranh, chuỗi | AI chấm xong |
+| `thi-<cấp 1–4>` (Đợt 3) | đề thi thử đang làm dở, `{ L, cau, ans, qs }` | nộp bài, bỏ bài, đồng ý đổi cấp |
+
+Thêm loại nháp mới thì phải khai tiền tố trong `docSaoLuu` (`tien-do.js`), không thì nhập file sao lưu sẽ bỏ nó. `S.road.phatAm` là `true` khi người học HSK 2–4 tự chọn học phát âm; chọn lại cấp thì xóa.
+
+### Quyết định đã chốt
+
+- "Ôn nhóm này" khi chưa chọn cấp: chỉ lấy từ có cấp ≤ cấp đang học; nhóm không có từ nào thì báo và chỉ chỗ chọn cấp.
+- Chặng phát âm chỉ áp dụng khi đang học HSK 1, hoặc người học tự chọn. "Tự chọn" đang được hiểu là bấm "Học" ở một bước của Bước 0 trong Lộ trình.
+- Thi thử: khóa cấp sau câu đầu; muốn đổi thì hỏi bằng `hoi`. Nghe, Đọc làm dở cũng hỏi như vậy.
+- Nháp tự xóa sau khi chấm xong; AI lỗi thì giữ; sửa tiếp trong lúc chờ chấm thì giữ bản mới.
+
+### Đang chờ người dùng quyết
+
+1. **Duyệt Đợt 3**, gồm hai lựa chọn do Claude đề xuất: bài cấp khác thì mở mà giữ nguyên cấp của app (không hỏi); thêm nút "Bỏ bài, làm đề khác" ở Thi thử.
+2. **Gỡ thẻ HSK 2–4 đã lỡ vào lịch ôn** của người học HSK 1 trước Đợt 1. **Chưa gỡ, không tự làm.** Bản lưu không phân biệt được "Khó" với "Nhớ" ở lần chấm đầu (đều `box` 1, `right` 1); chỉ `right === 0` là chắc chắn mới bấm "Quên". Hồ sơ thử 40 thẻ: 35 thẻ trên cấp, 8 thẻ mới chỉ bấm "Quên". Đếm trên máy thật (chỉ đọc): `Object.keys(S.words).filter(h => WORD[h]?.l > curLv() && !S.words[h].right).length`. Đề xuất: nút ở trang Tiến độ hiện danh sách cho người học tự chọn, chọn sẵn nhóm mới chỉ bấm "Quên", lưu bản hiện tại để hoàn tác, gỡ kèm lỗi "Quên chữ…" tương ứng.
+
+### Cách thử
+
+- Mở server bằng cấu hình `gia-su-hsk` trong `.claude/launch.json`. Dùng origin `http://dotN.localhost:8765` (N là số đợt) để có **hồ sơ trống**. `127.0.0.1` và `localhost` có thể đang có tiến độ thật, đừng ghi hay xóa ở đó.
+- Cổng 8765 có thể bị app khác chiếm (đã gặp Gia sư IELTS); khi đó server tự sang cổng khác, thường là 8766. Kiểm tra tên trang là "Gia Sư Của Em" trước khi thử.
+- Thử ở 320, 375 và 1280px: không tràn ngang, nút không khuất dưới thanh dưới. Đo vị trí, màu thì tắt hiệu ứng trước, không thì số đo sai.
+- Trong trang thử: chặn tiếng bằng `speechSynthesis.speak = () => {}`; giả lập AI bằng cách gán lại `callAI`, đừng gọi AI thật. Giọng giả không gán được vào `u.voice` (trình duyệt ném lỗi), đó không phải lỗi app.
+- Thử cả tải lại trang thật, xuất rồi nhập file sao lưu, và dữ liệu cũ thiếu trường mới. Xong thì xóa `localStorage` của origin thử và tắt server.
+- Hai script, đều phải ĐẠT: `node tools/kiem-tra-tach.mjs --cau-truc` và `node tools/kiem-tra-net.mjs`.
+- Chưa thử được: điện thoại thật, Safari, giọng đọc thật, AI thật.
+
+### Mẫu báo cáo cuối mỗi đợt
+
+```
+# Báo cáo Đợt N
+Trạng thái: nhánh, commit của đợt trước, đợt này đã commit / push chưa.
+## Đã sửa            bảng: mục | file, hàm | kết quả (trước → sau); nêu phần làm thêm ngoài danh sách và lý do
+## Đã kiểm tra       trường hợp đã thử, cỡ màn hình, origin, kết quả hai script; nói rõ phần nào là giả lập
+## Lỗi †             cái nào tái hiện được, cái nào không (không tái hiện thì không sửa)
+## Thay đổi dữ liệu  khóa mới trong S, dữ liệu cũ có chạy không, sao lưu / nhập có giữ không
+## Rủi ro, việc còn lại   chưa thử được gì, thấy thêm gì, câu hỏi chờ quyết
+Rồi dừng, chờ duyệt.
+```
+
+### Thấy thêm khi làm Đợt 1 đến 3, chưa sửa
 
 - Mục "Làm thêm" ở Trang chủ có thể trùng bước 3 của buổi học (ngày 23/12/2026: cả hai đều là Nói; ngày 24: cả hai đều là Nghe), vì `extraTasks` chỉ bỏ bước ôn và việc trùng bước 2 (`js/trang-chu.js`).
-- Bài Nghe, bài Đọc đang làm dở vẫn mất đáp án khi đổi cấp (`setLevel` xóa `sub.ls`, `sub.rd`); bài thi thử đang làm mất khi tải lại trang (đề chỉ nằm trong bộ nhớ).
+- Bài Nghe, bài Đọc đang làm dở vẫn mất đáp án khi tải lại trang (`sub.nghe`, `sub.docBai` chỉ nằm trong bộ nhớ).
+- Sửa nghĩa, pinyin của một từ hoặc đáp án câu sắp xếp trong dữ liệu: đề thi thử đang làm dở có từ, câu đó không mở lại được, app ra đề mới (`moDe`, `js/thi-thu.js`).
 - Nháp đoạn văn 5 bước không tự xóa sau khi chấm, vì người học còn sửa tiếp; xóa bằng nút "Viết lại từ đầu".
 - Người học HSK 2–4 tự chọn học phát âm: mục "Làm thêm" ghi "Học 3 từ HSK 1 đầu tiên" nhưng mở từ của cấp đang học (`tasksToday`, `js/trang-chu.js`).
-- Thẻ HSK 2–4 đã lỡ vào lịch ôn của người học HSK 1 trước Đợt 1 vẫn còn, chờ chốt có gỡ hay không.
 - Tên mục cài giọng ở trang Nghe (`giongHTML`, `js/nghe.js`) lấy theo tài liệu của hãng, chưa đối chiếu trên máy thật.
 - Bài đọc: dấu câu có thể rơi xuống đầu dòng, vì mỗi từ là một nút riêng (`js/doc.js`).
 
