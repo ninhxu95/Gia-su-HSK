@@ -36,8 +36,8 @@ const SESSION_SIZE = { 10: { rv: 10, nw: 3, p: [3, 3, 4] }, 15: { rv: 15, nw: 5,
 function sessionSteps() {
   const d = today(), z = SESSION_SIZE[S.settings.dailyMin] || SESSION_SIZE[15], due = reviewQueue().length;
   const rvGoal = due ? Math.min(z.rv, d.review + due) : Math.max(d.review, 1), rvCur = due ? d.review : rvGoal;
-  const speakDay = aiStatus.state === "ready" && new Date().getDate() % 2 === 1; // nói cần gia sư AI chấm; chưa kết nối thì luôn nghe
-  const phatAm = currentStage().lv === 0; // còn ở chặng phát âm của Lộ trình: bước 2 là luyện thanh thay cho từ mới
+  const phatAm = currentStage().lv === 0; // còn ở chặng phát âm của Lộ trình: bước 2 là luyện thanh thay cho từ mới, bước 3 luôn nghe
+  const speakDay = !phatAm && aiStatus.state === "ready" && new Date().getDate() % 2 === 1; // nói cần gia sư AI chấm; chưa kết nối thì luôn nghe
   return [
     { ic: "复", ten: "Ôn hôm nay", mo: due ? `Ôn ${rvGoal} thẻ từ và sổ lỗi` : "Không còn gì đến hạn", phut: z.p[0], cur: rvCur, goal: rvGoal,
       go: () => { sub.rv = newRv(rvCur >= rvGoal ? Infinity : rvGoal - rvCur); go("review"); } },

@@ -122,15 +122,15 @@ h3{margin:0 0 6px;font-size:17px}
 
 /* ---------- Pinyin ruby ---------- */
 ruby{ruby-position:over}
-rt{font-family:var(--ui);font-size:.42em;letter-spacing:0;font-weight:500;user-select:none}
-.nopy rt{display:none}
+rt{font-family:var(--ui);font-size:max(.42em,12px);letter-spacing:0;font-weight:500;user-select:none}
+.nopy rt:not(.fc-back rt){display:none} /* mặt sau flashcard là đáp án: luôn có cách đọc */
 .nocolor rt, .nocolor .py-flat span{color:var(--ink-2)!important}
 .tc1{color:var(--t1)}.tc2{color:var(--t2)}.tc3{color:var(--t3)}.tc4{color:var(--t4)}.tc0{color:var(--t0)}
 .sent{font-family:var(--zh);font-size:22px;line-height:2.1}
 .sent ruby{cursor:pointer;border-radius:4px;padding:0 1px}
 .sent ruby:hover{background:var(--gold-soft)}
 .py-flat{font-size:15px;font-weight:500}
-.nopy .py-hide{display:none}
+.nopy .py-hide:not(.fc-back .py-hide){display:none}
 .speak{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;flex:none}
 .speak:hover{background:var(--jade-btn);color:#fff;border-color:var(--jade-btn)}
 .speak svg{width:16px;height:16px}
@@ -384,6 +384,7 @@ mark{background:var(--seal-soft);color:var(--seal-ink);border-bottom:2px solid v
 .stick{position:sticky;top:80px}
 .passage{font-family:var(--zh);font-size:21px;line-height:2.3}
 .tok{border:0;background:none;padding:0 1px;border-radius:5px;font:inherit}
+.tok ruby{padding:0 1.5px} /* để pinyin hai chữ liền nhau không dính thành một âm */
 .tok:hover{background:var(--gold-soft)}.tok.on{background:var(--seal-soft);box-shadow:0 0 0 1.5px var(--seal)}
 .lookup{min-height:52px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper-2);border-radius:12px;padding:8px 12px;margin:8px 0 12px}
 @media (max-width:1100px){.skill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

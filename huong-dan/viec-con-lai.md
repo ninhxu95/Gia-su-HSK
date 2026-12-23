@@ -14,6 +14,22 @@ Xóa phần này sau khi các nhánh đã gộp vào `main`.
 
 Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lưu trên iPhone, iPad), bộ gõ thật, giọng đọc, offline, nút Back của điện thoại với bảng "Thêm".
 
+## Báo cáo UX ngày 23/12/2026 (20 mục, làm theo đợt)
+
+- [x] Đợt 1, nhánh `sua-ux-dot-1`: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
+- [ ] Đợt 2: 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh (†) · 6 máy không có giọng Trung thì trang Nghe im lặng (†)
+- [ ] Đợt 3: 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
+- [ ] Đợt 4: 12 mạng yếu thì app trắng lâu (†) · 13 báo khi lưu tiến độ thất bại, giới hạn chờ AI · 14 trình đọc màn hình, focus bị thanh trên che · 15 chữ mờ dưới 4,5:1
+- [ ] Đợt 5: 16 trang Cài đặt · 17 "xong 1/3 bước", "HSK 1–1" · 18 lời chào mỗi ngày một lần · 19 tên tab theo trang · 20 ba hộp `confirm()`
+
+† chưa tái hiện, phải tái hiện được mới sửa.
+
+Thấy thêm khi làm Đợt 1, chưa sửa:
+
+- Mục "Làm thêm" ở Trang chủ có thể trùng bước 3 của buổi học (ngày 23/12/2026: cả hai đều là Nói; ngày 24: cả hai đều là Nghe), vì `extraTasks` chỉ bỏ bước ôn và việc trùng bước 2 (`js/trang-chu.js`).
+- Người học HSK 2–4 chưa làm chặng "Bước 0 · Phát âm" vẫn bị tính là ở chặng phát âm (`currentStage`, `js/lo-trinh.js`): buổi học là luyện thanh thay cho từ mới, và từ Đợt 1 không có bài Nói.
+- Bài đọc: dấu câu có thể rơi xuống đầu dòng, vì mỗi từ là một nút riêng (`js/doc.js`).
+
 ## Gia sư AI
 
 - **Worker `gia-su-ai`** (mã không ở repo này) cần rà lại model. Worker đang công bố `openai/gpt-oss-120b`, model này còn chạy; danh sách dự phòng không xem được từ ngoài. Nếu trong mã có model ở cột trái thì đổi:

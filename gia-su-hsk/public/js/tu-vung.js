@@ -174,12 +174,12 @@ function startFlash(scope) {
   let q = [];
   if (scope === "due") q = dueList().map(w => w.h).slice(0, 20);
   if (scope === "new") { q = newList().slice(0, sub.newN || 5).map(w => w.h); delete sub.newN; } // newN: buổi học hôm nay đặt
-  if (scope === "topic") q = shuffle(filteredWords().map(w => w.h)).slice(0, 40);
+  if (scope === "topic") q = shuffle(filteredWords().filter(w => sub.lv || w.l <= curLv()).map(w => w.h)).slice(0, 40); // chưa chọn cấp thì không lấy từ trên cấp đang học
   if (scope === "mistakes") q = [...new Set(S.mistakes.filter(m => !m.fixed && WORD[m.item]).map(m => m.item))];
   if (!q.length) {
     if (scope === "due") { toast("Không còn từ đến hạn. Học thêm 5 từ mới nhé!"); return startFlash("new"); }
     if (scope === "new") { toast("Bạn đã học hết từ mẫu. Ôn lại theo chủ đề nhé!"); return startFlash("topic"); }
-    toast("Chưa có từ nào trong nhóm này."); return;
+    toast(scope === "topic" && filteredWords().length ? `Nhóm này chỉ có từ khó hơn HSK ${curLv()}. Vào Danh sách từ, chọn cấp cao hơn để ôn.` : "Chưa có từ nào trong nhóm này."); return;
   }
   if (scope !== "new") q = shuffle(q);
   sub.fc = { scope, queue: q, i: 0, flip: false, mode: sub.fc?.mode || "h2n", again: {}, stats: [0, 0, 0, 0], pick: null };
