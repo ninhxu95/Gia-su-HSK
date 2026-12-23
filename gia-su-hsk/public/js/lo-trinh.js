@@ -35,8 +35,10 @@ const ROAD = [
 ];
 const stepDone = s => s.manual ? !!S.road[s.id] : s.cur >= s.goal;
 function stageProgress(st) { const ss = st.steps(); return { ss, n: ss.filter(stepDone).length }; }
-/* Chặng hiện tại: chặng đầu tiên chưa xong phần lớn (≥ 80%) */
-function currentStage() { return ROAD.find(st => { const { ss, n } = stageProgress(st); return n / ss.length < 0.8; }) || ROAD[ROAD.length - 1]; }
+/* Chặng hiện tại: chặng đầu tiên từ cấp đang học trở lên chưa xong phần lớn (≥ 80%).
+   Bước 0 (phát âm) chỉ tính khi đang học HSK 1, hoặc tự chọn: bấm "Học" ở Bước 0 thì S.road.phatAm = true, chọn lại cấp thì bỏ (setLevel) */
+const tinhPhatAm = () => curLv() === 1 || !!S.road.phatAm;
+function currentStage() { return ROAD.find(st => { const { ss, n } = stageProgress(st); return (st.lv ? st.lv >= curLv() : tinhPhatAm()) && n / ss.length < 0.8; }) || ROAD[ROAD.length - 1]; }
 
 function roadCardHTML() {
   const st = currentStage(), { ss, n } = stageProgress(st), next = ss.find(s => !stepDone(s));
@@ -67,8 +69,14 @@ VIEWS.roadmap_after = v => {
   v.querySelectorAll("[data-tick]").forEach(b => b.onclick = () => { const k = b.dataset.tick; S.road[k] = !S.road[k]; if (S.road[k]) logActivity("min", 0); Store.save(); render(); });
   v.querySelectorAll("[data-step-go]").forEach(b => b.onclick = () => {
     const [lv, id] = b.dataset.stepGo.split(":"), st = ROAD.find(x => x.lv === +lv);
-    if (+lv && +lv !== curLv()) setLevel(+lv);
-    st.steps().find(s => s.id === id).go();
+    const hoc = () => {
+      const cu = currentStage().lv;
+      if (+lv) delete S.road.phatAm; else S.road.phatAm = true;
+      Store.save();
+      if (cu && !currentStage().lv) toast("Buổi học hằng ngày chuyển sang luyện phát âm. Chọn lại cấp HSK để trở về.");
+      st.steps().find(s => s.id === id).go();
+    };
+    if (+lv && +lv !== curLv()) doiCap(+lv, hoc); else hoc();
   });
 };
 

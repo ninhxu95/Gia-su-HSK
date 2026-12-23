@@ -17,17 +17,21 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
 ## Báo cáo UX ngày 23/12/2026 (20 mục, làm theo đợt)
 
 - [x] Đợt 1, nhánh `sua-ux-dot-1`: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
-- [ ] Đợt 2: 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh (†) · 6 máy không có giọng Trung thì trang Nghe im lặng (†)
+- [x] Đợt 2, nhánh `sua-ux-dot-1`: người học HSK 2–4 không còn bị tính ở chặng phát âm · 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh († đã tái hiện) · 6 máy không có giọng Trung thì trang Nghe im lặng († đã tái hiện)
 - [ ] Đợt 3: 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
 - [ ] Đợt 4: 12 mạng yếu thì app trắng lâu (†) · 13 báo khi lưu tiến độ thất bại, giới hạn chờ AI · 14 trình đọc màn hình, focus bị thanh trên che · 15 chữ mờ dưới 4,5:1
 - [ ] Đợt 5: 16 trang Cài đặt · 17 "xong 1/3 bước", "HSK 1–1" · 18 lời chào mỗi ngày một lần · 19 tên tab theo trang · 20 ba hộp `confirm()`
 
 † chưa tái hiện, phải tái hiện được mới sửa.
 
-Thấy thêm khi làm Đợt 1, chưa sửa:
+Thấy thêm khi làm Đợt 1 và 2, chưa sửa:
 
 - Mục "Làm thêm" ở Trang chủ có thể trùng bước 3 của buổi học (ngày 23/12/2026: cả hai đều là Nói; ngày 24: cả hai đều là Nghe), vì `extraTasks` chỉ bỏ bước ôn và việc trùng bước 2 (`js/trang-chu.js`).
-- Người học HSK 2–4 chưa làm chặng "Bước 0 · Phát âm" vẫn bị tính là ở chặng phát âm (`currentStage`, `js/lo-trinh.js`): buổi học là luyện thanh thay cho từ mới, và từ Đợt 1 không có bài Nói.
+- Bài Nghe, bài Đọc đang làm dở vẫn mất đáp án khi đổi cấp (`setLevel` xóa `sub.ls`, `sub.rd`); bài thi thử đang làm mất khi tải lại trang (đề chỉ nằm trong bộ nhớ).
+- Nháp đoạn văn 5 bước không tự xóa sau khi chấm, vì người học còn sửa tiếp; xóa bằng nút "Viết lại từ đầu".
+- Người học HSK 2–4 tự chọn học phát âm: mục "Làm thêm" ghi "Học 3 từ HSK 1 đầu tiên" nhưng mở từ của cấp đang học (`tasksToday`, `js/trang-chu.js`).
+- Thẻ HSK 2–4 đã lỡ vào lịch ôn của người học HSK 1 trước Đợt 1 vẫn còn, chờ chốt có gỡ hay không.
+- Tên mục cài giọng ở trang Nghe (`giongHTML`, `js/nghe.js`) lấy theo tài liệu của hãng, chưa đối chiếu trên máy thật.
 - Bài đọc: dấu câu có thể rơi xuống đầu dòng, vì mỗi từ là một nút riêng (`js/doc.js`).
 
 ## Gia sư AI
@@ -75,7 +79,7 @@ Thấy thêm khi làm Đợt 1, chưa sửa:
 
 ## `confirm()` cần thay bằng modal chung
 
-App chưa có modal xác nhận chung (modal hiện có chỉ là chi tiết từ: `openWord`/`closeModal` trong `js/tu-vung.js`). Ba chỗ còn dùng `confirm()`:
+Dùng hộp hỏi chung `hoi({ ten, mo, ok, huy }, xong)` trong `js/loi.js`. Ba chỗ còn dùng `confirm()`:
 
 | File | Chỗ | Nội dung |
 |---|---|---|

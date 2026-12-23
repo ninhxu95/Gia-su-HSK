@@ -18,6 +18,11 @@ function buildMock(L) {
   shuffle(GRAMMAR.filter(g => g.lv === L).flatMap(g => g.bt)).slice(0, 2).forEach(b => qs.push({ k: "order", b }));
   return { L, qs, ans: {}, done: false, score: 0 };
 }
+/* Số câu đã làm của đề chưa nộp; 0 là chưa bắt đầu hoặc đã nộp */
+function cauDaLam() {
+  const m = sub.mk;
+  return !m || m.done ? 0 : m.qs.filter((q, i) => q.k === "order" ? sub.ow?.[`mk-${i}`]?.ans?.length : m.ans[i] != null).length;
+}
 const MOCK_TITLE = { listen: "Nghe — chọn nghĩa đúng", py: "Thanh điệu — chọn pinyin đúng", mean: "Đọc — chọn nghĩa của từ", order: "Sắp xếp thành câu" };
 
 VIEWS.mock = () => {
@@ -38,7 +43,8 @@ VIEWS.mock = () => {
       return `<button class="ans ${cls}" data-mk="${i}" data-v="${esc(o)}" ${m.done ? "disabled" : ""}>${q.k === "py" ? pyHTML(o) : esc(o)}</button>`; }).join("")}</div></div>`;
   }).join("");
   const pct = m.done ? Math.round(m.score / m.qs.length * 100) : 0, pts = Math.round(pct / 100 * tot);
-  return `${lvBarHTML(S.mock[L] ? `Điểm cao nhất HSK ${L}: ${S.mock[L]}%` : "")}
+  // luôn có một dòng chú thích, để câu trả lời đầu tiên không đẩy trang xuống
+  return `<div class="${cauDaLam() ? "khoa" : ""}">${lvBarHTML(cauDaLam() ? "🔒 Đang làm bài, cấp đã khóa" : S.mock[L] != null ? `Điểm cao nhất HSK ${L}: ${S.mock[L]}%` : "Trả lời câu đầu là khóa cấp")}</div>
   <div class="card"><p class="eyebrow">Thi thử mini HSK ${L} · 10 câu · khoảng 5 phút</p>
     <div class="small ink2">Đề lấy ngẫu nhiên từ vựng và ngữ pháp HSK ${L}. Đề thật HSK ${L} tính trên ${tot} điểm, đạt từ ${pass} điểm (60%).</div>
     ${m.done ? `<div class="row" style="margin-top:12px"><div class="stat-n" style="color:var(--seal-ink)">${pts}<span class="small muted" style="font-family:var(--ui)"> / ${tot} quy đổi</span></div>

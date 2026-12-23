@@ -65,6 +65,15 @@ const Store = {
 addEventListener("pagehide", () => Store.ghi());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Store.ghi(); });
 
+/* Nháp dạng chuỗi trong S.drafts: "sp-" trang Nói, "tu-" câu ở thẻ từ, "tranh-" câu theo tranh. Thêm tiền tố thì thêm vào docSaoLuu (tien-do.js) */
+const nhap = k => S.drafts?.[k] || "";
+function luuNhap(k, v) { // ô trống thì xóa khóa
+  S.drafts = S.drafts || {};
+  if (v.trim()) S.drafts[k] = v; else delete S.drafts[k];
+  Store.save();
+}
+function xoaNhap(k, daNop) { if (nhap(k).trim() === daNop) luuNhap(k, ""); } // đã sửa tiếp trong lúc chờ chấm thì giữ bản mới
+
 function mergeState(saved) {
   const d = DEFAULT_STATE();
   if (!saved) return d;
@@ -158,13 +167,16 @@ function rubyHTML(h, p, { speakable = true } = {}) {
 }
 
 /* ---------- Giọng đọc ---------- */
-let zhVoice = null;
+let zhVoice = null, hetCho = false; // hetCho: đã chờ 3 giây; nhiều máy nạp danh sách giọng chậm, chưa hết chờ thì chưa kết luận là thiếu
 function pickVoice() {
   if (!("speechSynthesis" in window)) return;
   const vs = speechSynthesis.getVoices();
   zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+  veGiong();
 }
-if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; setTimeout(() => { hetCho = true; pickVoice(); }, 3000); }
+const giongTT = () => !("speechSynthesis" in window) ? "khong" : zhVoice ? "co" : hetCho ? "thieu" : "cho";
+function veGiong() { const o = $("#lsGiong"); if (o) o.innerHTML = giongHTML(); } // sửa tại chỗ, không render(): người học có thể đang gõ câu trả lời
 let warnedVoice = false;
 function speak(text, rate) {
   if (!("speechSynthesis" in window)) { toast("Trình duyệt này không hỗ trợ đọc to."); return; }
@@ -172,7 +184,7 @@ function speak(text, rate) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice;
   u.rate = rate ?? S.settings.rate;
-  if (!zhVoice && !warnedVoice) { warnedVoice = true; toast("Chưa thấy giọng tiếng Trung trên máy. Hãy cài giọng Chinese (Mandarin, Trung Quốc) trong cài đặt hệ thống."); }
+  if (giongTT() === "thieu" && !warnedVoice) { warnedVoice = true; toast("Chưa thấy giọng tiếng Trung trên máy. Mở trang Nghe để xem cách cài."); }
   speechSynthesis.speak(u);
 }
 const SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
@@ -282,9 +294,11 @@ function orderCheck(key, words, dap, { alt = [], area = "grammar", onOK } = {}) 
   };
 }
 
-/* ---------- Đọc hội thoại nhiều giọng ---------- */
+/* ---------- Đọc hội thoại nhiều giọng ----------
+   Trả false nếu không đọc được. Danh sách giọng trống hẳn thì vẫn thử: có máy đọc được mà không liệt kê giọng */
 function speakSeq(lines, { onLine, onEnd } = {}) {
-  if (!("speechSynthesis" in window)) { toast("Trình duyệt này không hỗ trợ đọc to."); return; }
+  if (!("speechSynthesis" in window)) { toast("Trình duyệt này không hỗ trợ đọc to."); return false; }
+  if (giongTT() === "thieu" && speechSynthesis.getVoices().length) { toast("Máy chưa có giọng tiếng Trung nên chưa nghe được."); return false; }
   speechSynthesis.cancel();
   lines.forEach((l, i) => {
     const u = new SpeechSynthesisUtterance(l.h);
@@ -294,6 +308,7 @@ function speakSeq(lines, { onLine, onEnd } = {}) {
     if (i === lines.length - 1) u.onend = () => onEnd?.();
     speechSynthesis.speak(u);
   });
+  return true;
 }
 
 /* ============================================================
@@ -360,6 +375,19 @@ function moModal(bg, muc) { // muc: có mục lịch sử riêng để nút Back
 }
 function ghiMuc() { if (!history.state?.them) try { history.pushState({ them: 1 }, ""); } catch (e) {} }
 function goModal() { $("#modal")?.remove(); $("#app").inert = false; }
+/* Hộp hỏi thay cho confirm(). Đóng bằng Esc, Back, bấm ra ngoài đều là không đồng ý */
+function hoi({ ten, mo, ok, huy }, xong) {
+  const bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "modal";
+  bg.innerHTML = `<div class="modal hoi" role="alertdialog" aria-modal="true" aria-labelledby="hoiTen" aria-describedby="hoiMo">
+    <h3 id="hoiTen">${esc(ten)}</h3><p id="hoiMo" class="ink2">${esc(mo)}</p>
+    <div class="row"><button class="btn ghost" data-close>${esc(huy)}</button><button class="btn seal" data-ok>${esc(ok)}</button></div></div>`;
+  moModal(bg, true);
+  bg.querySelector("[data-close]").focus();
+  bg.onclick = e => {
+    if (e.target.closest("[data-ok]")) { closeModal(); xong(); }
+    else if (e.target === bg || e.target.closest("[data-close]")) closeModal();
+  };
+}
 
 /* render() thay cả khung nên nút đang focus bị xóa: ghi cách tìm lại trước khi vẽ.
    Chỉ giữ focus kiểu bàn phím (:focus-visible); focus do bấm chuột thì để mất như cũ, không thì Space không còn lật thẻ */
@@ -524,9 +552,16 @@ function lvBarHTML(note = "") {
     ${note ? `<span class="small muted">${note}</span>` : ""}</div>`;
 }
 function setLevel(l) {
-  S.settings.level = l; Store.save(); updateTutor();
-  ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv", "net"].forEach(k => delete sub[k]);
+  const doi = l !== curLv();
+  S.settings.level = l; delete S.road.phatAm; Store.save(); updateTutor(); // chọn cấp là thôi chế độ tự chọn học phát âm (lo-trinh.js)
+  if (doi) ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv", "net"].forEach(k => delete sub[k]);
   toast(`Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.`); render();
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-setlv]"); if (b) setLevel(+b.dataset.setlv); });
+/* Mọi nút đổi cấp đi qua đây: đang làm dở bài thi thử thì hỏi trước, vì đổi cấp là bỏ đề. sau: việc làm tiếp khi đã đổi */
+function doiCap(l, sau) {
+  const n = l === curLv() ? 0 : cauDaLam(), doi = () => { setLevel(l); sau?.(); };
+  if (!n) return doi();
+  hoi({ ten: "Bỏ bài thi đang làm?", mo: `Bạn đã làm ${n}/${sub.mk.qs.length} câu của đề HSK ${sub.mk.L}. Đổi sang HSK ${l} thì bài này sẽ mất.`, ok: "Bỏ bài, đổi cấp", huy: "Làm tiếp" }, doi);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-setlv]"); if (b) doiCap(+b.dataset.setlv); });
 

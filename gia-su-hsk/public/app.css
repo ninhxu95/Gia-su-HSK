@@ -443,6 +443,8 @@ mark{background:var(--seal-soft);color:var(--seal-ink);border-bottom:2px solid v
 }
 /* Cấp đang học, lộ trình, viết chữ theo pinyin */
 .lvbar{gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.khoa .lvbar .seg{border-style:dashed;background:var(--paper-2)} /* đang làm bài thi: bấm cấp khác thì app hỏi trước */
+.modal.hoi{max-width:440px} .hoi p{margin:0 0 18px;line-height:1.5} .hoi .row{justify-content:flex-end}
 .road-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--seal-soft);color:var(--seal-ink);font-family:var(--zh,serif);font-size:20px;font-weight:700}
 .road-stage{border-left:4px solid var(--line)}
 .road-stage.on{border-left-color:var(--seal);box-shadow:0 6px 20px rgba(224,90,109,.12)}

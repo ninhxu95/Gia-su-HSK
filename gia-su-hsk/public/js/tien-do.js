@@ -46,7 +46,7 @@ function docSaoLuu(text) {
   loc("extra", (h, x) => laTu(h) && laObj(x) && laObj(x.vd) && [x.vd.h, x.vd.p, x.vd.n, x.bo, x.meo].every(laChuoi) && Array.isArray(x.cum) && x.cum.every(laChuoi)
     ? { vd: chon(x.vd, ["h", "p", "n"]), cum: x.cum, bo: x.bo, meo: x.meo } : undefined);
   loc("days", (k, x) => laNgay(k) && laObj(x) && Object.values(x).every(n => laSo(n)) ? { min: 0, tone: 0, review: 0, newWords: 0, sentence: 0, ...x } : undefined);
-  loc("drafts", (k, x) => k.startsWith("sp-") ? (laChuoi(x) ? x : undefined) : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
+  loc("drafts", (k, x) => /^(sp|tu|tranh)-/.test(k) ? (laChuoi(x) ? x : undefined) : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
   loc("done", (k, x) => laSo(x) ? x : undefined);
   loc("road", (k, x) => typeof x === "boolean" ? x : undefined);
   loc("net", (k, x) => isHan(k) && [...k].length === 1 && laObj(x) && laSo(x.t) && laSo(x.r, x.t) ? chon(x, ["r", "t"]) : undefined);

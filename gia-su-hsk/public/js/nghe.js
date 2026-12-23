@@ -1,6 +1,21 @@
 /* Trang Nghe. */
 
 /* ---------- Nghe ---------- */
+/* Hướng dẫn cố định khi máy không đọc được tiếng Trung; rỗng khi có giọng hoặc còn chờ danh sách giọng (giongTT, loi.js) */
+function giongHTML() {
+  const tt = giongTT();
+  if (tt === "khong") return `<div class="ai-box err"><b>Trình duyệt này không đọc to được</b><div class="small ink2">Hãy mở app bằng Safari, Chrome hoặc Edge bản mới.</div></div>`;
+  if (tt !== "thieu") return "";
+  return `<div class="ai-box err"><b>Máy chưa có giọng tiếng Trung</b>
+    <div class="small ink2">Cài giọng rồi mới nghe được bài này:</div>
+    <ul class="np small">
+      <li><b>iPhone, iPad:</b> Cài đặt → Trợ năng → Đọc & Nói (Read & Speak; máy cũ: Nội dung được nói) → Giọng nói → Tiếng Trung → tải một giọng.</li>
+      <li><b>Android:</b> Cài đặt → Hỗ trợ tiếp cận → Chuyển văn bản sang lời nói → chọn công cụ của Google → Cài đặt dữ liệu thoại → Tiếng Trung.</li>
+      <li><b>Windows:</b> Cài đặt → Thời gian & ngôn ngữ → Giọng nói (Speech) → Quản lý giọng nói → Thêm giọng nói → Chinese (Simplified, China).</li>
+      <li><b>macOS:</b> Cài đặt hệ thống → Trợ năng → Đọc & Nói (Read & Speak) → nút ⓘ cạnh Giọng hệ thống → Quản lý giọng nói → tải giọng Tiếng Trung.</li>
+    </ul>
+    <div class="small ink2">Cài xong, đóng hẳn trình duyệt hoặc app rồi mở lại. Tên mục có thể khác một chút tùy máy.</div></div>`;
+}
 VIEWS.listening = () => {
   const list = byLv(LISTENING), L = list.find(x => x.id === sub.lid) || list[0];
   sub.ls = sub.ls && sub.ls.id === L.id ? sub.ls : { id: L.id, ans: {}, done: false, plays: 0, score: 0 };
@@ -12,6 +27,7 @@ VIEWS.listening = () => {
       <h3 style="font-family:var(--display);font-size:22px">${L.ten}</h3>
       <div class="player"><button class="btn jade" id="lsPlay" style="font-size:17px;padding:14px 24px">▶ ${st.plays ? "Nghe lại" : "Nghe hội thoại"}</button>
         <button class="btn ghost" id="lsStop">■ Dừng</button><span class="small muted">Đã nghe <span id="lsPlays">${st.plays}</span> lần · tốc độ <span id="lsRate">${S.settings.rate}x</span></span></div>
+      <div id="lsGiong" role="status">${giongHTML()}</div>
       <div class="wave" id="lsWave">${L.lines.map((l, i) => `<i class="${l.ai}" data-line="${i}"></i>`).join("")}</div>
       <div class="small muted">Giọng trầm là nam (男), giọng cao là nữ (女). Trên laptop nên đổi tốc độ 0.6x ở thanh trên cùng nếu nghe chưa kịp.</div>
       ${st.done ? `<div class="info-block"><p class="eyebrow">Transcript · bấm câu để nghe lại</p>
@@ -28,10 +44,11 @@ VIEWS.listening_after = v => {
   v.querySelectorAll("[data-lid]").forEach(b => b.onclick = () => { window.speechSynthesis?.cancel(); sub.lid = b.dataset.lid; render(); });
   bindQuestions(v, st);
   v.querySelector("#lsPlay").onclick = () => {
+    const doc = speakSeq(L.lines, { onLine: i => document.querySelectorAll("#lsWave i").forEach((el, k) => el.classList.toggle("on", k === i)),
+      onEnd: () => document.querySelectorAll("#lsWave i").forEach(el => el.classList.remove("on")) });
+    if (!doc) return $("#lsGiong").scrollIntoView({ block: "nearest" }); // không đọc được thì không tính là đã nghe
     st.plays++; $("#lsPlay").textContent = "▶ Nghe lại";
     $("#lsPlays").textContent = st.plays;
-    speakSeq(L.lines, { onLine: i => document.querySelectorAll("#lsWave i").forEach((el, k) => el.classList.toggle("on", k === i)),
-      onEnd: () => document.querySelectorAll("#lsWave i").forEach(el => el.classList.remove("on")) });
   };
   v.querySelector("#lsStop").onclick = () => { window.speechSynthesis?.cancel(); document.querySelectorAll("#lsWave i").forEach(el => el.classList.remove("on")); };
   const sb = v.querySelector("#lsSubmit");

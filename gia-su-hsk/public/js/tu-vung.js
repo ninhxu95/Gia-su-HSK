@@ -127,9 +127,9 @@ function openWord(h, focusPractice = false) {
     <div id="wdBody">${wordDetailHTML(w)}</div>
     <div class="info-block" id="practice"><p class="eyebrow">Tự đặt câu với 「${w.h}」</p>
       <div class="small muted" style="margin-bottom:8px">Gõ chữ Hán hoặc pinyin. Gia sư sẽ sửa và giải thích bằng tiếng Việt, không viết hộ bạn.</div>
-      <textarea id="sentIn" rows="2" placeholder="Ví dụ: 我…${w.h}…"></textarea>
+      <textarea id="sentIn" rows="2" placeholder="Ví dụ: 我…${w.h}…">${esc(nhap("tu-" + w.h))}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn seal" id="sentGo">Nhờ gia sư sửa</button><span class="small muted">Hôm nay: ${today().sentence || 0}/2 câu</span></div>
-      <div id="sentOut"></div>
+      <div id="sentOut">${aiCache["tu-" + w.h] || ""}</div>
     </div>
   </div>`;
   moModal(bg, true);
@@ -147,6 +147,7 @@ function openWord(h, focusPractice = false) {
     }, "Gia sư đang soạn thẻ từ…");
   };
   bindDetail();
+  bg.querySelector("#sentIn").oninput = e => luuNhap("tu-" + w.h, e.target.value);
   bg.querySelector("#sentGo").onclick = () => checkSentence(w);
   if (focusPractice) setTimeout(() => { bg.querySelector("#practice").scrollIntoView({ behavior: "smooth" }); bg.querySelector("#sentIn").focus(); }, 200);
   else speak(w.h);
@@ -164,8 +165,9 @@ function checkSentence(w) {
   if (!txt) { toast("Bạn hãy viết một câu trước nhé."); return; }
   aiRun($("#sentOut"), correctPrompt(`Học viên đặt câu với từ "${w.h}" (${flatPy(w.p)}${w.hv ? `, Hán Việt: ${w.hv}` : ""}, nghĩa: ${w.n}).`, txt), r => {
     logActivity("sentence"); skill("vocab", !!r.dung); logErrors(r.loi, `câu với 「${w.h}」`);
+    xoaNhap("tu-" + w.h, txt);
     return correctionHTML(r);
-  });
+  }, null, "tu-" + w.h); // giữ kết quả: đóng thẻ khi đang chờ thì mở lại vẫn thấy
 }
 
 /* ---------- Flashcard ôn giãn cách ---------- */

@@ -39,7 +39,7 @@ VIEWS.writing = () => {
       <div class="grid g3">${de.items.map((it, i) => { const k = `${de.id}-${i}`; return `<div class="card">
         <div class="scene">${it.tranh}</div><div class="small ink2" style="text-align:center;margin:6px 0 10px">${esc(it.mo)}</div>
         <div class="row" style="justify-content:center"><span class="sent" style="font-size:28px">${rubyHTML(it.tu, it.p)}</span>${speakBtn(it.tu)}</div>
-        <textarea rows="2" data-wt="${k}" placeholder="Viết một câu có「${it.tu}」">${esc(sub.wt[k] || "")}</textarea>
+        <textarea rows="2" data-wt="${k}" placeholder="Viết một câu có「${it.tu}」">${esc(sub.wt[k] ?? nhap("tranh-" + k))}</textarea>
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-whint="${k}">💡 Gợi ý</button><button class="btn sm seal" data-wgrade="${k}">Chấm câu</button></div>
         <div id="wo-${k}">${aiCache["wh-" + k] || ""}${aiCache["wg-" + k] || ""}</div></div>`; }).join("")}</div>`;
   }
@@ -117,15 +117,15 @@ VIEWS.writing_after = v => {
     return;
   }
   if (tab === "tranh") {
-    v.querySelectorAll("[data-wt]").forEach(t => t.oninput = () => sub.wt[t.dataset.wt] = t.value);
+    v.querySelectorAll("[data-wt]").forEach(t => t.oninput = () => { sub.wt[t.dataset.wt] = t.value; luuNhap("tranh-" + t.dataset.wt, t.value); });
     const item = k => de.items[+k.split("-").pop()];
     v.querySelectorAll("[data-whint]").forEach(b => b.onclick = () => { const k = b.dataset.whint, it = item(k);
       aiRun($(`#wo-${k}`), hintPrompt(`một câu miêu tả tranh "${it.mo}" và bắt buộc dùng từ 「${it.tu}」 (${it.p})`), r => hintHTML(r), "Đang tìm từ gợi ý…", "wh-" + k); });
-    v.querySelectorAll("[data-wgrade]").forEach(b => b.onclick = () => { const k = b.dataset.wgrade, it = item(k), txt = (sub.wt[k] || "").trim();
+    v.querySelectorAll("[data-wgrade]").forEach(b => b.onclick = () => { const k = b.dataset.wgrade, it = item(k), txt = (sub.wt[k] ?? nhap("tranh-" + k)).trim();
       if (!txt) return toast("Bạn hãy viết câu trước nhé.");
       aiRun($(`#wo-${k}`), gradePrompt(`HSK 4 phần Viết 2: nhìn tranh (${it.mo}) và dùng từ 「${it.tu}」 viết MỘT câu. Không dùng từ này thì "Hoàn thành yêu cầu" tối đa 5 điểm.`, txt), r => {
         logActivity("sk_writing"); skill("writing", (+r.tong || 0) >= 60); logErrors(r.loi, `viết câu với ${it.tu}`);
-        delete aiCache["wh-" + k]; return gradeHTML(r, txt);
+        delete aiCache["wh-" + k]; sub.wt[k] ??= txt; xoaNhap("tranh-" + k, txt); return gradeHTML(r, txt);
       }, "Gia sư đang chấm câu…", "wg-" + k); });
   }
   if (tab !== "doan") return;

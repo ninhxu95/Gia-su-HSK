@@ -90,8 +90,8 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `words` | chữ Hán (`h`) |
 | `extra` | chữ Hán (thẻ từ gia sư AI soạn) |
 | `done` | `"g-" + id` bài ngữ pháp; `id` bài nghe / đọc |
-| `drafts` | `id` đề đoạn văn; `"sp-" + chỉ số` câu trong `SPEAKING` (chuỗi, nháp trang Nói) |
-| `road` | `id` bước lộ trình |
+| `drafts` | `id` đề đoạn văn; `"sp-" + chỉ số` câu trong `SPEAKING`; `"tu-" + chữ Hán` câu tự đặt ở thẻ từ; `"tranh-" + id đề + "-" + thứ tự` câu theo tranh. Ba loại sau là chuỗi, tự xóa khi AI chấm xong; thêm tiền tố mới thì thêm vào `docSaoLuu` |
+| `road` | `id` bước lộ trình; `phatAm: true` khi người học HSK 2–4 tự chọn học phát âm |
 | `net` | chữ Hán (một chữ) |
 | `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
 | `lastGreeting` | chỉ số trong `LOI_CHAO` |
