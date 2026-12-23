@@ -60,7 +60,7 @@ function docSaoLuu(text) {
 
   const sk = d.skills || {}, st = d.settings || {}, sr = d.streak;
   for (const k of Object.keys(moi.skills)) if (sk[k] !== undefined) { if (laObj(sk[k]) && laSo(sk[k].r) && laSo(sk[k].t)) moi.skills[k] = chon(sk[k], ["r", "t"]); else bo++; }
-  const CHO = { pinyin: [true, false], color: [true, false], rate: [0.6, 0.8, 1], theme: ["light", "dark"], level: [1, 2, 3, 4], dailyMin: [10, 15, 20], oViet: ["mi", "dien"], tayTrai: [true, false], butLong: [true, false] };
+  const CHO = { pinyin: [true, false], color: [true, false], rate: [0.6, 0.8, 1], theme: ["light", "dark"], level: [1, 2, 3, 4], dailyMin: [10, 15, 20], oViet: ["mi", "dien"], tayTrai: [true, false], butLong: [true, false], gon: [true, false] };
   for (const k of Object.keys(CHO)) if (st[k] !== undefined) { if (CHO[k].includes(st[k])) moi.settings[k] = st[k]; else bo++; }
   if (sr) { if ((sr.last === null || laNgay(sr.last)) && laSo(sr.count)) moi.streak = chon(sr, ["last", "count"]); else bo++; }
   if (Number.isInteger(d.lastGreeting) && d.lastGreeting >= 0) moi.lastGreeting = d.lastGreeting;

@@ -12,6 +12,17 @@ $("#pyBtn").onclick = () => { S.settings.pinyin = !S.settings.pinyin; Store.save
 function doiMau() { S.settings.color = !S.settings.color; Store.save(); applySettings(); } // dùng cả ở bảng "Thêm"
 $("#colorBtn").onclick = doiMau;
 $("#themeBtn").onclick = () => { S.settings.theme = S.settings.theme === "dark" ? "light" : "dark"; Store.save(); applySettings(); };
+$("#side").addEventListener("click", e => {
+  const b = e.target.closest("#gonBtn"); if (!b) return;
+  $("#app").classList.add("muot"); // chỉ thêm khi bấm, để tải trang không chạy hiệu ứng
+  S.settings.gon = !S.settings.gon; Store.save(); applySettings();
+  if (e.detail) b.blur(); // bấm chuột thì bỏ focus, để Space vẫn lật thẻ
+});
+/* Tên mục khi thu gọn: đặt ngang giữa icon, tính theo màn hình vì thanh bên có thể đang cuộn */
+["mouseover", "focusin"].forEach(t => $("#side").addEventListener(t, e => {
+  const b = e.target.closest(".nav-item"); if (!b) return;
+  const r = b.getBoundingClientRect(); b.lastElementChild.style.top = r.top + r.height / 2 + "px";
+}));
 function doiTocDo(rate) {
   S.settings.rate = rate; Store.save(); applySettings();
   const nhan = $("#lsRate"); if (nhan) nhan.textContent = `${rate}x`;
