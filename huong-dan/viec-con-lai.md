@@ -18,7 +18,7 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
 
 ### Trạng thái
 
-Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `thu-gon-thanh-ben` (thanh bên thu gọn, `00b3c68`) nằm riêng, chưa gộp vào `main`; đã thử ghép với nhánh này đến hết Đợt 3, không xung đột.
+Nhánh `sua-ux-dot-1`, tách từ `main`, đã duyệt để push và mở PR vào `main`, **chưa gộp**. Nhánh `thu-gon-thanh-ben` (thanh bên thu gọn, `00b3c68`) nằm riêng, chưa gộp vào `main`; đã thử ghép với nhánh này đến hết Đợt 3, không xung đột.
 
 | Đợt | Tình trạng | Commit |
 |---|---|---|
@@ -26,7 +26,8 @@ Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `
 | 2 | xong, đã duyệt | `38904a4` |
 | 3 | xong, đã duyệt | `d650d65` |
 | 4 | xong, đã duyệt | `713d3cb` |
-| 5 | xong, chờ duyệt | chưa commit |
+| 5 | xong, đã duyệt | `b920d70` |
+| Bổ sung | Hoàn tác giữ lần sai mới, tương phản từ đang tra, nút ↶ trên màn hẹp | commit ngay sau `b920d70` |
 
 - [x] Đợt 1: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
 - [x] Đợt 2: chặng phát âm không tính cho HSK 2–4 · 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh († đã tái hiện) · 6 máy không có giọng Trung thì trang Nghe im lặng († đã tái hiện)
@@ -110,7 +111,7 @@ Hiện không có việc nào.
 - Thử ở 320, 375 và 1280px: không tràn ngang, nút không khuất dưới thanh dưới. Đo vị trí, màu thì tắt hiệu ứng trước, không thì số đo sai. Mở Thi thử, Nghe, Đọc có bài làm dở rồi chuyển trang ngay trong cùng một lệnh thì chờ 50 ms, vì trang còn hẹn cuộn tới câu đang làm.
 - Trong trang thử: chặn tiếng bằng `speechSynthesis.speak = () => {}`; giả lập AI bằng cách gán lại `callAI`, đừng gọi AI thật. Giọng giả không gán được vào `u.voice` (trình duyệt ném lỗi), đó không phải lỗi app.
 - Thử cả tải lại trang thật, xuất rồi nhập file sao lưu, và dữ liệu cũ thiếu trường mới. Xong thì xóa `localStorage` của origin thử và tắt server.
-- Hai script, đều phải ĐẠT: `node tools/kiem-tra-tach.mjs --cau-truc` và `node tools/kiem-tra-net.mjs`.
+- Ba script, đều phải ĐẠT: `node tools/kiem-tra-tach.mjs --cau-truc`, `node tools/kiem-tra-net.mjs` và `node tools/kiem-tra-hoan-tac.mjs`.
 - Chưa thử được: điện thoại thật, trình đọc màn hình thật (VoiceOver, TalkBack), giọng đọc thật, AI thật. Safari mới thử phần `sw.js`.
 
 ### Mẫu báo cáo cuối mỗi đợt
@@ -128,7 +129,6 @@ Rồi dừng, chờ duyệt.
 
 ### Thấy thêm khi làm Đợt 1 đến 5, chưa sửa
 
-- Từ đang tra trong bài đọc (nền hồng): pinyin thanh nhẹ ở giao diện sáng 4,23, thanh 1 ở giao diện tối 4,34. Bảng pinyin và chữ trên nền thường đều đạt 4,5.
 - Câu tự đặt ở trang Ngữ pháp và chữ gõ ở "Viết chữ Hán theo pinyin" chỉ ở bộ nhớ: AI lỗi thì còn, tải lại trang thì mất.
 - Mạng yếu đúng lúc app vừa có bản mới: một lần mở có thể trộn file mới và file cũ (`sw.js` lưu từng file); mở lại là hết.
 - Sửa nghĩa, pinyin của một từ hoặc đáp án câu sắp xếp trong dữ liệu: đề thi thử đang làm dở có từ, câu đó không mở lại được, app ra đề mới (`moDe`, `js/thi-thu.js`).

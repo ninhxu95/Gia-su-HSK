@@ -16,6 +16,7 @@ tools/
   kiem-tra-tach.mjs         script kiểm tra (xem mục Kiểm tra)
   tao-net-chu.mjs           sinh data/net-chu.js (xem du-lieu.md)
   kiem-tra-net.mjs          tự kiểm tab Luyện nét
+  kiem-tra-hoan-tac.mjs     tự kiểm Hoàn tác lần chấm (giữ lần sai mới)
   .goc/index.html           bản index.html gốc trước khi tách — chỉ có trên máy, không commit
   .nhap/                    file nháp của subagent — không commit
 gia-su-hsk/
@@ -126,7 +127,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Modal mới phải mở bằng `moModal(bg)` (khóa `#app` bằng `inert`; thêm `true` để có mục lịch sử riêng) và dùng id `modal`; mọi đường đóng phải qua `goModal()` hoặc `closeModal()`. Sót `inert` là cả app không bấm được.
 - Hỏi xác nhận bằng `hoi({ ten, mo, ok, huy }, xong)`, không dùng `confirm()`. Nút đổi cấp gọi `doiCap(cấp)`, không gọi thẳng `setLevel`: còn bài thi thử, Nghe, Đọc làm dở (`baiDo`) thì nó hỏi trước.
 - Mở bài của cấp khác mà không đổi cấp: `go(trang, { xem: cấp })`. Trang bài học và prompt AI lấy cấp từ `lvXem()`; chuyển trang kiểu thường thì tự về `curLv()`.
-- Thao tác chấm bọc trong `coHoanTac(chữ, từ, lam, veLai)`: chụp lịch từ, sổ lỗi, bộ đếm, chuỗi ngày trước khi chạy, hiện nút "Hoàn tác" đến lần chấm kế tiếp, tối đa 30 giây (phím Z cũng được). Hoàn tác chỉ trả lại phần lần chấm đó đã đổi. Bản chụp chỉ ở bộ nhớ. Nút nằm trên thanh trên cùng, đè lên tên trang, để không che nút nào.
+- Thao tác chấm bọc trong `coHoanTac(chữ, từ, lam, veLai)`: chụp lịch từ, sổ lỗi, bộ đếm, chuỗi ngày trước khi chạy, hiện nút "Hoàn tác" đến lần chấm kế tiếp, tối đa 30 giây (phím Z cũng được). Hoàn tác chỉ trả lại phần lần chấm đó đã đổi: sổ lỗi về bản chụp rồi ghi lại các lần `addMistake` sau đó (`saiMoi`), nên hàm khác sửa `S.mistakes` thì phải gọi `boHoanTac()`. Bản chụp chỉ ở bộ nhớ. Nút đứng trong `.topbar`, sau tên trang; từ 560px trở xuống chỉ còn ↶.
 - Làm xong một bài thuộc buổi học thì chèn `buocTiepHTML()`; bước mới trong `sessionSteps()` phải khai `r` (các trang thuộc bước đó).
 - Nút chọn đánh dấu bằng class `on` (đáp án: `picked`), `ghiNutChon()` tự đặt `aria-pressed` theo bộ chọn `NUT_CHON` (`js/loi.js`): loại nút chọn mới thì thêm vào đó, đổi class ngoài `render()` thì gọi lại hàm; `toast()` ghi vào vùng `role="status"` có sẵn `#thongBao` trong `index.html`.
 - Trình đọc màn hình: vùng ẩn `#docLen` (`role="status"`, có sẵn trong `index.html`) do `docLen(câu)` ghi. Kết quả đúng/sai, khung Bước tiếp gắn `data-doc`: `render()` tự đọc phần vừa hiện; chèn HTML ngoài `render()` thì gọi `docMoi()`. Mặt thẻ đang úp có `aria-hidden`. Ô nhập mới phải có `aria-label` hoặc `<label>`.
@@ -177,6 +178,12 @@ node tools/kiem-tra-net.mjs
 ```
 
 Phải báo **ĐẠT**. Kiểm tải lười, ngưỡng sai, thứ tự chữ, cách đọc, dữ liệu đủ cho mọi chữ, không lộ chữ ở mức Viết nhớ, chấm nét bằng Hanzi Writer thật trên DOM giả. Cần `net-chu.js` đã sinh.
+
+```bash
+node tools/kiem-tra-hoan-tac.mjs
+```
+
+Phải báo **ĐẠT**. Chạy khi sửa `coHoanTac`, `addMistake` hoặc cách chấm thẻ.
 
 `node tools/kiem-tra-tach.mjs` (không tham số, cần `tools/.goc/index.html`) chỉ dùng cho lần tách file: ghép các file lại so với bản gốc (HTML, CSS, đủ từng dòng JS, tên không trùng), rồi chạy thử cả hai bản trong Node với trình duyệt giả và tiến độ cũ giả lập, so dữ liệu, `VIEWS`, kiểu của mọi tên và trạng thái `S`. Sau khi đã sửa code hay dữ liệu thì bước 1–3 sẽ báo khác, đúng như mong đợi.
 

@@ -16,7 +16,7 @@
   --jade:#2a725b; --jade-soft:#ddf1e8;
   --seal-btn:#C9475D; --jade-btn:#2f7d64; /* nền cho chữ trắng (≥4,5:1), dùng chung cả hai giao diện */
   --hero:linear-gradient(135deg,#C9475D 0%,#B83250 100%); /* chữ trắng nhỏ nằm trên: cả dải ≥4,5:1 */
-  --t1:#c22d2d; --t2:#9e580f; --t3:#157341; --t4:#2563c4; --t0:#7A6A70;
+  --t1:#c22d2d; --t2:#9e580f; --t3:#157341; --t4:#2563c4; --t0:#706067;
   --series-1:#E05A6D; --series-1b:#F6B6BF; --grid:#F5E3E4;
   --shadow:0 1px 0 rgba(45,35,39,.04), 0 10px 26px -14px rgba(184,50,80,.25);
   --r:18px;
@@ -31,7 +31,7 @@
   --seal:#E05A6D; --seal-ink:#F59AA7; --seal-soft:#4A2630; --gold:#F4B860; --gold-soft:#463620; --gold-ink:#F4B860;
   --jade:#5fc19f; --jade-soft:#1f3b33;
   --hero:linear-gradient(135deg,#B83250 0%,#7A2238 100%);
-  --t1:#ef6b6b; --t2:#f0a04b; --t3:#3fc47e; --t4:#5b9bf0; --t0:#A8979D;
+  --t1:#f27474; --t2:#f0a04b; --t3:#3fc47e; --t4:#5b9bf0; --t0:#A8979D;
   --series-1:#E05A6D; --series-1b:#7A3442; --grid:#43343A;
   --shadow:0 1px 0 rgba(0,0,0,.2), 0 10px 30px -14px rgba(0,0,0,.6);
 }
@@ -346,8 +346,8 @@ textarea:focus,input:focus{outline:none;border-color:var(--jade)}
 }
 .ty-tone{background:var(--jade-soft);color:var(--jade)}.ty-char{background:var(--seal-soft);color:var(--seal-ink)}.ty-gram{background:var(--gold-soft);color:var(--gold-ink)}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:16px}
-/* Nút hoàn tác ở lại tới 30 giây: nằm trên thanh trên cùng, đè lên tên trang (rộng thì ở khoảng trống giữa thanh), để không che nút nào */
-#hoanTac{position:fixed;z-index:50;left:calc(260px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;max-width:min(320px,calc(100vw - 32px));padding:4px 4px 4px 14px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:var(--shadow)}
+/* Nút hoàn tác ở lại tới 30 giây: đứng trong .topbar, sau tên trang, để không che gì */
+#hoanTac{display:flex;align-items:center;gap:12px;min-width:0;max-width:320px;margin:-4px 0;padding:4px 4px 4px 14px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:14px}
 #docLen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* chỉ cho trình đọc màn hình */
 #luuLoi{position:fixed;z-index:95;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);display:grid;gap:10px;width:min(440px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:var(--ink);color:var(--paper);box-shadow:var(--shadow)}
 #luuLoi .btn{background:var(--paper);color:var(--ink)}
@@ -356,11 +356,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--jade)}
 .go-ds input{flex:none;width:20px;height:20px;accent-color:var(--seal-btn)}
 #hoanTac span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hoanTac .btn{flex:none;background:var(--paper);color:var(--ink)}
+#hoanTac i{font-style:normal}
 #hoanTac kbd{font:inherit;font-size:12px;padding:0 5px;border:1px solid currentColor;border-radius:5px}
 @media (hover:none){#hoanTac kbd{display:none}} /* không có bàn phím */
-@media (min-width:1200px){#hoanTac{left:50%;transform:translateX(-50%)}}
-@media (max-width:900px){#hoanTac{left:max(12px,env(safe-area-inset-left))}}
-@media (max-width:560px){#hoanTac{padding:4px} #hoanTac span,#hoanTac kbd{display:none}} /* chỉ vừa cái nút */
+@media (max-width:900px){#hoanTac{padding:0;background:none} #hoanTac span,#hoanTac kbd{display:none} #hoanTac .btn{background:var(--ink);color:var(--paper)}}
+@media (max-width:560px){#hoanTac i{display:none} #hoanTac .btn{width:44px;padding:0;justify-content:center;font:600 22px/1 system-ui,sans-serif} .topbar:has(#hoanTac) #pyBtn span{display:none} .topbar:has(#hoanTac) #rateCycle{padding:0 6px}} /* hẹp: chỉ còn ↶, nhường chỗ cho tên trang */
 .buoc-tiep{scroll-margin-bottom:100px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--jade-soft);text-align:left}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:12px;font-size:14px;z-index:90;box-shadow:var(--shadow);animation:rise .25s;max-width:90vw;text-align:center}
 

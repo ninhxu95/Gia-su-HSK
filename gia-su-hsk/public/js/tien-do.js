@@ -162,6 +162,7 @@ function goThe(ds) { // trả câu báo lỗi, hoặc "" nếu xong
 }
 function hoanTacGo() {
   const t = banTruocGo(); if (!t) return;
+  boHoanTac(); // bản chụp của lần chấm vừa rồi chưa có các lỗi sắp trả lại
   const ds = t.go.filter(h => t.data.words[h] && !S.words[h]), co = new Set(S.mistakes.map(m => m.id)); // từ đã học lại thì giữ bản mới
   ds.forEach(h => S.words[h] = t.data.words[h]);
   S.mistakes = [...S.mistakes, ...t.data.mistakes.filter(m => laLoiQuen(m, ds) && !co.has(m.id))];

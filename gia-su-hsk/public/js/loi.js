@@ -112,11 +112,12 @@ function logActivity(field, n = 1) {
 /* Chuỗi đang giữ: học hôm nay hoặc hôm qua; bỏ quá một ngày thì hiện 0 (bản lưu chỉ đổi khi học lại) */
 const streakNow = () => [todayStr(), todayStr(addDays(-1))].includes(S.streak.last) ? S.streak.count : 0;
 function skill(name, ok) { S.skills[name].t++; if (ok) S.skills[name].r++; Store.save(); }
-function addMistake(type, item, detail) {
+function addMistake(type, item, detail, id = Date.now() + Math.random()) {
   const ex = S.mistakes.find(m => m.type === type && m.item === item && !m.fixed);
   if (ex) { ex.count = (ex.count || 1) + 1; ex.detail = detail; ex.date = todayStr(); ex.box = 0; ex.due = todayStr(); }
-  else S.mistakes.unshift({ id: Date.now() + Math.random(), type, item, detail, date: todayStr(), count: 1, fixed: false });
+  else S.mistakes.unshift({ id, type, item, detail, date: todayStr(), count: 1, fixed: false });
   while (S.mistakes.length > 300) S.mistakes.splice(S.mistakes.map(m => !!m.fixed).lastIndexOf(true), 1); // bỏ mục đã sửa cũ nhất; không còn thì -1, tức mục cuối
+  saiMoi?.push([type, item, detail, ex?.id ?? id]);
   Store.save();
 }
 
@@ -328,25 +329,24 @@ function orderCheck(key, words, dap, { alt = [], area = "grammar", onOK } = {}) 
 
 /* ---------- Hoàn tác lần chấm gần nhất ----------
    Chạy lam() rồi hiện nút đến lần chấm kế tiếp, tối đa 30 giây; bấm nút hoặc phím Z. Bản chụp chỉ nằm trong bộ nhớ, không vào S. h: từ được chấm ("" nếu chỉ là mục sổ lỗi);
-   veLai: trả lại hàng đợi thẻ. Bộ đếm thì trừ đúng phần lam() đã cộng, sổ lỗi chỉ trả lại mục lam() đã đổi, để không mất phần học làm thêm trong lúc chờ */
-let henHoanTac;
-function boHoanTac() { clearTimeout(henHoanTac); $("#hoanTac")?.remove(); }
+   veLai: trả lại hàng đợi thẻ. Bộ đếm thì trừ đúng phần lam() đã cộng; sổ lỗi thì về bản chụp rồi ghi lại các lần sai sau đó (saiMoi), kể cả sai đúng lỗi vừa chấm.
+   Hàm khác sửa S.mistakes ngoài addMistake thì phải gọi boHoanTac() */
+let henHoanTac, saiMoi = null; // saiMoi: tham số các lần addMistake kể từ lúc hiện nút
+function boHoanTac() { clearTimeout(henHoanTac); saiMoi = null; $("#hoanTac")?.remove(); }
 function coHoanTac(chu, h, lam, veLai) {
   const ngay = todayStr(), d = today(), sk = S.skills.vocab, dem = () => [{ ...d }, { ...sk }];
   const trang = route, m = nhoFocus();
   const tu = S.words[h] && { ...S.words[h] }, loi = S.mistakes.map(m => ({ ...m })), chuoi = { ...S.streak }, truoc = dem();
   lam();
-  const sau = dem(), coLoi = new Set(loi.map(m => m.id)), sauLoi = new Map(S.mistakes.map(m => [m.id, JSON.stringify(m)]));
-  boHoanTac();
+  const sau = dem();
+  boHoanTac(); saiMoi = [];
   const o = document.createElement("div"); o.id = "hoanTac";
-  o.innerHTML = `<span>${esc(chu)}</span><button class="btn sm" aria-keyshortcuts="z">Hoàn tác <kbd aria-hidden="true">Z</kbd></button>`;
+  o.innerHTML = `<span>${esc(chu)}</span><button class="btn sm" aria-label="Hoàn tác" aria-keyshortcuts="z">↶ <i>Hoàn tác</i> <kbd>Z</kbd></button>`;
   o.lastChild.onclick = () => {
-    const phim = o.lastChild.matches(":focus-visible");
+    const phim = o.lastChild.matches(":focus-visible"), sai = saiMoi;
     boHoanTac();
     if (tu) S.words[h] = tu; else delete S.words[h];
-    const doi = new Map(loi.filter(m => sauLoi.get(m.id) !== JSON.stringify(m)).map(m => [m.id, m])); // mục lam() đã đổi hoặc đẩy ra khỏi sổ
-    S.mistakes = S.mistakes.filter(m => coLoi.has(m.id) || sauLoi.get(m.id) !== JSON.stringify(m)).map(m => { const c = doi.get(m.id); doi.delete(m.id); return c || m; });
-    S.mistakes.push(...doi.values());
+    S.mistakes = loi; sai.forEach(x => addMistake(...x));
     if (Object.keys(sau[0]).every(k => S.days[ngay][k] === sau[0][k])) S.streak = chuoi; // đã học thêm việc khác thì chuỗi ngày vẫn tính
     [S.days[ngay], S.skills.vocab].forEach((x, i) => Object.keys(sau[i]).forEach(k => x[k] -= sau[i][k] - (truoc[i][k] || 0)));
     Store.save(); veLai?.();
@@ -359,7 +359,7 @@ function coHoanTac(chu, h, lam, veLai) {
   const het = Date.now() + 30000, hen = () => { clearTimeout(henHoanTac); henHoanTac = setTimeout(boHoanTac, Math.max(5000, het - Date.now())); };
   ["pointerenter", "focusin"].forEach(t => o.addEventListener(t, () => clearTimeout(henHoanTac))); // đang nhắm tới nút thì đừng ẩn
   ["pointerleave", "focusout"].forEach(t => o.addEventListener(t, hen));
-  document.body.append(o); hen(); docLen(`${chu}. Có nút Hoàn tác, phím Z`);
+  $("#title").after(o); hen(); docLen(`${chu}. Có nút Hoàn tác, phím Z`);
 }
 addEventListener("keydown", e => {
   if (e.key.toLowerCase() !== "z" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
