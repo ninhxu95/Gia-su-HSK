@@ -26,7 +26,7 @@ const HSK_DOCS = {
 /* Mục ngữ pháp nào có bài luyện trong trang Ngữ pháp */
 const NP_GID = [[/Câu chữ 是/, "shi"], [/有 \/ 没有/, "you"], [/Câu hỏi với 吗/, "ma"], [/Phủ định 不/, "bumei"], [/的 sở hữu/, "de1"], [/在 \+ nơi chốn/, "zai"], [/会, 能, 想/, "neng"], [/很 \+ tính từ/, "hen"], [/Nói giờ/, "time"],
   [/比/, "bi"], [/过 kinh/, "guo"], [/着 trạng/, "zhe"], [/正在…呢/, "zhengzai"], [/要…了/, "yaole"], [/已经…了/, "le"], [/trình độ 得/, "de2"], [/因为…所以/, "yinwei"], [/离 khoảng cách/, "li"], [/别…了/, "bie"],
-  [/把/, "ba"], [/被/, "bei"], [/Bổ ngữ (kết quả|khả năng)/, "buyu"], [/越来越/, "yue"], [/一边/, "yibian"], [/除了/, "chule"], [/只有/, "zhiyou"], [/不但/, "budan"], [/如果/, "ruguo"], [/先…然后/, "xian"], [/一…就/, "yijiu"], [/跟 B 一样/, "yiyang"],
+  [/把/, "ba"], [/被/, "bei"], [/Bổ ngữ (kết quả|khả năng)/, "buyu"], [/越来越/, "yue"], [/一边/, "yibian"], [/除了/, "chule"], [/只有/, "zhiyou"], [/不但/, "budan"], [/如果/, "ruguo"], [/先…然后/, "xian"], [/一…就/, "yijiu"], [/又…又/, "youyou"], [/跟 B 一样/, "yiyang"],
   [/不仅/, "bujin"], [/即使/, "jishi"], [/无论/, "wulun"], [/既然/, "jiran"], [/尽管/, "jinguan"], [/只要/, "zhiyao"], [/竟然/, "jingran"], [/连…都/, "lian"], [/对于 \/ 关于/, "guanyu"], [/叫 \/ 让/, "rang"]];
 
 function installHTML() {

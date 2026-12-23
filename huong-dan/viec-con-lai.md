@@ -153,6 +153,7 @@ Rồi dừng, chờ duyệt.
 ## Nội dung
 
 - HSK 1, 2, 3 mỗi cấp chỉ có 1 bài nghe và 1 bài đọc (`LISTENING`, `READING` trong `data/ky-nang.js`), nên bước "Nghe" hằng ngày lặp lại cùng một bài. Cần soạn và duyệt thêm theo đợt.
+- Ngữ pháp HSK 3 tăng từ 13 lên 19 bài (23/12/2026): ai đã xong 13/13 sẽ thấy bước Ngữ pháp HSK 3 trong Lộ trình thành chưa xong (13/19). Tiến độ cũ không mất.
 
 ## Ôn tập
 
@@ -187,7 +188,7 @@ Rồi dừng, chờ duyệt.
 ## Luyện nét và nội dung chữ
 
 - `data/tu-vung.js`: dòng 660 "thỉnh giả" nên là "thỉnh giá", 732 "ứng cai" → "ưng cai", 876 "phóng thử giả" → "phóng thử giá", 923 "hàn giả" → "hàn giá" (`am-chu.js` đã ghi giá, ưng). Chưa sửa vì ngoài việc được giao.
-- `data/tu-vung.js` thiếu từ 换 (huàn, hoán, đổi; HSK 3).
+- `data/tu-vung.js` thiếu từ 换 (huàn, hoán, đổi; HSK 3) và 才 (cái, mới; HSK 3, là từ khóa của bài ngữ pháp `caijiu`).
 - Âm có thể đổi, chờ chốt: 松 tùng / tông, 于 vu / ư, 圾 ngập / sắc, 调 diào điều / điệu, 使 shǐ trong 大使馆 đọc sứ.
 - Tên nét nguồn không thống nhất, đang giữ theo cnchar: 撇折 hay 竖折 ở 车 东 互 发 舞 降 概 既; 竖钩 hay 弯钩 ở nét móc của 子 và 了.
 - Bộ thủ theo Khang Hy nên có chữ khó nhận ra (为 举 主 bộ 丶; 买 书 习 bộ 乙; 去 参 bộ 厶; 离 bộ 禸).
@@ -203,6 +204,5 @@ Chưa làm, chờ duyệt. Nguồn: Chinese Grammar Wiki (AllSet Learning), HSK 
 - Nghe chép chính tả: nghe câu trong `LISTENING`, gõ lại chữ Hán hoặc pinyin, chấm từng chữ.
 - Thi thử có đồng hồ đếm ngược theo thời gian thật của đề HSK, hết giờ tự nộp.
 - Bài "phân biệt cặp từ dễ nhầm" (还是/或者, 再/又, 才/就, 有点/一点) dạng chọn đáp án nhanh, gộp lỗi vào sổ lỗi.
-- Ngữ pháp HSK 3 còn thiếu so với Chinese Grammar Wiki: 一…也/都不, từ để hỏi + 都, 刚 / 刚才, 以后 / 然后 / 后来, 极了, 向, 地.
-- Theo dõi chuẩn HSK 3.0 (9 cấp): bảng đối chiếu từ HSK 2.0 cấp 1–4 sang cấp mới.
-- 6 bài ngữ pháp HSK 3 thêm ngày 23/12/2026 đang nằm ở khối `GRAMMAR.push(…)` cuối `data/ngu-phap.js`; có thể chuyển vào `G34` cho gọn.
+- Ngữ pháp HSK 3 còn thiếu so với Chinese Grammar Wiki: 一…也/都不, từ để hỏi + 都, 刚 / 刚才 (刚 là HSK 4), 以后 / 后来, 极了, 向, 地.
+- Theo dõi chuẩn HSK 3.0 (9 cấp): bảng đối chiếu từ HSK 2.0 cấp 1–4 sang cấp mới. Trước khi làm, đối chiếu thông báo chính thức: các trang luyện thi ghi kỳ thi HSK 3.0 đầu tiên là ngày 13/12/2026, cấp 1–4 cần 300 / 500 / 1.000 / 2.000 từ. Nếu đúng thì cấu trúc đề ở trang Tài liệu (`HSK_DOCS`) và Thi thử đang theo chuẩn cũ.
