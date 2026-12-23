@@ -290,3 +290,44 @@ const G34 = [
   GRAMMAR.sort((a, b) => a.lv - b.lv);
 }
 
+
+
+/* Bài ngữ pháp HSK 3 thêm ngày 23/12/2026 (tham khảo Chinese Grammar Wiki). Thêm vào cuối GRAMMAR rồi xếp lại theo cấp. */
+GRAMMAR.push(
+  { id:"youyou", lv:3, ten:"又…又… (vừa… vừa…)", tag:"又", ct:"S + 又 + tính từ/V + 又 + tính từ/V",
+    gt:"Nói một người, vật có <b>hai đặc điểm cùng lúc</b>: 又高又帅 = vừa cao vừa đẹp trai.",
+    luu:["Hai vế cùng sắc thái (cùng tốt hoặc cùng xấu).","Hai hành động làm cùng lúc thì dùng 一边…一边…"],
+    vd:[{h:"她又聪明又漂亮。",p:"tā yòu cōng míng yòu piào liang",n:"Cô ấy vừa thông minh vừa xinh đẹp."},
+        {h:"这个苹果又大又甜。",p:"zhè ge píng guǒ yòu dà yòu tián",n:"Quả táo này vừa to vừa ngọt."}],
+    bt:[{words:["又","这家饭馆","便宜","又","好吃"],dap:"这家饭馆又便宜又好吃",alt:["这家饭馆又好吃又便宜"]}] },
+  { id:"youdian", lv:3, ten:"有点 và 一点", tag:"点", ct:"有点 + tính từ · tính từ / V + 一点",
+    gt:"<b>有点 + tính từ</b>: hơi… (thường là không vừa ý). <b>Tính từ + 一点</b>: …hơn một chút, dùng khi so sánh hoặc nhờ ai.",
+    luu:["Sai: 这件衣服一点贵. Đúng: 这件衣服有点贵.","Nhờ, mặc cả: 便宜一点吧, 说慢一点."],
+    vd:[{h:"这件衣服有点贵。",p:"zhè jiàn yī fu yǒu diǎn guì",n:"Cái áo này hơi đắt."},
+        {h:"便宜一点吧。",p:"pián yi yì diǎn ba",n:"Rẻ hơn một chút đi."}],
+    bt:[{words:["有点","今天","冷"],dap:"今天有点冷"},{words:["一点","请","说","慢"],dap:"请说慢一点"}] },
+  { id:"caijiu", lv:3, ten:"才 và 就 (muộn / sớm)", tag:"才", ct:"Thời gian + 才 + V · Thời gian + 就 + V + 了",
+    gt:"<b>才</b>: muộn hơn, lâu hơn mong đợi. <b>就</b>: sớm hơn, nhanh hơn mong đợi.",
+    luu:["Câu có 就 thường có 了 cuối câu, câu có 才 thì không.","Thời gian đứng trước 才 / 就."],
+    vd:[{h:"他十点才起床。",p:"tā shí diǎn cái qǐ chuáng",n:"10 giờ anh ấy mới dậy."},
+        {h:"我六点就起床了。",p:"wǒ liù diǎn jiù qǐ chuáng le",n:"Mới 6 giờ tôi đã dậy rồi."}],
+    bt:[{words:["才","他","来","九点"],dap:"他九点才来"},{words:["就","我","七点","到了"],dap:"我七点就到了"}] },
+  { id:"zaiyou", lv:3, ten:"再 và 又 (lại)", tag:"再", ct:"再 + V (lặp lại, chưa xảy ra) · 又 + V + 了 (lặp lại, đã xảy ra)",
+    gt:"Cả hai đều là \"lại\". <b>再</b>: việc lặp lại <b>sắp</b> làm. <b>又</b>: việc lặp lại <b>đã</b> xảy ra.",
+    luu:["Sai: 他昨天再来了. Đúng: 他昨天又来了.","Nhờ người nói lại: 请再说一遍."],
+    vd:[{h:"请再说一遍。",p:"qǐng zài shuō yí biàn",n:"Làm ơn nói lại một lần nữa."},
+        {h:"他昨天又迟到了。",p:"tā zuó tiān yòu chí dào le",n:"Hôm qua anh ấy lại đến muộn."}],
+    bt:[{words:["再","明天","来吧","你"],dap:"你明天再来吧"},{words:["又","他","迟到了"],dap:"他又迟到了"}] },
+  { id:"haishi", lv:3, ten:"还是 và 或者 (hay / hoặc)", tag:"还", ct:"A 还是 B？(câu hỏi) · A 或者 B (câu kể)",
+    gt:"<b>还是</b>: dùng trong <b>câu hỏi</b> lựa chọn. <b>或者</b>: dùng trong <b>câu kể</b>.",
+    luu:["Câu có 还是 để hỏi thì không thêm 吗.","Sai: 你喝茶或者咖啡？ Đúng: 你喝茶还是咖啡？"],
+    vd:[{h:"你喝茶还是喝咖啡？",p:"nǐ hē chá hái shi hē kā fēi",n:"Bạn uống trà hay uống cà phê?"},
+        {h:"星期六或者星期天都可以。",p:"xīng qī liù huò zhě xīng qī tiān dōu kě yǐ",n:"Thứ bảy hoặc chủ nhật đều được."}],
+    bt:[{words:["还是","你","去","我去"],dap:"你去还是我去"},{words:["或者","坐地铁","我们","坐公交车","可以"],dap:"我们可以坐地铁或者坐公交车"}] },
+  { id:"weile", lv:3, ten:"为了 (để, vì)", tag:"为", ct:"为了 + mục đích，S + V",
+    gt:"Nói <b>mục đích</b> của hành động: để…, vì muốn….",
+    luu:["为了 nói mục đích, 因为 nói nguyên nhân.","Vế 为了 thường đứng đầu câu."],
+    vd:[{h:"为了身体健康，我每天跑步。",p:"wèi le shēn tǐ jiàn kāng wǒ měi tiān pǎo bù",n:"Để khỏe mạnh, ngày nào tôi cũng chạy bộ."}],
+    bt:[{words:["为了","他","努力工作","家人"],dap:"他为了家人努力工作",alt:["为了家人他努力工作"]}] }
+);
+GRAMMAR.sort((a, b) => a.lv - b.lv);

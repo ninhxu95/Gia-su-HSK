@@ -194,3 +194,15 @@ Rồi dừng, chờ duyệt.
 - Đã dùng bút thì ngón tay bị bỏ qua đến hết lượt (ra vào lại tab mới dùng lại ngón tay). Lòng bàn tay chạm trước lần đầu dùng bút có thể bị chấm một nét sai.
 - Mức Viết nhớ: menu trái, thanh dưới và logo luôn có sẵn 学 听 说 读 写 考 进 词 法 首 路 复 多, nên khi viết các chữ này vẫn nhìn thấy chữ ở menu.
 - Viết đúng ở Luyện nét không tự gỡ chữ khỏi sổ lỗi.
+
+
+## Ý tưởng tính năng (tham khảo web luyện HSK, 23/12/2026)
+
+Chưa làm, chờ duyệt. Nguồn: Chinese Grammar Wiki (AllSet Learning), HSK Online, Hack Chinese, SuperChinese.
+
+- Nghe chép chính tả: nghe câu trong `LISTENING`, gõ lại chữ Hán hoặc pinyin, chấm từng chữ.
+- Thi thử có đồng hồ đếm ngược theo thời gian thật của đề HSK, hết giờ tự nộp.
+- Bài "phân biệt cặp từ dễ nhầm" (还是/或者, 再/又, 才/就, 有点/一点) dạng chọn đáp án nhanh, gộp lỗi vào sổ lỗi.
+- Ngữ pháp HSK 3 còn thiếu so với Chinese Grammar Wiki: 一…也/都不, từ để hỏi + 都, 刚 / 刚才, 以后 / 然后 / 后来, 极了, 向, 地.
+- Theo dõi chuẩn HSK 3.0 (9 cấp): bảng đối chiếu từ HSK 2.0 cấp 1–4 sang cấp mới.
+- 6 bài ngữ pháp HSK 3 thêm ngày 23/12/2026 đang nằm ở khối `GRAMMAR.push(…)` cuối `data/ngu-phap.js`; có thể chuyển vào `G34` cho gọn.
