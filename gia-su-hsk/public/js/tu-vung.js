@@ -20,13 +20,13 @@ VIEWS.vocab = () => {
     const lvCount = l => { const ws = ALL_WORDS.filter(w => w.l === l); return `${ws.filter(w => isMastered(w.h)).length}/${ws.length}`; };
     body = `
       <div class="row">
-        <div class="seg">${[0, 1, 2, 3, 4].map(l => `<button data-lv="${l}" class="${lv === l ? "on" : ""}">${l ? `HSK ${l} <span style="opacity:.7">${lvCount(l)}</span>` : `Mọi cấp`}</button>`).join("")}</div>
-        <input type="search" id="vq" value="${esc(sub.q || "")}" placeholder="🔍 Tìm chữ Hán, pinyin, Hán Việt, nghĩa…" style="flex:1;min-width:200px">
+        <div class="seg">${[0, 1, 2, 3, 4].map(l => `<button data-lv="${l}" class="${lv === l ? "on" : ""}">${l ? `HSK ${l} <span>${lvCount(l)}</span>` : `Mọi cấp`}</button>`).join("")}</div>
+        <input type="search" id="vq" aria-label="Tìm từ" value="${esc(sub.q || "")}" placeholder="🔍 Tìm chữ Hán, pinyin, Hán Việt, nghĩa…" style="flex:1;min-width:200px">
       </div>
       <div class="topic-chips" style="margin-top:12px">
         <button class="tchip ${tp === "all" ? "on" : ""}" data-topic="all"><i>全</i>Tất cả</button>
         ${TOPICS.map(t => { const n = t.words.filter(w => isMastered(w.h)).length;
-          return `<button class="tchip ${tp === t.id ? "on" : ""}" data-topic="${t.id}"><i>${t.icon}</i>${t.ten} <span class="small" style="opacity:.6">${n}/${t.words.length}</span></button>`; }).join("")}
+          return `<button class="tchip ${tp === t.id ? "on" : ""}" data-topic="${t.id}"><i>${t.icon}</i>${t.ten} <span class="small ink2">${n}/${t.words.length}</span></button>`; }).join("")}
         <button class="tchip ${tp === "hsk" ? "on" : ""}" data-topic="hsk"><i>册</i>Danh sách HSK</button>
       </div>
       <div class="row" style="margin-top:12px">
@@ -127,7 +127,7 @@ function openWord(h, focusPractice = false) {
     <div id="wdBody">${wordDetailHTML(w)}</div>
     <div class="info-block" id="practice"><p class="eyebrow">Tự đặt câu với 「${w.h}」</p>
       <div class="small muted" style="margin-bottom:8px">Gõ chữ Hán hoặc pinyin. Gia sư sẽ sửa và giải thích bằng tiếng Việt, không viết hộ bạn.</div>
-      <textarea id="sentIn" rows="2" placeholder="Ví dụ: 我…${w.h}…">${esc(nhap("tu-" + w.h))}</textarea>
+      <textarea id="sentIn" aria-label="Câu của bạn với ${w.h}" rows="2" placeholder="Ví dụ: 我…${w.h}…">${esc(nhap("tu-" + w.h))}</textarea>
       <div class="row" style="margin-top:10px"><button class="btn seal" id="sentGo">Nhờ gia sư sửa</button><span class="small muted">Hôm nay: ${today().sentence || 0}/2 câu</span></div>
       <div id="sentOut">${aiCache["tu-" + w.h] || ""}</div>
     </div>
@@ -205,7 +205,7 @@ function flashHTML() {
   if (f.i >= f.queue.length) {
     const [a, b, c, d] = f.stats, bt = buocTiepHTML();
     return `<div class="card fc-wrap" style="text-align:center"><div class="quiz-big">完成！</div>
-      <h3>Xong lượt ôn: ${SCOPE_NAME[f.scope]}</h3>
+      <h3 data-doc>Xong lượt ôn: ${SCOPE_NAME[f.scope]}</h3>
       <div class="row" style="justify-content:center;margin:14px 0"><span class="pill due">Quên ${a}</span><span class="pill ok">Khó ${b}</span><span class="pill hsk">Nhớ ${c}</span><span class="pill">Dễ ${d}</span></div>
       <div class="row" style="justify-content:center"><button class="btn ${bt ? "ghost" : "seal"}" data-scope="due">Ôn từ đến hạn</button><button class="btn ghost" data-scope="new">5 từ mới</button>${bt ? "" : `<button class="btn ghost" data-home>Về trang chủ</button>`}</div>${bt}</div>${"<div style='height:18px'></div>" + starter}`;
   }
@@ -234,7 +234,7 @@ function flashHTML() {
       <div class="card" style="text-align:center">
         <button class="btn jade" data-fcplay style="font-size:17px;padding:14px 26px">🔊 Nghe từ</button>
         <div class="answers" style="margin-top:18px">${f.opts.map(o => `<button class="ans ${f.pick ? (o.h === w.h ? "right" : o.h === f.pick ? "wrong" : "") : ""}" data-lpick="${o.h}" ${f.pick ? "disabled" : ""}><span class="zh">${o.h}</span>${f.pick ? `<small>${flatPy(o.p)} · ${o.n}</small>` : ""}</button>`).join("")}</div>
-        ${f.pick ? `<div class="feedback">${f.pick === w.h ? `<span style="color:var(--jade)">Đúng! ${w.h} ${flatPy(w.p)} — ${w.n}</span>` : `<span style="color:var(--seal-ink)">Đáp án: ${w.h} ${flatPy(w.p)} — ${w.n}</span>`}</div>
+        ${f.pick ? `<div class="feedback" data-doc>${f.pick === w.h ? `<span style="color:var(--jade)">Đúng! ${w.h} ${flatPy(w.p)} — ${w.n}</span>` : `<span style="color:var(--seal-ink)">Đáp án: ${w.h} ${flatPy(w.p)} — ${w.n}</span>`}</div>
           <button class="btn" data-lnext>Tiếp →</button>` : `<div class="feedback muted small">Nghe và chọn chữ đúng</div>`}
       </div></div>`;
   }
@@ -242,10 +242,10 @@ function flashHTML() {
     <div class="row" style="margin-bottom:12px">${modeSeg}<span class="spacer"></span><span class="small muted">${dem}</span></div>
     <div class="progress-line"><i style="width:${f.i / f.queue.length * 100}%"></i></div>
     <div class="fc ${f.flip ? "flip" : ""}" id="fc"><div class="fc-inner">
-      <div class="fc-face">${front}</div>
-      <div class="fc-face fc-back">${back}</div></div></div>
+      <div class="fc-face" ${f.flip ? 'aria-hidden="true"' : ""}>${front}</div>
+      <div class="fc-face fc-back" ${f.flip ? "" : 'aria-hidden="true"'}>${back}</div></div></div>
     <div class="row" style="justify-content:center;margin-top:12px">${speakBtn(w.h)}<button class="btn sm ghost" data-openw="${w.h}">Xem chi tiết & đặt câu</button></div>
-    ${f.flip ? `<div class="grade">
+    ${f.flip ? `<div class="grade" role="group" aria-label="Chấm thẻ">
       <button class="g-0" data-g="0">Quên<small>ôn lại ngay</small></button>
       <button class="g-1" data-g="1">Khó<small>${nextDays(w.h, 1)} ngày</small></button>
       <button class="g-2" data-g="2">Nhớ<small>${nextDays(w.h, 2)} ngày</small></button>

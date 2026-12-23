@@ -40,8 +40,8 @@ function moDe(x, L) {
   const bt = GRAMMAR.filter(g => g.lv === L).flatMap(g => g.bt), ans = {}, ow = {};
   const qs = x.qs.map((q, i) => {
     if (q?.k === "order") {
-      const b = bt.find(b => b.dap === q.dap), laMa = a => Array.isArray(a) && new Set(a).size === a.length && a.every(v => Number.isInteger(v) && v >= 0 && v < b.words.length);
-      if (!b || !laMa(q.order) || q.order.length !== b.words.length || !laMa(q.ans)) return null;
+      const b = bt.find(b => b.dap === q.dap), n = b?.words.length;
+      if (!b || !laMa(q.order, n) || q.order.length !== n || !laMa(q.ans, n)) return null;
       ow[`mk-${i}`] = { order: [...q.order], ans: [...q.ans], res: null, msg: "" };
       return { k: "order", b };
     }
@@ -79,7 +79,7 @@ VIEWS.mock = () => {
   <div class="card"><p class="eyebrow">Thi thử mini HSK ${L} · 10 câu · khoảng 5 phút</p>
     <div class="small ink2">Đề lấy ngẫu nhiên từ vựng và ngữ pháp HSK ${L}. Đề thật HSK ${L} tính trên ${tot} điểm, đạt từ ${pass} điểm (60%).</div>
     ${m.done ? `<div class="row" style="margin-top:12px"><div class="stat-n" style="color:var(--seal-ink)">${pts}<span class="small muted" style="font-family:var(--ui)"> / ${tot} quy đổi</span></div>
-      <span class="pill ${pct >= 60 ? "hsk" : "due"}">${m.score}/${m.qs.length} câu · ${pct >= 60 ? "Đạt" : "Chưa đạt"}</span></div>
+      <span data-doc class="pill ${pct >= 60 ? "hsk" : "due"}">${m.score}/${m.qs.length} câu · ${pct >= 60 ? "Đạt" : "Chưa đạt"}</span></div>
       <div class="small ink2" style="margin-top:6px">${pct >= 80 ? "Rất tốt! Bạn có thể chuyển dần sang cấp tiếp theo." : pct >= 60 ? "Đạt rồi. Ôn thêm các từ sai trong sổ lỗi rồi thi lại để chắc hơn." : "Chưa đạt. Ôn lại từ vựng và ngữ pháp của cấp này, từ sai đã được ghi vào sổ lỗi."}</div>` : ""}</div>
   <div class="card" style="margin-top:16px">${body}
     <div class="row" style="margin-top:14px">${m.done ? `<button class="btn seal" id="mkNew">Làm đề khác</button>` : `<button class="btn seal" id="mkSubmit">Nộp bài</button>${cauDaLam() ? `<button class="btn ghost" id="mkBo">Bỏ bài, làm đề khác</button>` : ""}`}</div></div>`;

@@ -46,7 +46,7 @@ function docSaoLuu(text) {
   loc("extra", (h, x) => laTu(h) && laObj(x) && laObj(x.vd) && [x.vd.h, x.vd.p, x.vd.n, x.bo, x.meo].every(laChuoi) && Array.isArray(x.cum) && x.cum.every(laChuoi)
     ? { vd: chon(x.vd, ["h", "p", "n"]), cum: x.cum, bo: x.bo, meo: x.meo } : undefined);
   loc("days", (k, x) => laNgay(k) && laObj(x) && Object.values(x).every(n => laSo(n)) ? { min: 0, tone: 0, review: 0, newWords: 0, sentence: 0, ...x } : undefined);
-  loc("drafts", (k, x) => /^(sp|tu|tranh)-/.test(k) ? (laChuoi(x) ? x : undefined) : /^thi-[1-4]$/.test(k) ? (moDe(x, +k[4]) ? chon(x, ["L", "cau", "ans", "qs"]) : undefined) : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
+  loc("drafts", (k, x) => /^(sp|tu|tranh)-/.test(k) ? (laChuoi(x) ? x : undefined) : /^thi-[1-4]$/.test(k) ? (moDe(x, +k[4]) ? chon(x, ["L", "cau", "ans", "qs"]) : undefined) : /^(nghe|doc)-/.test(k) ? docBaiDo(x, (k[0] === "n" ? LISTENING : READING).find(b => b.id === k.slice(k.indexOf("-") + 1))) || undefined : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
   loc("done", (k, x) => laSo(x) ? x : undefined);
   loc("road", (k, x) => typeof x === "boolean" ? x : undefined);
   loc("net", (k, x) => isHan(k) && [...k].length === 1 && laObj(x) && laSo(x.t) && laSo(x.r, x.t) ? chon(x, ["r", "t"]) : undefined);
@@ -144,6 +144,61 @@ function saoLuuAfter(v) {
   bam("[data-httchac]", () => xong(hoanTacNhap(), "[data-htt]"));
 }
 
+/* ---------- Gỡ thẻ cao hơn cấp đang học khỏi lịch ôn ----------
+   App không tự gỡ. Trước khi gỡ lưu cả bản hiện tại (kèm go: các từ đã gỡ); hoàn tác chỉ trả lại thẻ và lỗi đã gỡ, không đụng phần học sau đó */
+const KEY_TRUOC_GO = KEY + "_truoc_go";
+const theTrenCap = () => ALL_WORDS.filter(w => S.words[w.h] && w.l > curLv()).sort((a, b) => !!S.words[a.h].right - !!S.words[b.h].right); // chưa nhớ lần nào đứng trước
+const laLoiQuen = (m, ds) => m.type === "char" && ds.includes(m.item) && m.detail.startsWith("Quên chữ ");
+function banTruocGo() {
+  try { const t = JSON.parse(localStorage.getItem(KEY_TRUOC_GO)); return t?.data?.words && Array.isArray(t.go) ? t : null; } catch (e) { return null; }
+}
+function goThe(ds) { // trả câu báo lỗi, hoặc "" nếu xong
+  try { localStorage.setItem(KEY_TRUOC_GO, JSON.stringify({ ...JSON.parse(goiTienDo(new Date().toISOString())), go: ds })); } catch (e) { return LOI_GHI; }
+  boHoanTac(); // bản chụp của lần chấm vừa rồi còn giữ các lỗi sắp gỡ
+  ds.forEach(h => delete S.words[h]);
+  S.mistakes = S.mistakes.filter(m => !laLoiQuen(m, ds));
+  delete sub.rv; delete sub.fc; Store.save(); // hàng đợi ôn đang dở có thể còn thẻ vừa gỡ
+  return "";
+}
+function hoanTacGo() {
+  const t = banTruocGo(); if (!t) return;
+  const ds = t.go.filter(h => t.data.words[h] && !S.words[h]), co = new Set(S.mistakes.map(m => m.id)); // từ đã học lại thì giữ bản mới
+  ds.forEach(h => S.words[h] = t.data.words[h]);
+  S.mistakes = [...S.mistakes, ...t.data.mistakes.filter(m => laLoiQuen(m, ds) && !co.has(m.id))];
+  delete sub.rv; localStorage.removeItem(KEY_TRUOC_GO); Store.save();
+}
+function goTheHTML() {
+  const ds = theTrenCap(), truoc = banTruocGo(), { chon, loi } = sub.goThe || {};
+  if (!ds.length && !truoc) return "";
+  return `<div class="card" style="margin-top:18px" id="goThe"><h3>Thẻ cao hơn cấp đang học</h3>
+    ${ds.length ? `<div class="small muted" style="margin:4px 0 12px">Lịch ôn có ${ds.length} thẻ khó hơn HSK ${curLv()}. Gỡ thẻ thì từ đó trở về “chưa học”, bạn gặp lại khi lên cấp.</div>` : ""}
+    ${loi ? `<div class="ai-box err small" role="alert" style="margin-bottom:12px">${esc(loi)}</div>` : ""}
+    ${!ds.length ? "" : !chon ? `<button class="btn sm seal" data-gomo>Xem và gỡ thẻ</button>` : `
+      <div class="small ink2">Đã chọn sẵn các thẻ mới chỉ bấm “Quên”. Bạn tự chọn thêm hoặc bỏ bớt.</div>
+      <div class="go-ds" role="group" aria-label="Thẻ cao hơn cấp đang học">${ds.map(w => { const n = S.words[w.h].right;
+        return `<label><input type="checkbox" data-gochon="${w.h}" ${chon.has(w.h) ? "checked" : ""}><span><b class="zh">${w.h}</b> ${esc(flatPy(w.p))} · ${esc(w.n)} <span class="small muted">HSK ${w.l} · ${n ? `đã nhớ ${n} lần` : "mới chỉ bấm Quên"}</span></span></label>`; }).join("")}</div>
+      <div class="row"><button class="btn sm seal" data-gogo ${chon.size ? "" : "disabled"}>Gỡ ${chon.size} thẻ</button><button class="btn sm ghost" data-gothoi>Thôi</button></div>`}
+    ${truoc ? `<div class="info-block row"><span class="small ink2" style="flex:1;min-width:180px">Đã gỡ ${truoc.go.length} thẻ lúc ${esc(new Date(truoc.ngay).toLocaleString("vi-VN"))}.</span><button class="btn sm ghost" data-gohoan>Hoàn tác</button></div>` : ""}
+  </div>`;
+}
+function goTheAfter(v) {
+  const bam = (s, f) => { const b = v.querySelector(s); if (b) b.onclick = f; };
+  const ve = (x, focus) => { sub.goThe = x; render(); $(focus)?.focus({ preventScroll: true }); };
+  bam("[data-gomo]", () => ve({ chon: new Set(theTrenCap().filter(w => !S.words[w.h].right).map(w => w.h)) }, "[data-gochon]"));
+  bam("[data-gothoi]", () => ve(null, "[data-gomo]"));
+  v.querySelectorAll("[data-gochon]").forEach(o => o.onchange = () => {
+    const c = sub.goThe.chon, b = v.querySelector("[data-gogo]");
+    if (o.checked) c.add(o.dataset.gochon); else c.delete(o.dataset.gochon);
+    b.textContent = `Gỡ ${c.size} thẻ`; b.disabled = !c.size;
+  });
+  bam("[data-gogo]", () => {
+    const ds = theTrenCap().map(w => w.h).filter(h => sub.goThe.chon.has(h)); if (!ds.length) return; // đổi cấp giữa chừng thì chỉ gỡ thẻ còn trên cấp
+    const loi = goThe(ds); if (loi) return ve({ ...sub.goThe, loi }, "[data-gogo]");
+    ve(null, "[data-gohoan]"); toast(`Đã gỡ ${ds.length} thẻ khỏi lịch ôn. Bấm Hoàn tác nếu muốn lấy lại.`);
+  });
+  bam("[data-gohoan]", () => { hoanTacGo(); ve(null, "[data-gomo]"); toast("Đã trả lại các thẻ vừa gỡ."); });
+}
+
 VIEWS.progress = () => {
   const mastered = Object.keys(S.words).filter(isMastered).length;
   const totalMin = Object.values(S.days).reduce((a, d) => a + (d.min || 0), 0);
@@ -183,7 +238,7 @@ VIEWS.progress = () => {
     <div class="card"><p class="eyebrow">Thời gian</p><div class="stat-n">${totalMin}</div><div class="small muted">phút tổng cộng</div></div>
   </div>
   <div class="grid g2" style="margin-top:18px">
-    <div class="card"><h3>Độ chính xác theo kỹ năng</h3><div class="small muted" style="margin-bottom:8px">Tỉ lệ trả lời đúng. Kỹ năng mờ là chưa luyện lần nào.</div><div class="viz">${skills}</div></div>
+    <div class="card"><h3>Độ chính xác theo kỹ năng</h3><div class="small muted" style="margin-bottom:8px">Tỉ lệ trả lời đúng. Kỹ năng ghi “—” là chưa luyện lần nào.</div><div class="viz">${skills}</div></div>
     <div class="card"><h3>Số từ đã thuộc theo cấp HSK</h3><div class="small muted" style="margin-bottom:8px">Theo danh sách HSK 2.0 chính thức (${ALL_WORDS.length} từ)</div>
       <div class="legend"><span><i style="background:var(--series-1)"></i>Đã thuộc</span><span><i style="background:var(--series-1b)"></i>Đang học</span></div>
       <div class="viz">${levels}</div></div>
@@ -212,17 +267,18 @@ VIEWS.progress = () => {
       `<div class="empty">Chưa có lỗi nào ở mục này. Lỗi khi luyện thanh, ôn flashcard hoặc đặt câu sẽ tự động vào đây.</div>`}</div>
     ${ms.length > lim ? `<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-mmore>Xem thêm ${Math.min(PAGE, ms.length - lim)} lỗi (còn ${ms.length - lim})</button></div>` : ""}
   </div>
+  ${goTheHTML()}
   ${saoLuuHTML()}
   <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn sm ghost" data-reset>Xóa toàn bộ tiến độ</button></div>`;
 };
 VIEWS.progress_after = v => {
-  saoLuuAfter(v);
+  saoLuuAfter(v); goTheAfter(v);
   v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; sub.mlimit = PAGE; render(); });
   const mm = v.querySelector("[data-mmore]"); if (mm) mm.onclick = () => { sub.mlimit = (sub.mlimit || PAGE) + PAGE; render(); };
   v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (!m) return; coHoanTac(`Đã nhớ: ${m.item}`, "", () => { m.fixed = true; Store.save(); }); render(); });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   v.querySelector("[data-revmist]").onclick = () => startFlash("mistakes");
   v.querySelector("[data-revtone]").onclick = () => { sub.quiz = { mode: "four", n: 0, ok: 0 }; go("pinyin", { ptab: "quiz" }); };
-  v.querySelector("[data-reset]").onclick = () => { if (confirm("Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được.")) { boHoanTac(); const st = S.settings; S = DEFAULT_STATE(); S.settings = st; Store.save(); render(); } };
+  v.querySelector("[data-reset]").onclick = () => { if (confirm("Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được.")) { boHoanTac(); const st = S.settings; S = DEFAULT_STATE(); S.settings = st; sub = {}; Store.save(); render(); localStorage.removeItem(KEY_TRUOC_GO); } };
 };
 

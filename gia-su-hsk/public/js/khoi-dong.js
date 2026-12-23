@@ -22,6 +22,10 @@ document.querySelectorAll("#rateSeg button").forEach(b => b.onclick = () => doiT
 $("#rateCycle").onclick = () => { const r = [0.6, 0.8, 1]; doiTocDo(r[(r.indexOf(S.settings.rate) + 1) % 3]); };
 addEventListener("keydown", e => { if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) closeModal(); }); // 229: Safari, phím kết thúc ghép chữ
 
+/* Focus bằng Tab, cuộn tới phần tử: chừa đúng chiều cao thanh trên (đổi theo cỡ màn, tai thỏ) */
+const chuaThanhTren = () => { document.documentElement.style.scrollPaddingTop = $(".topbar").offsetHeight + "px"; };
+chuaThanhTren(); new ResizeObserver(chuaThanhTren).observe($(".topbar"), { box: "border-box" });
+
 S = mergeState(Store.load()); today();
 Object.entries(S.extra || {}).forEach(([h, x]) => WORD[h] && theHienDuoc(x) && Object.assign(WORD[h], x)); // thẻ từ gia sư đã soạn
 document.body.classList.toggle("framed", IN_FRAME);

@@ -31,7 +31,7 @@ VIEWS.review = () => {
     const more = reviewQueue().length, bt = buocTiepHTML();
     return `<div class="fc-wrap"><div class="card" style="text-align:center">
       <p class="eyebrow">Ôn hôm nay</p>
-      ${r.queue.length ? `<h3>Xong lượt ôn ${r.queue.length} thẻ</h3>
+      ${r.queue.length ? `<h3 data-doc>Xong lượt ôn ${r.queue.length} thẻ</h3>
         <div class="row" style="justify-content:center;margin:14px 0"><span class="pill due">Quên ${r.stats[0]}</span><span class="pill ok">Khó ${r.stats[1]}</span><span class="pill hsk">Nhớ ${r.stats[2]}</span></div>`
         : `<h3>Hôm nay không còn gì đến hạn</h3><div class="small muted" style="margin:8px 0 14px">Từ và lỗi sẽ quay lại đúng ngày cần ôn.</div>`}
       <div class="row" style="justify-content:center">${more ? `<button class="btn seal" data-rvagain>Ôn tiếp (${more})</button>` : ""}${bt ? "" : `<button class="btn ghost" data-go="home">Về trang chủ</button>`}</div>${bt}
@@ -53,10 +53,10 @@ VIEWS.review = () => {
     <div class="row" style="margin-bottom:12px"><span class="small muted">Ôn hôm nay · từ và sổ lỗi</span><span class="spacer"></span><span class="small muted">${r.i + 1}/${r.queue.length}</span></div>
     <div class="progress-line"><i style="width:${r.i / r.queue.length * 100}%"></i></div>
     <div class="fc ${r.flip ? "flip" : ""}" id="rvc"><div class="fc-inner">
-      <div class="fc-face">${front}</div>
-      <div class="fc-face fc-back">${back}</div></div></div>
+      <div class="fc-face" ${r.flip ? 'aria-hidden="true"' : ""}>${front}</div>
+      <div class="fc-face fc-back" ${r.flip ? "" : 'aria-hidden="true"'}>${back}</div></div></div>
     <div class="row" style="justify-content:center;margin-top:12px">${[...h].some(isHan) && h.length <= 4 ? speakBtn(h) : ""}${w ? `<button class="btn sm ghost" data-openw="${esc(h)}">Xem chi tiết</button>` : ""}</div>
-    ${r.flip ? `<div class="grade" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    ${r.flip ? `<div class="grade" role="group" aria-label="Chấm thẻ" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       <button class="g-0" data-rg="0">Quên<small>ôn lại ngay</small></button>
       <button class="g-1" data-rg="1">Khó<small>${it.h ? nextDays(h, 1) : INTERVALS[Math.max(1, box)]} ngày</small></button>
       <button class="g-2" data-rg="2">Nhớ<small>${it.h ? nextDays(h, 2) : INTERVALS[Math.min(INTERVALS.length - 1, box + 1)]} ngày</small></button></div>` :

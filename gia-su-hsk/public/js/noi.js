@@ -19,7 +19,7 @@ VIEWS.speaking = () => {
         <div style="margin-top:12px">${sentenceLine(q.q.h, q.q.p, q.q.n)}</div>
         <div class="info-block small"><span class="muted">Từ gợi ý nên dùng:</span> ${q.tu.map(t => `<span class="pill ok zh" style="font-size:14px">${esc(t)}</span>`).join(" ")}</div>
         <div class="small muted" style="margin:12px 0 8px">Trả lời 3–5 câu như đang nói với giám khảo (chữ Hán hoặc pinyin). Đồng hồ ${q.t} giây chạy khi bạn bắt đầu gõ.</div>
-        <textarea id="spIn" rows="5" placeholder="我叫……">${esc(sub.sp.text)}</textarea>
+        <textarea id="spIn" aria-label="Câu trả lời của bạn" rows="5" placeholder="我叫……">${esc(sub.sp.text)}</textarea>
         <div class="row" style="margin-top:10px"><button class="btn seal" id="spGo">Nộp bài, nhờ gia sư nhận xét</button><span class="small muted" id="spCount">${hanCount(sub.sp.text)} chữ</span></div>
         <div id="spOut">${aiCache["sp-" + i] || ""}</div>
         <div id="spBuoc">${aiCache["sp-" + i] && !aiBusy.has("sp-" + i) ? buocTiepHTML() : ""}</div>
@@ -50,7 +50,7 @@ VIEWS.speaking_after = v => {
       `\nThêm vào JSON trường "mau": {"h": "một câu trả lời mẫu trình độ HSK ${lvXem()}, ${lvXem() <= 2 ? "2–3 câu ngắn" : "4–6 câu"}, cùng ý chính với học viên nếu có thể", "p": "pinyin của mau.h", "n": "nghĩa tiếng Việt"}.`;
     aiRun(v.querySelector("#spOut"), prompt, r => {
       logActivity("sk_speaking"); skill("speaking", (+r.tong || 0) >= 60); logErrors(r.loi, "bài nói"); xoaNhap(khoa, txt);
-      setTimeout(() => { const o = $("#spBuoc"); if (o && aiCache["sp-" + sub.sp.i]) o.innerHTML = buocTiepHTML(); }, 0);
+      setTimeout(() => { const o = $("#spBuoc"); if (o && aiCache["sp-" + sub.sp.i]) { o.innerHTML = buocTiepHTML(); docMoi(); } }, 0);
       return gradeHTML(r, txt) + (r.mau ? `<div class="ai-box"><p class="eyebrow">Câu trả lời mẫu HSK ${lvXem()}</p>${sentenceLine(r.mau.h, r.mau.p, r.mau.n)}
         <button class="btn sm ghost" data-say="${esc(r.mau.h)}" style="margin-top:8px">🔊 Nghe mẫu</button></div>` : "");
     }, "Gia sư đang nghe câu trả lời của bạn…", "sp-" + sub.sp.i);

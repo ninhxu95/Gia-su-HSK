@@ -35,26 +35,29 @@ function tasksToday() {
 const SESSION_SIZE = { 10: { rv: 10, nw: 3, p: [3, 3, 4] }, 15: { rv: 15, nw: 5, p: [5, 5, 5] }, 20: { rv: 20, nw: 8, p: [7, 7, 6] } };
 function sessionSteps() {
   const d = today(), z = SESSION_SIZE[S.settings.dailyMin] || SESSION_SIZE[15], due = reviewQueue().length;
-  const rvGoal = due ? Math.min(z.rv, d.review + due) : Math.max(d.review, 1), rvCur = due ? d.review : rvGoal;
+  // d.dichOn: đích đã chốt ở lần quay lại ôn; thẻ đến hạn phát sinh sau đó không kéo bước này thành chưa xong nữa
+  const rvGoal = d.dichOn || (due ? Math.min(z.rv, d.review + due) : Math.max(d.review, 1)), rvCur = due ? d.review : rvGoal;
   const phatAm = currentStage().lv === 0; // còn ở chặng phát âm của Lộ trình: bước 2 là luyện thanh thay cho từ mới, bước 3 luôn nghe
   const speakDay = !phatAm && aiStatus.state === "ready" && new Date().getDate() % 2 === 1; // nói cần gia sư AI chấm; chưa kết nối thì luôn nghe
-  return [
-    { r: ["review"], ic: "复", ten: "Ôn hôm nay", mo: due ? `Ôn ${rvGoal} thẻ từ và sổ lỗi` : "Không còn gì đến hạn", phut: z.p[0], cur: rvCur, goal: rvGoal,
-      go: () => { sub.rv = newRv(rvCur >= rvGoal ? Infinity : rvGoal - rvCur); go("review"); } },
+  const ds = [
+    { r: ["review"], ic: "复", ten: "Ôn hôm nay", mo: !due ? "Không còn gì đến hạn" : d.dichOn && rvCur >= rvGoal ? `Còn ${due} thẻ đến hạn, để buổi sau` : `Ôn ${rvGoal} thẻ từ và sổ lỗi`, phut: z.p[0], cur: rvCur, goal: rvGoal,
+      go: () => { if (rvCur < rvGoal && ds.some((t, k) => k && t.cur >= t.goal)) { d.dichOn = rvGoal; Store.save(); } // quay lại ôn sau khi đã xong bước khác: mỗi ngày một lần
+        sub.rv = newRv(rvCur >= rvGoal ? Infinity : rvGoal - rvCur); go("review"); } },
     phatAm ? { r: ["pinyin"], ic: "声", ten: "Luyện thanh: 10 câu nghe đoán thanh", mo: "Chặng phát âm: chú ý thanh 2 và 3", phut: z.p[1], cur: d.tone, goal: 10, go: () => go("pinyin", { ptab: "quiz" }) }
       : { r: ["vocab"], ic: "新", ten: `Học ${z.nw} từ mới HSK ${curLv()}`, mo: "Từ mới theo cấp đang học, kèm mẹo nhớ chữ", phut: z.p[1], cur: d.newWords, goal: z.nw,
       go: () => { sub.lv = 0; sub.newN = Math.max(1, z.nw - d.newWords); startFlash("new"); } },
     speakDay ? { r: ["speaking", "listening"], ic: "说", ten: "Nói: trả lời 1 câu hỏi", mo: "Câu hỏi theo cấp, gia sư AI nhận xét", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("speaking") }
       : { r: ["speaking", "listening"], ic: "听", ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("listening") }
   ];
+  return ds;
 }
 /* Đặt ở chỗ vừa làm xong bài: trang đang mở thuộc bước nào (r) và bước đó đã đạt mục tiêu thì mời sang bước kế chưa xong.
-   Rỗng nếu trang không thuộc buổi học hoặc chưa đạt */
+   Đã quay lại ôn một lần (d.dichOn) thì không dẫn về ôn nữa, thẻ đến hạn để buổi sau. Rỗng nếu trang không thuộc buổi học hoặc chưa đạt */
 function buocTiepHTML() {
   const ds = sessionSteps(), xong = k => ds[k].cur >= ds[k].goal, i = ds.findIndex(t => t.r.includes(route));
   if (i < 0 || !xong(i)) return "";
-  const ke = [...ds.keys()].filter(k => !xong(k)).sort((a, b) => (a < i) - (b < i))[0];
-  return `<div class="buoc-tiep">${ke == null ? `<b class="ok-t">✓ Xong buổi hôm nay</b><button class="btn seal" data-go="home">Về Trang chủ</button>`
+  const ke = [...ds.keys()].filter(k => !xong(k) && (k || !today().dichOn)).sort((a, b) => (a < i) - (b < i))[0], con = ke == null && reviewQueue().length;
+  return `<div class="buoc-tiep" data-doc>${ke == null ? `<div><b class="ok-t">✓ Xong ${ds.every((_, k) => xong(k)) ? "buổi hôm nay" : `bước ${i + 1}/${ds.length}`}</b>${con ? `<div class="small ink2">Còn ${con} thẻ đến hạn, để buổi sau.</div>` : ""}</div><button class="btn seal" data-go="home">Về Trang chủ</button>`
     : `<div><b class="ok-t">✓ Xong bước ${i + 1}/${ds.length}</b><div class="small ink2">Tiếp theo: ${ds[ke].ten}</div></div><button class="btn seal" data-buoc="${ke}">Bước tiếp →</button>`}</div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-buoc]"); if (b) sessionSteps()[+b.dataset.buoc].go(); });
@@ -82,7 +85,7 @@ function ringSVG(frac, label, cap = "HSK 4") {
     <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="10"/>
     <circle cx="60" cy="60" r="${r}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 60 60)"/>
     <text x="60" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="700" font-family="var(--display)">${Math.round(frac * 1000) / 10}%</text>
-    <text x="60" y="78" text-anchor="middle" fill="currentColor" opacity=".6" font-size="10">${cap}</text></svg>`;
+    <text x="60" y="78" text-anchor="middle" fill="currentColor" font-size="10">${cap}</text></svg>`;
 }
 const TIPS = [
   () => `<b>你好</b> viết nǐ hǎo nhưng đọc <b>ní hǎo</b>: hai thanh 3 liền nhau thì thanh đầu thành thanh 2.`,
@@ -173,13 +176,13 @@ VIEWS.home = () => {
       <div class="big-zh">加油</div>
       <p class="eyebrow">${chaoBuoi()} · ${new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" })}</p>
       <h2>Hôm nay mình học ${d.min} / ${M} phút</h2>
-      <div class="ink2" style="color:inherit;opacity:.75">Buổi học: xong ${doneN}/${steps.length} bước. ${doneN === steps.length ? "Xong hết rồi, 太棒了！" : "Từng chút một, mỗi ngày."}</div>
+      <div class="ink2" style="color:inherit">Buổi học: xong ${doneN}/${steps.length} bước. ${doneN === steps.length ? "Xong hết rồi, 太棒了！" : "Từng chút một, mỗi ngày."}</div>
       <div class="ringwrap">
         ${ringSVG(mastered / goalW, `Tiến độ HSK ${L}`, `HSK ${L}`)}
         <div>
-          <div class="stat-n">${mastered}<span style="font-size:18px;opacity:.6"> / ${goalW}</span></div>
-          <div style="opacity:.7;font-size:14px">từ HSK 1–${L} đã thuộc · ${learning} từ đang học</div>
-          <div style="opacity:.55;font-size:12px;margin-top:6px">"Thuộc" = nhớ đúng qua ${MASTER_BOX} lần ôn giãn cách</div>
+          <div class="stat-n">${mastered}<span style="font-size:18px"> / ${goalW}</span></div>
+          <div style="font-size:14px">từ HSK 1–${L} đã thuộc · ${learning} từ đang học</div>
+          <div style="font-size:12px;margin-top:6px">"Thuộc" = nhớ đúng qua ${MASTER_BOX} lần ôn giãn cách</div>
         </div>
       </div>
     </div>

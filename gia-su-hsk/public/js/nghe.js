@@ -17,8 +17,8 @@ function giongHTML() {
     <div class="small ink2">Cài xong, đóng hẳn trình duyệt hoặc app rồi mở lại. Tên mục có thể khác một chút tùy máy.</div></div>`;
 }
 VIEWS.listening = () => {
-  const list = byLv(LISTENING), L = list.find(x => x.id === sub.lid) || list[0];
-  const st = sub.ls = (sub.nghe ||= {})[L.id] ||= { id: L.id, ans: {}, done: false, plays: 0, score: 0 };
+  const list = byLv(LISTENING), L = baiMo(list, "nghe-", sub.lid, sub.ls?.id);
+  const st = sub.ls = (sub.nghe ||= {})[L.id] ||= moBai("nghe-", L);
   return lvBarHTML() + lessonChips(list, L, "lid") + `
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
@@ -32,7 +32,7 @@ VIEWS.listening = () => {
       ${st.done ? `<div class="info-block"><p class="eyebrow">Transcript · bấm câu để nghe lại</p>
         ${L.lines.map(l => `<div class="tline"><span class="who ${l.ai}">${l.ai === "nam" ? "男" : "女"}</span><div style="flex:1;min-width:0">${sentenceLine(l.h, l.p, l.n)}</div></div>`).join("")}</div>` : `<div class="empty" style="margin-top:14px">Transcript (chữ Hán + pinyin + dịch) sẽ hiện sau khi nộp bài.</div>`}
     </div>
-    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk">${st.score}/${L.qs.length}</span>` : ""}</div>
+    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk" data-doc>Đúng ${st.score}/${L.qs.length}</span>` : ""}</div>
       ${L.qs.map((q, i) => questionHTML(q, `${L.id}-${i}`, st)).join("")}
       <div class="row" style="margin-top:14px">${st.done ? `<button class="btn ghost" id="lsRedo">Làm lại bài này</button>` : `<button class="btn seal" id="lsSubmit">Nộp bài</button>`}</div>
       ${st.done ? buocTiepHTML() : ""}
@@ -42,7 +42,7 @@ VIEWS.listening = () => {
 VIEWS.listening_after = v => {
   const L = LISTENING.find(x => x.id === sub.ls.id), st = sub.ls;
   v.querySelectorAll("[data-lid]").forEach(b => b.onclick = () => { window.speechSynthesis?.cancel(); sub.lid = b.dataset.lid; render(); });
-  bindQuestions(v, st);
+  bindQuestions(v, st, "nghe-");
   v.querySelector("#lsPlay").onclick = () => {
     const doc = speakSeq(L.lines, { onLine: i => document.querySelectorAll("#lsWave i").forEach((el, k) => el.classList.toggle("on", k === i)),
       onEnd: () => document.querySelectorAll("#lsWave i").forEach(el => el.classList.remove("on")) });

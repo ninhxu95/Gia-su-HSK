@@ -1,6 +1,6 @@
 /* Service worker: cho phép mở app khi mất mạng.
-   Trang và file tĩnh: lấy mạng trước, lưu bản dự phòng. /api/ (gia sư AI) luôn đi qua mạng. */
-const CACHE = "giasu-hsk-goc-v8";
+   Trang và file tĩnh: lấy mạng trước, lưu bản dự phòng; mạng quá 3 giây chưa trả xong thì dùng bản đã lưu. /api/ (gia sư AI) luôn đi qua mạng. */
+const CACHE = "giasu-hsk-goc-v9";
 /* Hai file nặng của tab Luyện nét: không vào SHELL, lưu khi dùng lần đầu, ở kho riêng để tăng CACHE không làm mất bản offline */
 const CACHE_NET = "giasu-hsk-net-v1", FILE_NET = ["/data/net-chu.js", "/js/vendor/hanzi-writer.min.js"];
 const SHELL = [
@@ -20,15 +20,23 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        if (res.ok) { // trang lỗi 5xx không được đè lên bản offline đang tốt
-          const copy = res.clone();
-          e.waitUntil(caches.open(FILE_NET.includes(url.pathname) ? CACHE_NET : CACHE).then(c => c.put(e.request, copy)));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request).then(r => r || caches.match("/index.html")))
-  );
+  const mang = fetch(e.request).then(async res => {
+    // trang lỗi 5xx không được đè lên bản offline đang tốt. Chờ lưu xong mới trả: thân file kẹt giữa chừng cũng bị tính giờ
+    if (res.ok) await caches.open(FILE_NET.includes(url.pathname) ? CACHE_NET : CACHE).then(c => c.put(e.request, res.clone())).catch(() => {});
+    return res;
+  });
+  e.waitUntil(mang.catch(() => {})); // đã trả bản lưu thì vẫn tải tiếp để lần sau có bản mới
+  e.respondWith(tra(e.request, mang));
 });
+const CHO = 3000;
+let dungLuu = 0; // vừa phải chờ đủ 3 giây: đến giờ này thì lấy bản lưu ngay, để cả lượt mở app chỉ chờ một lần
+async function tra(req, mang) {
+  const cho = Date.now() < dungLuu ? 0 : CHO;
+  try {
+    if (await Promise.race([mang, new Promise(xong => setTimeout(xong, cho))])) return await mang;
+    const luu = await caches.match(req);
+    if (!luu) return await mang; // chưa có bản lưu thì đành chờ
+    if (cho) dungLuu = Date.now() + 10000;
+    return luu;
+  } catch (err) { return (await caches.match(req)) || caches.match("/index.html"); }
+}

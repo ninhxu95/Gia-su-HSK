@@ -2,10 +2,8 @@
 
 /* ---------- Đọc ---------- */
 VIEWS.reading = () => {
-  const list = byLv(READING), R = list.find(x => x.id === sub.rid) || list[0];
-  // lượt làm mới thì bỏ câu sắp xếp cũ, kẻo lộ đáp án
-  if (!(sub.docBai ||= {})[R.id] && sub.ow) delete sub.ow[`r-${R.id}-order`];
-  sub.rd = sub.docBai[R.id] ||= { id: R.id, ans: {}, done: false, tok: null, score: 0 };
+  const list = byLv(READING), R = baiMo(list, "doc-", sub.rid, sub.rd?.id);
+  sub.rd = (sub.docBai ||= {})[R.id] ||= moBai("doc-", R);
   const st = sub.rd, tk = st.tok != null ? R.t[st.tok] : null;
   const oi = R.qs.findIndex(q => q.k === "order"), okey = `r-${R.id}-order`;
   if (oi >= 0) OW_CHECK[okey] = ans => { const ok = ans.every((v, i) => v === i); if (!sub.ow[okey].tried) { sub.ow[okey].tried = true; skill("reading", ok); }
@@ -23,7 +21,7 @@ VIEWS.reading = () => {
       <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-say="${esc(R.t.map(t => typeof t === "string" ? t : t[0]).join(""))}">🔊 Nghe cả bài</button></div>
       ${st.done ? `<div class="info-block"><p class="eyebrow">Bản dịch</p><div class="small ink2">${esc(R.dich)}</div></div>` : ""}
     </div>
-    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk">${st.score}/${R.qs.length}</span>` : ""}</div>
+    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk" data-doc>Đúng ${st.score}/${R.qs.length}</span>` : ""}</div>
       ${R.qs.map((q, i) => q.k === "order" ? `<div class="qbox"><div class="small muted">${esc(q.q.n)}</div><div style="margin-top:8px">${owHTML(okey, q.s, { exam: st.done, done: st.done })}</div>
           ${st.done ? `<div class="small ink2">${esc(q.gt)}</div>` : ""}</div>` : questionHTML(q, `${R.id}-${i}`, st)).join("")}
       <div class="row" style="margin-top:14px">${st.done ? `<button class="btn ghost" id="rdRedo">Làm lại bài này</button>` : `<button class="btn seal" id="rdSubmit">Nộp bài</button>`}</div>
@@ -38,7 +36,8 @@ VIEWS.reading_after = v => {
     if (d < 0) scrollBy(0, d); // màn hẹp: ô tra dính ở trên, có nghĩa thì cao thêm và có thể che từ vừa bấm
   });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
-  bindQuestions(v, st);
+  bindQuestions(v, st, "doc-");
+  v.querySelectorAll(`[data-ow="${okey}"]`).forEach(b => b.onclick = () => { st.cau = R.qs.findIndex(q => q.k === "order"); }); // ghép mảnh do loi.js xử lý sau đó
   const sb = v.querySelector("#rdSubmit");
   if (sb) sb.onclick = () => {
     const oq = R.qs.find(q => q.k === "order"), ow = sub.ow?.[okey];

@@ -39,7 +39,7 @@ VIEWS.writing = () => {
       <div class="grid g3">${de.items.map((it, i) => { const k = `${de.id}-${i}`; return `<div class="card">
         <div class="scene">${it.tranh}</div><div class="small ink2" style="text-align:center;margin:6px 0 10px">${esc(it.mo)}</div>
         <div class="row" style="justify-content:center"><span class="sent" style="font-size:28px">${rubyHTML(it.tu, it.p)}</span>${speakBtn(it.tu)}</div>
-        <textarea rows="2" data-wt="${k}" placeholder="Viết một câu có「${it.tu}」">${esc(sub.wt[k] ?? nhap("tranh-" + k))}</textarea>
+        <textarea rows="2" data-wt="${k}" aria-label="Câu ${i + 1}: viết câu có ${it.tu}" placeholder="Viết một câu có「${it.tu}」">${esc(sub.wt[k] ?? nhap("tranh-" + k))}</textarea>
         <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-whint="${k}">💡 Gợi ý</button><button class="btn sm seal" data-wgrade="${k}">Chấm câu</button></div>
         <div id="wo-${k}">${aiCache["wh-" + k] || ""}${aiCache["wg-" + k] || ""}</div></div>`; }).join("")}</div>`;
   }
@@ -50,9 +50,9 @@ VIEWS.writing = () => {
         <div class="small muted">Câu ${i + 1}</div>
         <div class="zh" style="font-size:22px;margin:6px 0">${esc(it.s).replace("___", `<span class="blank"><b class="tc${toneOf(it.p)}">${esc(it.p)}</b></span>`)}</div>
         <div class="small ink2">${esc(it.n)}</div>
-        <div class="row" style="margin-top:8px"><input type="text" data-wc="${k}" value="${esc(sub.wc[k] || "")}" placeholder="Chữ Hán" style="max-width:130px" class="${ok == null ? "" : ok ? "in-ok" : "in-bad"}">
+        <div class="row" style="margin-top:8px"><input type="text" data-wc="${k}" aria-label="Câu ${i + 1}: chữ Hán của ${esc(it.p)}" value="${esc(sub.wc[k] || "")}" placeholder="Chữ Hán" style="max-width:130px" class="${ok == null ? "" : ok ? "in-ok" : "in-bad"}">
           <button class="btn sm seal" data-wccheck="${k}">Kiểm tra</button></div>
-        ${ok != null ? `<div class="small ${ok ? "ok-t" : "bad-t"}" style="margin-top:6px">${ok ? "✓ Đúng" : `✗ Đáp án: ${esc(it.a)}`}${(it.hv || WORD[it.a]?.hv) ? ` · Hán Việt: ${esc(it.hv || WORD[it.a].hv)}` : ""} ${speakBtn(it.s.replace("___", it.a))}</div>` : ""}</div>`; }).join("")}</div>`;
+        ${ok != null ? `<div data-doc class="small ${ok ? "ok-t" : "bad-t"}" style="margin-top:6px">${ok ? "✓ Đúng" : `✗ Đáp án: ${esc(it.a)}`}${(it.hv || WORD[it.a]?.hv) ? ` · Hán Việt: ${esc(it.hv || WORD[it.a].hv)}` : ""} ${speakBtn(it.s.replace("___", it.a))}</div>` : ""}</div>`; }).join("")}</div>`;
   }
   if (tab === "doan") body = doanHTML(de);
   if (tab === "net") body = netHTML();
@@ -72,7 +72,7 @@ function doanHTML(de) {
   const ideas = de.y.map((q, k) => ({ q, v: d.ideas[k] || "" }));
   let body = "";
   if (st === 0) body = `<p class="ink2 small">Viết ý bằng <b>tiếng Việt</b>, ngắn thôi. Gia sư sẽ không viết hộ, chỉ giúp bạn tìm từ và cấu trúc.</p>
-    ${ideas.map((x, k) => `<div style="margin-bottom:10px"><div class="small muted">Ý ${k + 1}: ${x.q}</div><input type="text" data-idea="${k}" value="${esc(x.v)}" placeholder="Ví dụ: ..."></div>`).join("")}
+    ${ideas.map((x, k) => `<div style="margin-bottom:10px"><div class="small muted">Ý ${k + 1}: ${x.q}</div><input type="text" data-idea="${k}" aria-label="Ý ${k + 1}: ${esc(x.q)}" value="${esc(x.v)}" placeholder="Ví dụ: ..."></div>`).join("")}
     <button class="btn seal" data-step="1">Tiếp: xin gợi ý →</button>`;
   if (st === 1) body = `<p class="ink2 small">Gia sư gợi ý từ vựng và cấu trúc cho từng ý của bạn.</p>
     <div class="row"><button class="btn jade" id="dvHint">💡 Xin gợi ý cho các ý</button><button class="btn ghost" data-step="2">Bỏ qua, tự viết →</button></div>
@@ -80,7 +80,7 @@ function doanHTML(de) {
     ${aiCache["dvh-" + de.id] ? `<button class="btn seal" data-step="2" style="margin-top:12px">Tiếp: viết từng câu →</button>` : ""}`;
   if (st === 2) body = `<p class="ink2 small">Mỗi ý viết 1–2 câu tiếng Trung, bấm "Sửa" để gia sư kiểm tra. Có thể giữ câu của mình hoặc dùng bản đã sửa.</p>
     ${ideas.map((x, k) => `<div class="info-block"><div class="small muted">Ý ${k + 1}: ${esc(x.v || x.q)}</div>
-      <textarea rows="2" data-sent="${k}">${esc(d.sents[k] || "")}</textarea>
+      <textarea rows="2" data-sent="${k}" aria-label="Câu tiếng Trung cho ý ${k + 1}">${esc(d.sents[k] || "")}</textarea>
       <div class="row" style="margin-top:6px"><button class="btn sm seal" data-fix="${k}">Sửa câu này</button>${d.fixed?.[k] ? `<button class="btn sm jade" data-use="${k}">Dùng bản sửa</button>` : ""}</div>
       <div id="dvs-${k}">${aiCache[`dvs-${de.id}-${k}`] || ""}</div></div>`).join("")}
     <button class="btn seal" data-step="3" style="margin-top:12px">Tiếp: ghép đoạn →</button>`;
@@ -88,7 +88,7 @@ function doanHTML(de) {
     if (!d.para) d.para = ghepCau(d);
     const n = hanCount(d.para);
     body = `<p class="ink2 small">Đọc lại cả đoạn, thêm từ nối (首先, 然后, 而且, 所以, 最后…) cho mạch lạc.</p>
-      <textarea rows="6" id="dvPara" class="zh">${esc(d.para)}</textarea>
+      <textarea rows="6" id="dvPara" aria-label="Đoạn văn" class="zh">${esc(d.para)}</textarea>
       <div class="row" style="margin-top:8px"><span class="pill ${n >= 80 && n <= 100 ? "hsk" : "due"}" id="dvCount">${n} chữ · cần 80–100</span>
         <button class="btn sm ghost" id="dvSay" data-say="${esc(d.para)}">🔊 Nghe đoạn văn</button><span class="spacer"></span><button class="btn seal" data-step="4">Tiếp: nộp chấm →</button></div>`;
   }
