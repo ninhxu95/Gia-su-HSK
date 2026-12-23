@@ -18,7 +18,7 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
 
 ### Trạng thái
 
-Nhánh `sua-ux-dot-1`, tách từ `main`, đã duyệt để push và mở PR vào `main`, **chưa gộp**. Nhánh `thu-gon-thanh-ben` (thanh bên thu gọn, `00b3c68`) nằm riêng, chưa gộp vào `main`; đã thử ghép với nhánh này đến hết Đợt 3, không xung đột.
+Nhánh `sua-ux-dot-1`, tách từ `main`, đã duyệt để push và mở PR vào `main`, **chưa gộp**. Đã ghép `main` có thanh bên thu gọn (PR 11, `25e4e8b`) vào nhánh này.
 
 | Đợt | Tình trạng | Commit |
 |---|---|---|
@@ -40,7 +40,7 @@ Nhánh `sua-ux-dot-1`, tách từ `main`, đã duyệt để push và mở PR v�
 - [ ] Thử trên điện thoại thật (iPhone, Android): nút Hoàn tác trên thanh trên cùng, trang Cài đặt, xuất và nhập file sao lưu.
 - [ ] Thử VoiceOver, TalkBack thật: lời đọc từ `#docLen`, mặt thẻ úp, nút Hoàn tác.
 - [ ] Thử gia sư AI thật từ trang Cài đặt: lưu khóa, "Thử gia sư", hủy sau 30 giây.
-- [ ] Sau khi push: thử link xem trước của Cloudflare (mất mạng, mạng yếu, cập nhật từ bản cũ lên `giasu-hsk-goc-v10`).
+- [ ] Sau khi push: thử link xem trước của Cloudflare (mất mạng, mạng yếu, cập nhật từ bản cũ lên `giasu-hsk-goc-v11`).
 
 ### Cách làm đã thống nhất
 

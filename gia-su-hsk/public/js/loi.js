@@ -502,8 +502,8 @@ function traFocus(m, doiTrang) {
 function renderNav() {
   $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div>${TEN_APP}</div></div>` +
     NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
-      `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.ten}</button>`).join("") +
-    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm, Z hoàn tác.</div>`;
+      `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}" aria-label="${n.ten}"><span class="ic">${n.ic}</span><span>${n.ten}</span></button>`).join("") +
+    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm, Z hoàn tác.</div><div class="gon-day"><button id="gonBtn"></button></div>`;
   const bottom = NAV.filter(n => n.bottom);
   $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
     `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog"><span class="ic">多</span>Thêm</button>`;
@@ -542,6 +542,9 @@ function applySettings() {
   $("#themeBtn").textContent = st.theme === "dark" ? "☀" : "☾";
   document.querySelectorAll("#rateSeg button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.rate));
   $("#rateCycle").textContent = `🔊 ${st.rate}x`;
+  document.body.classList.toggle("gon", !!st.gon);
+  const g = $("#gonBtn"); // sửa tại chỗ để không mất focus
+  g.textContent = st.gon ? "»" : "« Thu gọn"; g.setAttribute("aria-expanded", !st.gon); g.setAttribute("aria-label", st.gon ? "Mở rộng thanh bên" : "Thu gọn thanh bên");
   ghiNutChon();
 }
 /* Hàng cuộn ngang (chủ đề, bài học, tab): vẽ lại mà danh sách như cũ thì giữ chỗ cuộn.

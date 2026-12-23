@@ -1,6 +1,6 @@
 /* Service worker: cho phép mở app khi mất mạng.
    Trang và file tĩnh: lấy mạng trước, lưu bản dự phòng; mạng quá 3 giây chưa trả xong thì dùng bản đã lưu. /api/ (gia sư AI) luôn đi qua mạng. */
-const CACHE = "giasu-hsk-goc-v10";
+const CACHE = "giasu-hsk-goc-v11";
 /* Hai file nặng của tab Luyện nét: không vào SHELL, lưu khi dùng lần đầu, ở kho riêng để tăng CACHE không làm mất bản offline */
 const CACHE_NET = "giasu-hsk-net-v1", FILE_NET = ["/data/net-chu.js", "/js/vendor/hanzi-writer.min.js"];
 const SHELL = [

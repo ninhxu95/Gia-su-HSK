@@ -72,6 +72,27 @@ input[type=search]{font:inherit;font-size:16px;border:1.5px solid var(--line);bo
 .nav-item.on .ic{background:var(--seal-btn);color:#fff}
 .side-sep{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:16px 12px 4px}
 .side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 10px}
+/* Thu gọn thanh bên (body.gon): chỉ còn cột icon. Nút dính đáy vì menu dài hơn màn laptop */
+.side{scroll-padding-bottom:80px}
+.gon-day{position:sticky;bottom:-26px;display:flex;justify-content:center;flex:none;width:100%;margin-bottom:-26px;padding:10px 0 26px;background:var(--paper-2)}
+#gonBtn{flex:1;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:15px}
+#gonBtn:focus-visible{outline:3px solid var(--seal);outline-offset:-3px}
+@media (min-width:901px){
+  .side{z-index:25} /* tên mục phải nằm trên .topbar */
+  .gon .app{grid-template-columns:calc(76px + env(safe-area-inset-left)) minmax(0,1fr)}
+  .gon .side{align-items:center;padding-left:env(safe-area-inset-left);padding-right:0}
+  .gon .brand{margin:0 0 16px}
+  .gon .brand div:last-child,.gon .side-foot{display:none}
+  .gon .side .side-sep{flex:none;width:32px;height:1px;margin:6px 0;background:var(--line);font-size:0}
+  .gon .side .nav-item{flex:none;width:48px;height:48px;padding:0;justify-content:center;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+  .gon .side .nav-item .ic{background:none;font-size:20px}
+  .gon .side .nav-item.on{background:var(--seal-btn);border-color:var(--seal-btn)}
+  .gon .gon-day{margin-top:auto} .gon #gonBtn{flex:none}
+  /* fixed để khung cuộn của .side không cắt mất; top đặt trong khoi-dong.js */
+  .gon .side .nav-item span+span{position:fixed;left:calc(72px + env(safe-area-inset-left));transform:translateY(-50%);visibility:hidden;pointer-events:none;white-space:nowrap;padding:5px 10px;border-radius:8px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:400}
+  .gon .side .nav-item:is(:hover,:focus-visible) span+span{visibility:visible}
+}
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){.app.muot{transition:grid-template-columns .22s ease}}
 
 .main{min-width:0;padding:0 0 110px}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) 14px 32px;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
