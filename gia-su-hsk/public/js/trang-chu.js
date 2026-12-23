@@ -39,15 +39,25 @@ function sessionSteps() {
   const phatAm = currentStage().lv === 0; // còn ở chặng phát âm của Lộ trình: bước 2 là luyện thanh thay cho từ mới, bước 3 luôn nghe
   const speakDay = !phatAm && aiStatus.state === "ready" && new Date().getDate() % 2 === 1; // nói cần gia sư AI chấm; chưa kết nối thì luôn nghe
   return [
-    { ic: "复", ten: "Ôn hôm nay", mo: due ? `Ôn ${rvGoal} thẻ từ và sổ lỗi` : "Không còn gì đến hạn", phut: z.p[0], cur: rvCur, goal: rvGoal,
+    { r: ["review"], ic: "复", ten: "Ôn hôm nay", mo: due ? `Ôn ${rvGoal} thẻ từ và sổ lỗi` : "Không còn gì đến hạn", phut: z.p[0], cur: rvCur, goal: rvGoal,
       go: () => { sub.rv = newRv(rvCur >= rvGoal ? Infinity : rvGoal - rvCur); go("review"); } },
-    phatAm ? { ic: "声", ten: "Luyện thanh: 10 câu nghe đoán thanh", mo: "Chặng phát âm: chú ý thanh 2 và 3", phut: z.p[1], cur: d.tone, goal: 10, go: () => go("pinyin", { ptab: "quiz" }) }
-      : { ic: "新", ten: `Học ${z.nw} từ mới HSK ${curLv()}`, mo: "Từ mới theo cấp đang học, kèm mẹo nhớ chữ", phut: z.p[1], cur: d.newWords, goal: z.nw,
+    phatAm ? { r: ["pinyin"], ic: "声", ten: "Luyện thanh: 10 câu nghe đoán thanh", mo: "Chặng phát âm: chú ý thanh 2 và 3", phut: z.p[1], cur: d.tone, goal: 10, go: () => go("pinyin", { ptab: "quiz" }) }
+      : { r: ["vocab"], ic: "新", ten: `Học ${z.nw} từ mới HSK ${curLv()}`, mo: "Từ mới theo cấp đang học, kèm mẹo nhớ chữ", phut: z.p[1], cur: d.newWords, goal: z.nw,
       go: () => { sub.lv = 0; sub.newN = Math.max(1, z.nw - d.newWords); startFlash("new"); } },
-    speakDay ? { ic: "说", ten: "Nói: trả lời 1 câu hỏi", mo: "Câu hỏi theo cấp, gia sư AI nhận xét", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("speaking") }
-      : { ic: "听", ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("listening") }
+    speakDay ? { r: ["speaking", "listening"], ic: "说", ten: "Nói: trả lời 1 câu hỏi", mo: "Câu hỏi theo cấp, gia sư AI nhận xét", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("speaking") }
+      : { r: ["speaking", "listening"], ic: "听", ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("listening") }
   ];
 }
+/* Đặt ở chỗ vừa làm xong bài: trang đang mở thuộc bước nào (r) và bước đó đã đạt mục tiêu thì mời sang bước kế chưa xong.
+   Rỗng nếu trang không thuộc buổi học hoặc chưa đạt */
+function buocTiepHTML() {
+  const ds = sessionSteps(), xong = k => ds[k].cur >= ds[k].goal, i = ds.findIndex(t => t.r.includes(route));
+  if (i < 0 || !xong(i)) return "";
+  const ke = [...ds.keys()].filter(k => !xong(k)).sort((a, b) => (a < i) - (b < i))[0];
+  return `<div class="buoc-tiep">${ke == null ? `<b class="ok-t">✓ Xong buổi hôm nay</b><button class="btn seal" data-go="home">Về Trang chủ</button>`
+    : `<div><b class="ok-t">✓ Xong bước ${i + 1}/${ds.length}</b><div class="small ink2">Tiếp theo: ${ds[ke].ten}</div></div><button class="btn seal" data-buoc="${ke}">Bước tiếp →</button>`}</div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-buoc]"); if (b) sessionSteps()[+b.dataset.buoc].go(); });
 /* Bỏ việc đã có trong buổi học: ôn, và việc trùng bước 2 (chặng phát âm: nghe đoán thanh; sau đó: từ mới) */
 const extraTasks = () => { const dup = currentStage().lv === 0 ? "声" : "新"; return tasksToday().filter(t => t.ic !== "复" && t.ic !== dup); };
 function taskHTML(t, attr) {

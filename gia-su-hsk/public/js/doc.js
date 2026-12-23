@@ -3,9 +3,9 @@
 /* ---------- Đọc ---------- */
 VIEWS.reading = () => {
   const list = byLv(READING), R = list.find(x => x.id === sub.rid) || list[0];
-  // lượt làm mới thì bỏ câu sắp xếp cũ, kẻo lộ đáp án (đổi cấp xóa thẳng sub.rd)
-  if (sub.rd?.id !== R.id && sub.ow) delete sub.ow[`r-${R.id}-order`];
-  sub.rd = sub.rd && sub.rd.id === R.id ? sub.rd : { id: R.id, ans: {}, done: false, tok: null, score: 0 };
+  // lượt làm mới thì bỏ câu sắp xếp cũ, kẻo lộ đáp án
+  if (!(sub.docBai ||= {})[R.id] && sub.ow) delete sub.ow[`r-${R.id}-order`];
+  sub.rd = sub.docBai[R.id] ||= { id: R.id, ans: {}, done: false, tok: null, score: 0 };
   const st = sub.rd, tk = st.tok != null ? R.t[st.tok] : null;
   const oi = R.qs.findIndex(q => q.k === "order"), okey = `r-${R.id}-order`;
   if (oi >= 0) OW_CHECK[okey] = ans => { const ok = ans.every((v, i) => v === i); if (!sub.ow[okey].tried) { sub.ow[okey].tried = true; skill("reading", ok); }
@@ -33,7 +33,10 @@ VIEWS.reading = () => {
 VIEWS.reading_after = v => {
   const R = READING.find(x => x.id === sub.rd.id), st = sub.rd, okey = `r-${R.id}-order`;
   v.querySelectorAll("[data-rid]").forEach(b => b.onclick = () => { sub.rid = b.dataset.rid; render(); });
-  v.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { st.tok = +b.dataset.tok; render(); speak(R.t[st.tok][0]); });
+  v.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { st.tok = +b.dataset.tok; render(); speak(R.t[st.tok][0]);
+    const d = v.querySelector(".tok.on").getBoundingClientRect().top - v.querySelector(".lookup").getBoundingClientRect().bottom - 6;
+    if (d < 0) scrollBy(0, d); // màn hẹp: ô tra dính ở trên, có nghĩa thì cao thêm và có thể che từ vừa bấm
+  });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   bindQuestions(v, st);
   const sb = v.querySelector("#rdSubmit");
@@ -48,6 +51,6 @@ VIEWS.reading_after = v => {
     }
     st.done = true; S.done[R.id] = st.score; logActivity("sk_reading"); render();
   };
-  const rd = v.querySelector("#rdRedo"); if (rd) rd.onclick = () => { sub.rd = null; if (sub.ow) delete sub.ow[okey]; render(); };
+  const rd = v.querySelector("#rdRedo"); if (rd) rd.onclick = () => { delete sub.docBai[R.id]; render(); };
 };
 

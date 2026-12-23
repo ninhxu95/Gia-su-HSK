@@ -18,8 +18,7 @@ function giongHTML() {
 }
 VIEWS.listening = () => {
   const list = byLv(LISTENING), L = list.find(x => x.id === sub.lid) || list[0];
-  sub.ls = sub.ls && sub.ls.id === L.id ? sub.ls : { id: L.id, ans: {}, done: false, plays: 0, score: 0 };
-  const st = sub.ls;
+  const st = sub.ls = (sub.nghe ||= {})[L.id] ||= { id: L.id, ans: {}, done: false, plays: 0, score: 0 };
   return lvBarHTML() + lessonChips(list, L, "lid") + `
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
@@ -36,6 +35,7 @@ VIEWS.listening = () => {
     <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk">${st.score}/${L.qs.length}</span>` : ""}</div>
       ${L.qs.map((q, i) => questionHTML(q, `${L.id}-${i}`, st)).join("")}
       <div class="row" style="margin-top:14px">${st.done ? `<button class="btn ghost" id="lsRedo">Làm lại bài này</button>` : `<button class="btn seal" id="lsSubmit">Nộp bài</button>`}</div>
+      ${st.done ? buocTiepHTML() : ""}
     </div>
   </div>`;
 };
@@ -57,6 +57,6 @@ VIEWS.listening_after = v => {
     st.score = scoreQuestions(L.qs, st, "listening", i => `${L.id}-${i}`, `Bài nghe "${L.ten}"`);
     st.done = true; S.done[L.id] = st.score; logActivity("sk_listening"); render();
   };
-  const rd = v.querySelector("#lsRedo"); if (rd) rd.onclick = () => { sub.ls = null; render(); };
+  const rd = v.querySelector("#lsRedo"); if (rd) rd.onclick = () => { delete sub.nghe[L.id]; render(); };
 };
 

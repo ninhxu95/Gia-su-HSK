@@ -22,6 +22,7 @@ VIEWS.speaking = () => {
         <textarea id="spIn" rows="5" placeholder="我叫……">${esc(sub.sp.text)}</textarea>
         <div class="row" style="margin-top:10px"><button class="btn seal" id="spGo">Nộp bài, nhờ gia sư nhận xét</button><span class="small muted" id="spCount">${hanCount(sub.sp.text)} chữ</span></div>
         <div id="spOut">${aiCache["sp-" + i] || ""}</div>
+        <div id="spBuoc">${aiCache["sp-" + i] && !aiBusy.has("sp-" + i) ? buocTiepHTML() : ""}</div>
       </div>
     </div>
   </div>`;
@@ -46,10 +47,11 @@ VIEWS.speaking_after = v => {
     const khoa = "sp-" + sub.sp.i; // lúc chấm xong có thể đã sang câu khác
     const secs = sub.sp.start ? Math.round((sub.sp.used - sub.sp.start) / 1000) : null;
     const prompt = gradePrompt(`Phần nói (học viên gõ câu trả lời). Câu hỏi: "${q.q.h}" (${q.q.n}). Từ gợi ý: ${q.tu.join(", ")}. Thời gian cho phép ${q.t} giây${secs != null ? `, học viên dùng ${secs} giây` : ""}. Tiêu chí "Mạch lạc" ở đây hiểu là độ trôi chảy, liên kết ý như khi nói.`, txt) +
-      `\nThêm vào JSON trường "mau": {"h": "một câu trả lời mẫu trình độ HSK ${curLv()}, ${curLv() <= 2 ? "2–3 câu ngắn" : "4–6 câu"}, cùng ý chính với học viên nếu có thể", "p": "pinyin của mau.h", "n": "nghĩa tiếng Việt"}.`;
+      `\nThêm vào JSON trường "mau": {"h": "một câu trả lời mẫu trình độ HSK ${lvXem()}, ${lvXem() <= 2 ? "2–3 câu ngắn" : "4–6 câu"}, cùng ý chính với học viên nếu có thể", "p": "pinyin của mau.h", "n": "nghĩa tiếng Việt"}.`;
     aiRun(v.querySelector("#spOut"), prompt, r => {
       logActivity("sk_speaking"); skill("speaking", (+r.tong || 0) >= 60); logErrors(r.loi, "bài nói"); xoaNhap(khoa, txt);
-      return gradeHTML(r, txt) + (r.mau ? `<div class="ai-box"><p class="eyebrow">Câu trả lời mẫu HSK ${curLv()}</p>${sentenceLine(r.mau.h, r.mau.p, r.mau.n)}
+      setTimeout(() => { const o = $("#spBuoc"); if (o && aiCache["sp-" + sub.sp.i]) o.innerHTML = buocTiepHTML(); }, 0);
+      return gradeHTML(r, txt) + (r.mau ? `<div class="ai-box"><p class="eyebrow">Câu trả lời mẫu HSK ${lvXem()}</p>${sentenceLine(r.mau.h, r.mau.p, r.mau.n)}
         <button class="btn sm ghost" data-say="${esc(r.mau.h)}" style="margin-top:8px">🔊 Nghe mẫu</button></div>` : "");
     }, "Gia sư đang nghe câu trả lời của bạn…", "sp-" + sub.sp.i);
   };

@@ -46,7 +46,7 @@ function docSaoLuu(text) {
   loc("extra", (h, x) => laTu(h) && laObj(x) && laObj(x.vd) && [x.vd.h, x.vd.p, x.vd.n, x.bo, x.meo].every(laChuoi) && Array.isArray(x.cum) && x.cum.every(laChuoi)
     ? { vd: chon(x.vd, ["h", "p", "n"]), cum: x.cum, bo: x.bo, meo: x.meo } : undefined);
   loc("days", (k, x) => laNgay(k) && laObj(x) && Object.values(x).every(n => laSo(n)) ? { min: 0, tone: 0, review: 0, newWords: 0, sentence: 0, ...x } : undefined);
-  loc("drafts", (k, x) => /^(sp|tu|tranh)-/.test(k) ? (laChuoi(x) ? x : undefined) : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
+  loc("drafts", (k, x) => /^(sp|tu|tranh)-/.test(k) ? (laChuoi(x) ? x : undefined) : /^thi-[1-4]$/.test(k) ? (moDe(x, +k[4]) ? chon(x, ["L", "cau", "ans", "qs"]) : undefined) : laNhap(x) ? chon(x, ["step", "ideas", "sents", "para", "fixed"]) : undefined);
   loc("done", (k, x) => laSo(x) ? x : undefined);
   loc("road", (k, x) => typeof x === "boolean" ? x : undefined);
   loc("net", (k, x) => isHan(k) && [...k].length === 1 && laObj(x) && laSo(x.t) && laSo(x.r, x.t) ? chon(x, ["r", "t"]) : undefined);
@@ -219,10 +219,10 @@ VIEWS.progress_after = v => {
   saoLuuAfter(v);
   v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; sub.mlimit = PAGE; render(); });
   const mm = v.querySelector("[data-mmore]"); if (mm) mm.onclick = () => { sub.mlimit = (sub.mlimit || PAGE) + PAGE; render(); };
-  v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (m) m.fixed = true; Store.save(); render(); });
+  v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (!m) return; coHoanTac(`Đã nhớ: ${m.item}`, "", () => { m.fixed = true; Store.save(); }); render(); });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   v.querySelector("[data-revmist]").onclick = () => startFlash("mistakes");
   v.querySelector("[data-revtone]").onclick = () => { sub.quiz = { mode: "four", n: 0, ok: 0 }; go("pinyin", { ptab: "quiz" }); };
-  v.querySelector("[data-reset]").onclick = () => { if (confirm("Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được.")) { const st = S.settings; S = DEFAULT_STATE(); S.settings = st; Store.save(); render(); } };
+  v.querySelector("[data-reset]").onclick = () => { if (confirm("Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được.")) { boHoanTac(); const st = S.settings; S = DEFAULT_STATE(); S.settings = st; Store.save(); render(); } };
 };
 

@@ -294,6 +294,33 @@ function orderCheck(key, words, dap, { alt = [], area = "grammar", onOK } = {}) 
   };
 }
 
+/* ---------- Hoàn tác lần chấm gần nhất ----------
+   Chạy lam() rồi hiện nút khoảng 5 giây. Bản chụp chỉ nằm trong bộ nhớ, không vào S. h: từ được chấm ("" nếu chỉ là mục sổ lỗi);
+   veLai: trả lại hàng đợi thẻ. Bộ đếm thì trừ đúng phần lam() đã cộng, để không mất phút học hay kết quả AI vừa ghi trong lúc chờ */
+let henHoanTac;
+function boHoanTac() { clearTimeout(henHoanTac); $("#hoanTac")?.remove(); }
+function coHoanTac(chu, h, lam, veLai) {
+  const ngay = todayStr(), d = today(), sk = S.skills.vocab, dem = () => [{ ...d }, { ...sk }];
+  const tu = S.words[h] && { ...S.words[h] }, loi = S.mistakes.map(m => ({ ...m })), chuoi = { ...S.streak }, truoc = dem();
+  lam();
+  const sau = dem(), idLoi = new Set(S.mistakes.map(m => m.id));
+  boHoanTac();
+  const o = document.createElement("div"); o.id = "hoanTac"; o.role = "status";
+  o.innerHTML = `<span>${esc(chu)}</span><button class="btn sm">Hoàn tác</button>`;
+  o.lastChild.onclick = () => {
+    boHoanTac();
+    if (tu) S.words[h] = tu; else delete S.words[h];
+    S.mistakes = [...S.mistakes.filter(m => !idLoi.has(m.id)), ...loi];
+    [S.days[ngay], S.skills.vocab].forEach((x, i) => Object.keys(sau[i]).forEach(k => x[k] -= sau[i][k] - (truoc[i][k] || 0)));
+    S.streak = chuoi; Store.save(); veLai?.();
+    if (["vocab", "review", "home", "progress"].includes(route)) render();
+  };
+  const hen = () => { clearTimeout(henHoanTac); henHoanTac = setTimeout(boHoanTac, 5000); };
+  ["pointerenter", "focusin"].forEach(t => o.addEventListener(t, () => clearTimeout(henHoanTac))); // đang nhắm tới nút thì đừng ẩn
+  ["pointerleave", "focusout"].forEach(t => o.addEventListener(t, hen));
+  document.body.append(o); hen();
+}
+
 /* ---------- Đọc hội thoại nhiều giọng ----------
    Trả false nếu không đọc được. Danh sách giọng trống hẳn thì vẫn thử: có máy đọc được mà không liệt kê giọng */
 function speakSeq(lines, { onLine, onEnd } = {}) {
@@ -339,8 +366,11 @@ const VIEWS = {};
 
 /* Địa chỉ trang: #<id trong NAV>. Hash trống hoặc lạ thì về Trang chủ. */
 const hashRoute = () => NAV.find(n => "#" + n.id === location.hash)?.id || "home";
-function openRoute(r) {
+/* xem: mở bài của cấp khác mà không đổi cấp của app; chuyển trang kiểu thường thì về cấp đang học */
+const lvXem = () => sub.xem || curLv();
+function openRoute(r, xem) {
   window.speechSynthesis?.cancel();
+  sub.xem = xem === curLv() ? undefined : xem; updateTutor();
   route = r; render(); scrollTo({ top: 0 });
 }
 function go(r, opts = {}) {
@@ -349,7 +379,7 @@ function go(r, opts = {}) {
   goModal();
   // mục lịch sử của modal được thay bằng trang vừa chọn, để Back không phải bấm hai lần; đang chờ lùi thì popstate sẽ ghi
   if (!dangLui && r !== hashRoute()) try { history[history.state?.them ? "replaceState" : "pushState"](null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
-  Object.assign(sub, opts); openRoute(r); traFocus(m, true);
+  Object.assign(sub, opts); openRoute(r, opts.xem); traFocus(m, true);
 }
 /* Back, Forward, sửa hash trên thanh địa chỉ. Cùng trang: chỉ là mục lịch sử của modal, đóng nó như bấm nút ×.
    Khác trang: gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần */
@@ -540,7 +570,7 @@ const LV_WORDS = l => ALL_WORDS.filter(w => w.l === l);
 const LV_GOAL = { 1: 150, 2: 300, 3: 600, 4: 1200 }; // số từ cộng dồn theo chuẩn HSK 2.0
 /* Lấy bài đúng cấp; cấp đó chưa có bài thì lấy cấp gần nhất */
 function byLv(list) {
-  const L = curLv(), exact = list.filter(x => x.lv === L);
+  const L = lvXem(), exact = list.filter(x => x.lv === L);
   if (exact.length) return exact;
   const lvs = [...new Set(list.map(x => x.lv))].sort((a, b) => Math.abs(a - L) - Math.abs(b - L) || a - b);
   return list.filter(x => x.lv === lvs[0]);
@@ -549,19 +579,42 @@ function lvBarHTML(note = "") {
   const L = curLv();
   return `<div class="row lvbar"><span class="small muted">Đang học</span>
     <div class="seg">${[1, 2, 3, 4].map(l => `<button data-setlv="${l}" class="${l === L ? "on" : ""}">HSK ${l}</button>`).join("")}</div>
-    ${note ? `<span class="small muted">${note}</span>` : ""}</div>`;
+    ${note ? `<span class="small muted">${note}</span>` : ""}
+    ${sub.xem ? `<span class="small ink2">Đang xem bài HSK ${sub.xem}. Cấp của bạn vẫn là HSK ${L}.</span><button class="btn sm ghost" data-vecap>Về bài HSK ${L}</button>` : ""}</div>`;
 }
 function setLevel(l) {
   const doi = l !== curLv();
-  S.settings.level = l; delete S.road.phatAm; Store.save(); updateTutor(); // chọn cấp là thôi chế độ tự chọn học phát âm (lo-trinh.js)
-  if (doi) ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv", "net"].forEach(k => delete sub[k]);
-  toast(`Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.`); render();
+  S.settings.level = l; delete S.road.phatAm; delete sub.xem; Store.save(); updateTutor(); // chọn cấp là thôi chế độ tự chọn học phát âm (lo-trinh.js)
+  if (doi) {
+    ["gid", "lid", "rid", "spi", "wde", "sp", "lv", "net"].forEach(k => delete sub[k]);
+    BAI_LAM().forEach(([ds, list]) => Object.keys(ds).forEach(id => { if (list.find(x => x.id === id)?.lv !== l) delete ds[id]; }));
+    if (sub.mk?.L !== l) delete sub.mk;
+  }
+  toast(doi ? `Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.` : `Bài học theo HSK ${l}.`); render();
 }
-/* Mọi nút đổi cấp đi qua đây: đang làm dở bài thi thử thì hỏi trước, vì đổi cấp là bỏ đề. sau: việc làm tiếp khi đã đổi */
-function doiCap(l, sau) {
-  const n = l === curLv() ? 0 : cauDaLam(), doi = () => { setLevel(l); sau?.(); };
-  if (!n) return doi();
-  hoi({ ten: "Bỏ bài thi đang làm?", mo: `Bạn đã làm ${n}/${sub.mk.qs.length} câu của đề HSK ${sub.mk.L}. Đổi sang HSK ${l} thì bài này sẽ mất.`, ok: "Bỏ bài, đổi cấp", huy: "Làm tiếp" }, doi);
+/* Bài nghe, bài đọc đang làm: mỗi bài một trạng thái theo id, xem bài khác rồi quay lại vẫn còn */
+const BAI_LAM = () => [[sub.nghe ||= {}, LISTENING, "bài nghe"], [sub.docBai ||= {}, READING, "bài đọc"]];
+/* Tên các bài làm dở sẽ mất nếu đổi sang cấp l */
+function baiDo(l) {
+  const ra = [], n = cauDaLam();
+  if (n && sub.mk.L !== l) ra.push(`đề thi thử HSK ${sub.mk.L} (${n}/${sub.mk.qs.length} câu)`);
+  BAI_LAM().forEach(([ds, list, ten]) => Object.values(ds).forEach(st => {
+    const bai = list.find(x => x.id === st.id), k = Object.values(st.ans).filter(a => a != null && a !== "").length + (sub.ow?.[`r-${st.id}-order`]?.ans?.length ? 1 : 0);
+    if (!st.done && k && bai.lv !== l) ra.push(`${ten} “${bai.ten}” (${k}/${bai.qs.length} câu)`);
+  }));
+  return ra;
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-setlv]"); if (b) doiCap(+b.dataset.setlv); });
+/* Mọi nút đổi cấp đi qua đây: còn bài làm dở thì hỏi trước */
+function doiCap(l) {
+  const ds = l === curLv() ? [] : baiDo(l);
+  if (!ds.length) return setLevel(l);
+  hoi({ ten: "Bỏ bài đang làm?", mo: `Bạn đang làm dở ${ds.join(", ")}. Đổi sang HSK ${l} thì phần đã làm sẽ mất.`, ok: "Bỏ bài, đổi cấp", huy: "Làm tiếp" }, () => {
+    if (cauDaLam() && sub.mk.L !== l) delete S.drafts?.["thi-" + sub.mk.L];
+    setLevel(l);
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-setlv]"); if (b) return doiCap(+b.dataset.setlv);
+  if (e.target.closest("[data-vecap]")) openRoute(route);
+});
 

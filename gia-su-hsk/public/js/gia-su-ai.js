@@ -150,7 +150,7 @@ function correctPrompt(ctx, txt) {
   return `${TUTOR}
 Bối cảnh: ${ctx}
 Câu của học viên: "${txt}"
-Nhiệm vụ: sửa câu với ít thay đổi nhất, giữ đúng ý học viên. KHÔNG viết câu mới khác ý, KHÔNG viết hộ. Nếu câu đúng, khen ngắn và gợi ý một cách nâng cấp nhỏ (từ hoặc cấu trúc HSK ${curLv()}).
+Nhiệm vụ: sửa câu với ít thay đổi nhất, giữ đúng ý học viên. KHÔNG viết câu mới khác ý, KHÔNG viết hộ. Nếu câu đúng, khen ngắn và gợi ý một cách nâng cấp nhỏ (từ hoặc cấu trúc HSK ${lvXem()}).
 Chỉ trả về JSON:
 {"dung": true hoặc false, "cau_sua": "câu đúng bằng chữ Hán giản thể", "pinyin": "pinyin của cau_sua", "dich": "nghĩa tiếng Việt", ${LOI_SCHEMA}, "nhan_xet": "1–2 câu khích lệ", "diem": số nguyên 0-10}`;
 }
@@ -168,7 +168,7 @@ function gradePrompt(task, txt) {
   return `${TUTOR}
 Đề bài: ${task}
 Bài làm của học viên: "${txt}"
-Hãy chấm như giám khảo HSK ${curLv()} (khắt khe vừa phải với trình độ này) theo 4 tiêu chí, mỗi tiêu chí 0–25 điểm: Hoàn thành yêu cầu, Ngữ pháp, Từ vựng, Mạch lạc. Chỉ rõ chữ viết sai và từ dùng sai. Bản sửa phải giữ nguyên ý và cách diễn đạt của học viên, chỉ sửa lỗi.
+Hãy chấm như giám khảo HSK ${lvXem()} (khắt khe vừa phải với trình độ này) theo 4 tiêu chí, mỗi tiêu chí 0–25 điểm: Hoàn thành yêu cầu, Ngữ pháp, Từ vựng, Mạch lạc. Chỉ rõ chữ viết sai và từ dùng sai. Bản sửa phải giữ nguyên ý và cách diễn đạt của học viên, chỉ sửa lỗi.
 Chỉ trả về JSON:
 {"tieu_chi": [{"ten": "Hoàn thành yêu cầu", "diem": 0, "nhan_xet": ""}, {"ten": "Ngữ pháp", "diem": 0, "nhan_xet": ""}, {"ten": "Từ vựng", "diem": 0, "nhan_xet": ""}, {"ten": "Mạch lạc", "diem": 0, "nhan_xet": ""}],
  "tong": tổng điểm 0-100, ${LOI_SCHEMA},
@@ -203,7 +203,7 @@ function aiConnectHTML() {
 
 /* Gia sư AI nói theo trình độ học viên */
 function updateTutor() {
-  const L = curLv();
+  const L = lvXem();
   TUTOR = `Bạn là gia sư tiếng Trung thân thiện cho người Việt đang học HSK ${L}${L < 4 ? " (mục tiêu cuối là HSK 4)" : ""}. Luôn giải thích bằng tiếng Việt dễ hiểu, kèm pinyin và âm Hán Việt khi hữu ích. Khi ra ví dụ, gợi ý hay câu mẫu, chỉ dùng từ vựng và ngữ pháp trong phạm vi HSK 1–${L}; nếu buộc phải dùng từ khó hơn thì giải thích nghĩa ngay.${L <= 2 ? " Học viên mới bắt đầu: câu thật ngắn, giải thích từng bước, không dùng thuật ngữ khó." : ""} Học viên có thể gõ chữ Hán hoặc pinyin; nếu là pinyin thì hiểu ý và chuyển sang chữ Hán. Pinyin bạn trả về phải có dấu thanh, mỗi âm tiết cách nhau một dấu cách, không kèm dấu câu.`;
 }
 

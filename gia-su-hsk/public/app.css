@@ -346,6 +346,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--jade)}
 }
 .ty-tone{background:var(--jade-soft);color:var(--jade)}.ty-char{background:var(--seal-soft);color:var(--seal-ink)}.ty-gram{background:var(--gold-soft);color:var(--gold-ink)}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:16px}
+/* Nút hoàn tác: ở trên, để không che nút lật và nút chấm của thẻ kế */
+#hoanTac{position:fixed;z-index:50;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:var(--shadow)}
+#hoanTac span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hoanTac .btn{flex:none;background:var(--paper);color:var(--ink)}
+.buoc-tiep{scroll-margin-bottom:100px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--jade-soft);text-align:left}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:12px;font-size:14px;z-index:90;box-shadow:var(--shadow);animation:rise .25s;max-width:90vw;text-align:center}
 
 /* ---------- Kỹ năng (GĐ2–3) ---------- */
@@ -402,6 +407,7 @@ mark{background:var(--seal-soft);color:var(--seal-ink);border-bottom:2px solid v
   .topbar .hide-m{display:none}
   .seg{flex-wrap:wrap;border-radius:24px} /* hẹp thì xuống hàng, không bóp chữ */
   #spGrid{grid-template-columns:minmax(0,1fr)}
+  .lookup{position:sticky;z-index:5;top:calc(69px + env(safe-area-inset-top));box-shadow:var(--shadow)} /* 69px: chiều cao .topbar ở cỡ này */
   .view{padding:18px max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left))}
   .hero,.g2,.g3{grid-template-columns:minmax(0,1fr)}
   .g4,.contour{grid-template-columns:repeat(2,minmax(0,1fr))}

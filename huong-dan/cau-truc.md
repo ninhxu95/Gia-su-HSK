@@ -36,12 +36,12 @@ gia-su-hsk/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
                             toast, ôn từ (isDue, nextSched, nextDays, gradeWord), ôn sổ lỗi (isMistDue, gradeMistake), ghép câu (owHTML, orderCheck),
-                            speakSeq, giongTT, nháp (nhap, luuNhap, xoaNhap), NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal, hoi), bảng "Thêm" (moThem), giữ focus
+                            speakSeq, giongTT, nháp (nhap, luuNhap, xoaNhap), NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal, hoi), hoàn tác (coHoanTac, boHoanTac), bảng "Thêm" (moThem), giữ focus
                             (nhoFocus, traFocus), câu hỏi Nghe/Đọc (questionHTML…),
-                            cấp đang học (LV_WORDS, byLv, lvBarHTML, setLevel, doiCap)
+                            cấp đang học (LV_WORDS, byLv, lvBarHTML, lvXem, setLevel, doiCap, baiDo)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
                             correctPrompt/HTML, gradePrompt/HTML, aiConnectHTML, updateTutor
-      trang-chu.js          lời chào: buoiCua, pickGreeting, showGreeting (popup); VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE; làm thêm: extraTasks)
+      trang-chu.js          lời chào: buoiCua, pickGreeting, showGreeting (popup); VIEWS.home (buổi học hôm nay: sessionSteps, SESSION_SIZE, buocTiepHTML; làm thêm: extraTasks)
       phat-am.js            VIEWS.pinyin
       tu-vung.js            VIEWS.vocab, openWord + closeModal (modal chi tiết từ), flashcard
       ngu-phap.js           VIEWS.grammar
@@ -121,7 +121,10 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 
 - `render()` thay cả `#side`, `#bottom`, `#view`; hiệu ứng `.view.moi` chỉ chạy khi đổi trang. Sau khi vẽ, focus được trả về đúng nút cũ (tìm theo `id`, rồi `data-*`), **chỉ với focus kiểu bàn phím** (`:focus-visible`): giữ cả focus do bấm chuột thì Space sẽ bấm lại nút đó thay vì lật thẻ.
 - Modal mới phải mở bằng `moModal(bg)` (khóa `#app` bằng `inert`; thêm `true` để có mục lịch sử riêng) và dùng id `modal`; mọi đường đóng phải qua `goModal()` hoặc `closeModal()`. Sót `inert` là cả app không bấm được.
-- Hỏi xác nhận bằng `hoi({ ten, mo, ok, huy }, xong)`, không dùng `confirm()`. Nút đổi cấp gọi `doiCap(cấp, việc làm tiếp)`, không gọi thẳng `setLevel`: đang làm dở bài thi thử (`cauDaLam()`, `js/thi-thu.js`) thì nó hỏi trước.
+- Hỏi xác nhận bằng `hoi({ ten, mo, ok, huy }, xong)`, không dùng `confirm()`. Nút đổi cấp gọi `doiCap(cấp)`, không gọi thẳng `setLevel`: còn bài thi thử, Nghe, Đọc làm dở (`baiDo`) thì nó hỏi trước.
+- Mở bài của cấp khác mà không đổi cấp: `go(trang, { xem: cấp })`. Trang bài học và prompt AI lấy cấp từ `lvXem()`; chuyển trang kiểu thường thì tự về `curLv()`.
+- Thao tác chấm bọc trong `coHoanTac(chữ, từ, lam, veLai)`: chụp lịch từ, sổ lỗi, bộ đếm, chuỗi ngày trước khi chạy, hiện nút "Hoàn tác" 5 giây. Bản chụp chỉ ở bộ nhớ.
+- Làm xong một bài thuộc buổi học thì chèn `buocTiepHTML()`; bước mới trong `sessionSteps()` phải khai `r` (các trang thuộc bước đó).
 - Nút chọn đánh dấu bằng class `on` (đáp án: `picked`), `ghiNutChon()` tự đặt `aria-pressed` theo bộ chọn `NUT_CHON` (`js/loi.js`): loại nút chọn mới thì thêm vào đó, đổi class ngoài `render()` thì gọi lại hàm; `toast()` ghi vào vùng `role="status"` có sẵn `#thongBao` trong `index.html`.
 - Phím tắt flashcard và Ôn hôm nay bỏ qua khi giữ Cmd, Ctrl, Alt.
 

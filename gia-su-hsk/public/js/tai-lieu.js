@@ -71,8 +71,7 @@ VIEWS.docs_after = v => {
   v.querySelectorAll("[data-dgo]").forEach(b => b.onclick = () => { sub.lv = sub.dl || curLv(); sub.topic = "all"; sub.q = ""; sub.vlimit = PAGE;
     if (b.dataset.dgo === "flash") startFlash("new"); else go("vocab", { vtab: "list" }); });
   v.querySelectorAll("[data-gram]").forEach(b => b.onclick = () => { const g = GRAMMAR.find(x => x.id === b.dataset.gram);
-    const mo = () => go("grammar", { gid: b.dataset.gram });
-    if (g && g.lv !== curLv()) doiCap(g.lv, mo); else mo(); });
+    go("grammar", { gid: b.dataset.gram, xem: g?.lv }); });
   const ig = v.querySelector("#installGo"); if (ig) ig.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); };
   const as = v.querySelector("#aiSave");
   if (as) as.onclick = () => {

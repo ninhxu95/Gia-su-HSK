@@ -72,6 +72,7 @@ VIEWS.pinyin = () => {
         q.answered === it.t ? `<span style="color:var(--jade)">Chính xác! ${TONE_HINT[it.t]}</span>` :
         `<span style="color:var(--seal-ink)">Chưa đúng. Đây là thanh ${it.t}: ${TONE_HINT[it.t]}</span>`}</div>
       ${q.answered != null ? `<div style="text-align:center"><button class="btn" data-next>Câu tiếp →</button></div>` : ""}
+      ${buocTiepHTML()}
     </div>
     <div class="card" style="margin-top:18px;max-width:640px;margin-inline:auto">
       <p class="eyebrow">Phân biệt thanh 2 và thanh 3</p>
@@ -120,6 +121,7 @@ VIEWS.pinyin_after = v => {
     logActivity("tone"); skill("pinyin", ok);
     if (!ok) addMistake("tone", q.item.c, `${q.item.c} ${q.item.p} là thanh ${q.item.t}, bạn chọn thanh ${t}`);
     render(); speak(q.item.c);
+    v.querySelector(".buoc-tiep")?.scrollIntoView({ block: "nearest" }); // vừa đủ 10 câu: nút hiện ở cuối thẻ, dễ khuất dưới thanh dưới
   });
   const nx = v.querySelector("[data-next]");
   if (nx) nx.onclick = () => { newToneQ(); sub.quiz.autoplayed = true; render(); speak(sub.quiz.item.c); }; // đọc ngay trong lượt bấm để iPhone/iPad cho phép phát tiếng

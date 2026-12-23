@@ -13,10 +13,10 @@ function stepsOf(l) {
   const vocabGoal = Math.round(nw * 0.8);
   return [
     { id: `w${l}`, ten: `Thuộc ${vocabGoal}/${nw} từ HSK ${l}`, mo: "Mỗi ngày 5 từ mới + ôn từ đến hạn bằng flashcard", cur: masteredIn(l), goal: vocabGoal, go: () => { sub.lv = l; startFlash("new"); } },
-    { id: `g${l}`, ten: `Ngữ pháp HSK ${l}: ${ng} bài`, mo: "Đọc cấu trúc, làm hết câu sắp xếp của từng bài", cur: gramDone(l), goal: ng, go: () => go("grammar") },
-    { id: `l${l}`, ten: `Nghe ${nl} bài + đọc ${nr} bài HSK ${l}`, mo: "Nộp bài là tính hoàn thành", cur: lessonsDone(LISTENING, l) + lessonsDone(READING, l), goal: nl + nr, go: () => go("listening") },
-    { id: `s${l}`, ten: "Nói và viết theo đề của cấp", mo: "Trả lời ít nhất 2 đề nói và 1 bộ sắp xếp câu", manual: true, go: () => go("speaking") },
-    { id: `m${l}`, ten: `Thi thử HSK ${l} đạt từ 60%`, mo: mk ? `Điểm cao nhất: ${mk}%` : "10 câu trộn nghe, đọc, sắp xếp câu", cur: mk >= 60 ? 1 : 0, goal: 1, go: () => go("mock") }
+    { id: `g${l}`, ten: `Ngữ pháp HSK ${l}: ${ng} bài`, mo: "Đọc cấu trúc, làm hết câu sắp xếp của từng bài", cur: gramDone(l), goal: ng, go: () => go("grammar", { xem: l }) },
+    { id: `l${l}`, ten: `Nghe ${nl} bài + đọc ${nr} bài HSK ${l}`, mo: "Nộp bài là tính hoàn thành", cur: lessonsDone(LISTENING, l) + lessonsDone(READING, l), goal: nl + nr, go: () => go("listening", { xem: l }) },
+    { id: `s${l}`, ten: "Nói và viết theo đề của cấp", mo: "Trả lời ít nhất 2 đề nói và 1 bộ sắp xếp câu", manual: true, go: () => go("speaking", { xem: l }) },
+    { id: `m${l}`, ten: `Thi thử HSK ${l} đạt từ 60%`, mo: mk ? `Điểm cao nhất: ${mk}%` : "10 câu trộn nghe, đọc, sắp xếp câu", cur: mk >= 60 ? 1 : 0, goal: 1, go: () => go("mock", { xem: l }) }
   ];
 }
 const ROAD = [
@@ -69,14 +69,11 @@ VIEWS.roadmap_after = v => {
   v.querySelectorAll("[data-tick]").forEach(b => b.onclick = () => { const k = b.dataset.tick; S.road[k] = !S.road[k]; if (S.road[k]) logActivity("min", 0); Store.save(); render(); });
   v.querySelectorAll("[data-step-go]").forEach(b => b.onclick = () => {
     const [lv, id] = b.dataset.stepGo.split(":"), st = ROAD.find(x => x.lv === +lv);
-    const hoc = () => {
-      const cu = currentStage().lv;
-      if (+lv) delete S.road.phatAm; else S.road.phatAm = true;
-      Store.save();
-      if (cu && !currentStage().lv) toast("Buổi học hằng ngày chuyển sang luyện phát âm. Chọn lại cấp HSK để trở về.");
-      st.steps().find(s => s.id === id).go();
-    };
-    if (+lv && +lv !== curLv()) doiCap(+lv, hoc); else hoc();
+    const cu = currentStage().lv; // bài của cấp khác chỉ mở để xem (xem trong go), không đổi cấp của app
+    if (!+lv) S.road.phatAm = true; else if (+lv === curLv()) delete S.road.phatAm;
+    Store.save();
+    if (cu && !currentStage().lv) toast("Buổi học hằng ngày chuyển sang luyện phát âm. Chọn lại cấp HSK để trở về.");
+    st.steps().find(s => s.id === id).go();
   });
 };
 
