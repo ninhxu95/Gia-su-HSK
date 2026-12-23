@@ -19,6 +19,7 @@ const ALL_WORDS = [...RICH_WORDS, ...LIST_WORDS].sort((a, b) => a.l - b.l);
 const WORD = Object.fromEntries(ALL_WORDS.map(w => [w.h, w]));
 const IN_FRAME = window.self !== window.top; // đang xem trong khung xem trước
 const curLv = () => S.settings.level || 1; // cấp HSK đang học
+const phamVi = l => l > 1 ? `HSK 1–${l}` : "HSK 1";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -71,7 +72,7 @@ function baoLuuLoi() {
   o.onclick = e => {
     if (!e.target.closest("button")) return;
     o.remove();
-    if (e.target.closest("[data-sl]")) { if ($("#modal")) closeModal(); go("progress"); const x = $("[data-xuat]"); x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); }
+    if (e.target.closest("[data-sl]")) { if ($("#modal")) closeModal(); go("settings"); const x = $("[data-xuat]"); x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); }
   };
   document.body.append(o); docLen(o.firstChild.textContent);
 }
@@ -326,8 +327,8 @@ function orderCheck(key, words, dap, { alt = [], area = "grammar", onOK } = {}) 
 }
 
 /* ---------- Hoàn tác lần chấm gần nhất ----------
-   Chạy lam() rồi hiện nút khoảng 5 giây. Bản chụp chỉ nằm trong bộ nhớ, không vào S. h: từ được chấm ("" nếu chỉ là mục sổ lỗi);
-   veLai: trả lại hàng đợi thẻ. Bộ đếm thì trừ đúng phần lam() đã cộng, để không mất phút học hay kết quả AI vừa ghi trong lúc chờ */
+   Chạy lam() rồi hiện nút đến lần chấm kế tiếp, tối đa 30 giây; bấm nút hoặc phím Z. Bản chụp chỉ nằm trong bộ nhớ, không vào S. h: từ được chấm ("" nếu chỉ là mục sổ lỗi);
+   veLai: trả lại hàng đợi thẻ. Bộ đếm thì trừ đúng phần lam() đã cộng, sổ lỗi chỉ trả lại mục lam() đã đổi, để không mất phần học làm thêm trong lúc chờ */
 let henHoanTac;
 function boHoanTac() { clearTimeout(henHoanTac); $("#hoanTac")?.remove(); }
 function coHoanTac(chu, h, lam, veLai) {
@@ -335,28 +336,35 @@ function coHoanTac(chu, h, lam, veLai) {
   const trang = route, m = nhoFocus();
   const tu = S.words[h] && { ...S.words[h] }, loi = S.mistakes.map(m => ({ ...m })), chuoi = { ...S.streak }, truoc = dem();
   lam();
-  const sau = dem(), idLoi = new Set(S.mistakes.map(m => m.id));
+  const sau = dem(), coLoi = new Set(loi.map(m => m.id)), sauLoi = new Map(S.mistakes.map(m => [m.id, JSON.stringify(m)]));
   boHoanTac();
   const o = document.createElement("div"); o.id = "hoanTac";
-  o.innerHTML = `<span>${esc(chu)}</span><button class="btn sm">Hoàn tác</button>`;
+  o.innerHTML = `<span>${esc(chu)}</span><button class="btn sm" aria-keyshortcuts="z">Hoàn tác <kbd aria-hidden="true">Z</kbd></button>`;
   o.lastChild.onclick = () => {
     const phim = o.lastChild.matches(":focus-visible");
     boHoanTac();
     if (tu) S.words[h] = tu; else delete S.words[h];
-    S.mistakes = [...S.mistakes.filter(m => !idLoi.has(m.id)), ...loi];
+    const doi = new Map(loi.filter(m => sauLoi.get(m.id) !== JSON.stringify(m)).map(m => [m.id, m])); // mục lam() đã đổi hoặc đẩy ra khỏi sổ
+    S.mistakes = S.mistakes.filter(m => coLoi.has(m.id) || sauLoi.get(m.id) !== JSON.stringify(m)).map(m => { const c = doi.get(m.id); doi.delete(m.id); return c || m; });
+    S.mistakes.push(...doi.values());
+    if (Object.keys(sau[0]).every(k => S.days[ngay][k] === sau[0][k])) S.streak = chuoi; // đã học thêm việc khác thì chuỗi ngày vẫn tính
     [S.days[ngay], S.skills.vocab].forEach((x, i) => Object.keys(sau[i]).forEach(k => x[k] -= sau[i][k] - (truoc[i][k] || 0)));
-    S.streak = chuoi; Store.save(); veLai?.();
+    Store.save(); veLai?.();
     if (["vocab", "review", "home", "progress"].includes(route)) render();
     docLen("Đã hoàn tác");
     if (!phim) return; // nút vừa bấm đã bị gỡ: đưa focus về chỗ vừa chấm
     if (route === trang) traFocus(m);
     if (document.activeElement === document.body) { const g = $(".grade"); if (g) { g.tabIndex = -1; g.focus(); } }
   };
-  const hen = () => { clearTimeout(henHoanTac); henHoanTac = setTimeout(boHoanTac, 5000); };
+  const het = Date.now() + 30000, hen = () => { clearTimeout(henHoanTac); henHoanTac = setTimeout(boHoanTac, Math.max(5000, het - Date.now())); };
   ["pointerenter", "focusin"].forEach(t => o.addEventListener(t, () => clearTimeout(henHoanTac))); // đang nhắm tới nút thì đừng ẩn
   ["pointerleave", "focusout"].forEach(t => o.addEventListener(t, hen));
-  document.body.append(o); hen(); docLen(`${chu}. Có nút Hoàn tác trong 5 giây`);
+  document.body.append(o); hen(); docLen(`${chu}. Có nút Hoàn tác, phím Z`);
 }
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "z" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
+  $("#hoanTac button")?.click();
+});
 
 /* ---------- Đọc hội thoại nhiều giọng ----------
    Trả false nếu không đọc được. Danh sách giọng trống hẳn thì vẫn thử: có máy đọc được mà không liệt kê giọng */
@@ -393,7 +401,8 @@ const NAV = [
   { id: "reading", ten: "Đọc", ic: "读", mo: "Bấm chữ xem nghĩa, 4 dạng câu hỏi" },
   { id: "mock", ten: "Thi thử", ic: "考", mo: "10 câu theo cấp, quy đổi điểm HSK" },
   { sep: "" },
-  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1, phu: "Sổ lỗi, sao lưu" }
+  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1, phu: "Thống kê, sổ lỗi" },
+  { id: "settings", ten: "Cài đặt", ic: "设", phu: "Gia sư AI, hiển thị, sao lưu" }
 ];
 const TEN_APP = "<b>Gia Sư Của Em</b><small>Chấm điểm bằng tim</small>";
 const SKILL_ROUTES = ["grammar", "writing", "speaking", "listening", "reading"];
@@ -405,6 +414,7 @@ const VIEWS = {};
 const hashRoute = () => NAV.find(n => "#" + n.id === location.hash)?.id || "home";
 /* xem: mở bài của cấp khác mà không đổi cấp của app; chuyển trang kiểu thường thì về cấp đang học */
 const lvXem = () => sub.xem || curLv();
+const KEY_XEM = KEY + "_xem"; // sessionStorage: "trang:cấp" đang xem, để tải lại trang vẫn ở bài của cấp đó (khoi-dong.js)
 function openRoute(r, xem) {
   window.speechSynthesis?.cancel();
   sub.xem = xem === curLv() ? undefined : xem; updateTutor();
@@ -493,7 +503,7 @@ function renderNav() {
   $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div>${TEN_APP}</div></div>` +
     NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
       `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.ten}</button>`).join("") +
-    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm.</div>`;
+    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm, Z hoàn tác.</div>`;
   const bottom = NAV.filter(n => n.bottom);
   $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
     `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog"><span class="ic">多</span>Thêm</button>`;
@@ -528,6 +538,7 @@ function applySettings() {
   $("#colorBtn").classList.toggle("on", st.color);
   const mau = $("[data-mau]");
   if (mau) { mau.setAttribute("aria-pressed", st.color); mau.querySelector("small").textContent = st.color ? "Đang bật" : "Đang tắt"; }
+  document.querySelectorAll("[data-cd]").forEach(b => b.classList.toggle("on", String(st[b.dataset.cd]) === b.dataset.v)); // trang Cài đặt
   $("#themeBtn").textContent = st.theme === "dark" ? "☀" : "☾";
   document.querySelectorAll("#rateSeg button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.rate));
   $("#rateCycle").textContent = `🔊 ${st.rate}x`;
@@ -554,7 +565,8 @@ function render() {
   trangDaVe = route;
   renderNav(); applySettings();
   const n = NAV.find(x => x.id === route);
-  $("#title").textContent = n.ten;
+  $("#title").textContent = n.ten; document.title = `${n.ten} · Gia Sư Của Em`;
+  try { sessionStorage.setItem(KEY_XEM, sub.xem ? `${route}:${sub.xem}` : ""); } catch (e) {}
   const v = $("#view");
   v.innerHTML = `<div class="view${doiTrang ? " moi" : ""}">${VIEWS[route]()}</div>`;
   ghiNutChon();
@@ -670,6 +682,13 @@ function baiMo(list, tt, chon, dang) {
   const co = id => list.find(x => x.id === id), k = Object.keys(S.drafts || {}).filter(k => k.startsWith(tt) && co(k.slice(tt.length))).pop();
   return co(chon) || co(dang) || (k && co(k.slice(tt.length))) || list[0];
 }
+/* Báo bài làm dở của cấp khác (mở từ Lộ trình): trang chỉ hiện bài của cấp đang xem nên không tự thấy được */
+function doCapKhac(tt) {
+  const bai = BAI_LAM().find(x => x[3] === tt)?.[1];
+  const lvs = Object.keys(S.drafts || {}).filter(k => k.startsWith(tt)).map(k => bai ? bai.find(x => tt + x.id === k)?.lv : +k.slice(tt.length));
+  return [1, 2, 3, 4].filter(l => lvs.includes(l) && l !== lvXem() && l !== curLv()).map(l =>
+    `<div class="row" style="margin-top:10px"><span class="small ink2">Bạn có bài HSK ${l} làm dở.</span><button class="btn sm ghost" data-mocap="${l}">Mở bài HSK ${l}</button></div>`).join("");
+}
 /* Tên các bài làm dở sẽ mất nếu đổi sang cấp l */
 function baiDo(l) {
   const ra = [], n = cauDaLam();
@@ -693,5 +712,6 @@ function doiCap(l) {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-setlv]"); if (b) return doiCap(+b.dataset.setlv);
   if (e.target.closest("[data-vecap]")) openRoute(route);
+  const m = e.target.closest("[data-mocap]"); if (m) openRoute(route, +m.dataset.mocap);
 });
 

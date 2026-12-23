@@ -1,4 +1,4 @@
-/* Trang Tiến độ và sổ lỗi. */
+/* Trang Tiến độ và sổ lỗi; phần Sao lưu (saoLuuHTML) hiện ở trang Cài đặt. */
 
 /* ============================================================
    TIẾN ĐỘ
@@ -118,7 +118,7 @@ function saoLuuHTML() {
 }
 function saoLuuAfter(v) {
   const bam = (s, f) => { const b = v.querySelector(s); if (b) b.onclick = f; };
-  const ve = (x, focus) => { sub.saoLuu = x; if (route !== "progress") return; render(); $(focus)?.focus(); };
+  const ve = (x, focus) => { sub.saoLuu = x; if (route !== "settings") return; render(); $(focus)?.focus(); };
   const xong = (loi, focus) => {
     if (loi) return ve({ loi }, focus);
     v.innerHTML = ""; // gỡ nút ngay: bấm đúp mà nhập hai lần thì bản lưu bị đè bằng tiến độ mới
@@ -268,17 +268,15 @@ VIEWS.progress = () => {
     ${ms.length > lim ? `<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-mmore>Xem thêm ${Math.min(PAGE, ms.length - lim)} lỗi (còn ${ms.length - lim})</button></div>` : ""}
   </div>
   ${goTheHTML()}
-  ${saoLuuHTML()}
-  <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn sm ghost" data-reset>Xóa toàn bộ tiến độ</button></div>`;
+  <button class="card row" data-go="settings" style="margin-top:18px;width:100%;text-align:left"><b>Sao lưu, nhập file, xóa tiến độ</b><span class="spacer"></span><span class="small" style="color:var(--seal-ink);font-weight:600">Cài đặt →</span></button>`;
 };
 VIEWS.progress_after = v => {
-  saoLuuAfter(v); goTheAfter(v);
+  goTheAfter(v);
   v.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => { sub.mfilt = b.dataset.mf; sub.mlimit = PAGE; render(); });
   const mm = v.querySelector("[data-mmore]"); if (mm) mm.onclick = () => { sub.mlimit = (sub.mlimit || PAGE) + PAGE; render(); };
   v.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => { const m = S.mistakes.find(x => String(x.id) === b.dataset.fix); if (!m) return; coHoanTac(`Đã nhớ: ${m.item}`, "", () => { m.fixed = true; Store.save(); }); render(); });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   v.querySelector("[data-revmist]").onclick = () => startFlash("mistakes");
   v.querySelector("[data-revtone]").onclick = () => { sub.quiz = { mode: "four", n: 0, ok: 0 }; go("pinyin", { ptab: "quiz" }); };
-  v.querySelector("[data-reset]").onclick = () => { if (confirm("Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được.")) { boHoanTac(); const st = S.settings; S = DEFAULT_STATE(); S.settings = st; sub = {}; Store.save(); render(); localStorage.removeItem(KEY_TRUOC_GO); } };
 };
 

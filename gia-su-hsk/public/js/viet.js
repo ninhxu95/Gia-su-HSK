@@ -9,7 +9,7 @@ Học viên chuẩn bị viết: ${task}
 Hãy đưa GỢI Ý để học viên tự viết. TUYỆT ĐỐI KHÔNG viết câu hoàn chỉnh hay đoạn văn mẫu.
 Chỉ trả về JSON:
 {"tu": [{"h": "từ", "p": "pinyin", "n": "nghĩa tiếng Việt"}], "cau_truc": [{"mau": "khung cấu trúc, ví dụ S + 正在 + V + O", "giai_thich": "dùng khi nào, bằng tiếng Việt"}], "y": "1 câu gợi ý nội dung bằng tiếng Việt"}
-Gợi ý 3–5 từ HSK 1–${curLv()} và 2–3 cấu trúc phù hợp HSK ${curLv()}.`;
+Gợi ý 3–5 từ ${phamVi(curLv())} và 2–3 cấu trúc phù hợp HSK ${curLv()}.`;
 }
 const hintHTML = r => `<div class="ai-box"><p class="eyebrow">Gợi ý của gia sư</p>
   ${r.y ? `<div class="small ink2" style="margin-bottom:8px">💡 ${esc(r.y)}</div>` : ""}
@@ -159,7 +159,7 @@ VIEWS.writing_after = v => {
     return gradeHTML(r, d.para);
   }, "Gia sư đang chấm đoạn văn…", "dvg-" + de.id);
   const nw = v.querySelector("#dvNew");
-  if (nw) nw.onclick = () => { if (!confirm("Xóa bản nháp này và viết lại từ đầu?")) return; delete S.drafts[de.id];
-    Object.keys(aiCache).filter(k => k.includes(de.id)).forEach(k => delete aiCache[k]); Store.save(); render(); };
+  if (nw) nw.onclick = () => hoi({ ten: "Viết lại từ đầu?", mo: "Các ý, câu và đoạn văn bạn đã viết cho đề này sẽ mất.", ok: "Xóa nháp, viết lại", huy: "Giữ lại" }, () => { delete S.drafts[de.id];
+    Object.keys(aiCache).filter(k => k.includes(de.id)).forEach(k => delete aiCache[k]); Store.save(); render(); });
 };
 

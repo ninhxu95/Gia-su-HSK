@@ -64,7 +64,7 @@ VIEWS.docs = () => {
       <div class="card" style="margin-top:18px"><p class="eyebrow">Mẹo ôn thi</p><ul class="np">${d.meo.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>
   </div>
-  <div class="grid g2" style="margin-top:18px;align-items:start">${aiConnectHTML()}${installHTML()}</div>`;
+  <div class="grid g2" style="margin-top:18px;align-items:start"><button class="card row" data-go="settings" style="width:100%;text-align:left"><b>Kết nối gia sư AI</b><span class="spacer"></span><span class="small" style="color:var(--seal-ink);font-weight:600">Cài đặt →</span></button>${installHTML()}</div>`;
 };
 VIEWS.docs_after = v => {
   v.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => { sub.dl = +b.dataset.dl; render(); });
@@ -73,15 +73,6 @@ VIEWS.docs_after = v => {
   v.querySelectorAll("[data-gram]").forEach(b => b.onclick = () => { const g = GRAMMAR.find(x => x.id === b.dataset.gram);
     go("grammar", { gid: b.dataset.gram, xem: g?.lv }); });
   const ig = v.querySelector("#installGo"); if (ig) ig.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); };
-  const as = v.querySelector("#aiSave");
-  if (as) as.onclick = () => {
-    S.settings.aiKey = v.querySelector("#aiKeyIn").value.trim();
-    S.settings.aiUrl = v.querySelector("#aiUrlIn").value.trim().replace(/\/+$/, "");
-    Store.save(); toast(S.settings.aiKey ? "Đã lưu khóa, chưa kiểm tra. Bấm “Thử gia sư” để thử." : "Đã lưu, đang kiểm tra kết nối…"); checkAI();
-  };
-  const at = v.querySelector("#aiTest");
-  if (at) at.onclick = () => aiRun(v.querySelector("#aiTestOut"), 'Trả lời đúng JSON: {"loi_chao":"一句中文问候","nghia":"nghĩa tiếng Việt"}',
-    d => `<div class="small ok-t">✓ Gia sư trả lời: <span class="zh">${esc(d.loi_chao || "")}</span> · ${esc(d.nghia || "")}</div>`, "Đang hỏi thử gia sư…");
 };
 
 /* ---------- Cài app (PWA) ---------- */

@@ -40,7 +40,7 @@ async function checkAI() {
 function aiStatusHTML() {
   const m = { checking: ["…", "Đang kiểm tra gia sư AI"],
     ready: aiStatus.chuaThu ? ["•", `Đã lưu khóa, chưa kiểm tra · ${esc(aiStatus.model)}`] : ["✓", `Gia sư AI đã kết nối · ${esc(aiStatus.model)}`],
-    nourl: ["!", "Chưa kết nối gia sư AI (trang Tài liệu)"], nokey: ["!", "Worker chưa có khóa AI (GROQ_API_KEY)"],
+    nourl: ["!", "Chưa kết nối gia sư AI (mục Cài đặt)"], nokey: ["!", "Worker chưa có khóa AI (GROQ_API_KEY)"],
     offline: ["✗", "Không kết nối được Worker (sai địa chỉ hoặc mất mạng)"] }[aiStatus.state];
   const cls = aiStatus.chuaThu ? "" : ` ai-${aiStatus.state}`; // chưa thử: không tô xanh như đã kết nối
   return `<span class="ai-pill${cls}"><b>${m[0]}</b> ${m[1]}</span>`;
@@ -91,7 +91,7 @@ const loaderHTML = msg => `<div class="ai-box"><span class="loader"><i></i><i></
 function aiErrorHTML(err) {
   const ten = err && err.ten && esc(err.ten); // chỉ có khi gọi thẳng bằng khóa; qua Worker thì không biết chắc nhà cung cấp
   const msg = {
-    "no-url": "Chưa nhập địa chỉ Worker. Vào trang Tài liệu → Kết nối gia sư AI để dán địa chỉ.",
+    "no-url": "Chưa nhập địa chỉ Worker. Vào Cài đặt → Kết nối gia sư AI để dán địa chỉ.",
     network: ten ? `Không kết nối được ${ten}. Kiểm tra mạng rồi thử lại nhé.` : "Không kết nối được Worker. Kiểm tra mạng hoặc địa chỉ Worker rồi thử lại nhé.",
     timeout: `${ten || "Gia sư"} chưa trả lời sau 30 giây nên app đã dừng chờ. Bài của bạn vẫn còn, bấm Thử lại nhé.`,
     "no-key": "Worker chưa có khóa AI. Thêm GROQ_API_KEY trong cài đặt của Worker.",
@@ -100,7 +100,7 @@ function aiErrorHTML(err) {
     upstream: `${ten || "Máy chủ AI"} từ chối yêu cầu. Mở “Chi tiết lỗi” bên dưới để xem lý do.`,
     busy: "Máy chủ AI đang quá tải (thường chỉ vài phút). Chờ một lát rồi bấm Thử lại nhé.",
     rate: "Đã hết lượt hỏi miễn phí trong phút này. Chờ 1 phút rồi bấm Thử lại nhé.",
-    location: "Gemini chặn vùng máy chủ của Worker. Vào trang Tài liệu → Kết nối gia sư AI, dán khóa Gemini để gọi thẳng từ máy này."
+    location: "Gemini chặn vùng máy chủ của Worker. Vào Cài đặt → Kết nối gia sư AI, dán khóa Gemini để gọi thẳng từ máy này."
   }[err && err.message] || "Gia sư đang bận một chút. Đừng lo, câu của bạn vẫn còn đó.";
   return `<div class="ai-box err" data-doc><b>Gia sư AI chưa phản hồi được.</b>
     <div class="small ink2" style="margin-top:4px">${msg}</div>
@@ -211,6 +211,6 @@ function aiConnectHTML() {
 /* Gia sư AI nói theo trình độ học viên */
 function updateTutor() {
   const L = lvXem();
-  TUTOR = `Bạn là gia sư tiếng Trung thân thiện cho người Việt đang học HSK ${L}${L < 4 ? " (mục tiêu cuối là HSK 4)" : ""}. Luôn giải thích bằng tiếng Việt dễ hiểu, kèm pinyin và âm Hán Việt khi hữu ích. Khi ra ví dụ, gợi ý hay câu mẫu, chỉ dùng từ vựng và ngữ pháp trong phạm vi HSK 1–${L}; nếu buộc phải dùng từ khó hơn thì giải thích nghĩa ngay.${L <= 2 ? " Học viên mới bắt đầu: câu thật ngắn, giải thích từng bước, không dùng thuật ngữ khó." : ""} Học viên có thể gõ chữ Hán hoặc pinyin; nếu là pinyin thì hiểu ý và chuyển sang chữ Hán. Pinyin bạn trả về phải có dấu thanh, mỗi âm tiết cách nhau một dấu cách, không kèm dấu câu.`;
+  TUTOR = `Bạn là gia sư tiếng Trung thân thiện cho người Việt đang học HSK ${L}${L < 4 ? " (mục tiêu cuối là HSK 4)" : ""}. Luôn giải thích bằng tiếng Việt dễ hiểu, kèm pinyin và âm Hán Việt khi hữu ích. Khi ra ví dụ, gợi ý hay câu mẫu, chỉ dùng từ vựng và ngữ pháp trong phạm vi ${phamVi(L)}; nếu buộc phải dùng từ khó hơn thì giải thích nghĩa ngay.${L <= 2 ? " Học viên mới bắt đầu: câu thật ngắn, giải thích từng bước, không dùng thuật ngữ khó." : ""} Học viên có thể gõ chữ Hán hoặc pinyin; nếu là pinyin thì hiểu ý và chuyển sang chữ Hán. Pinyin bạn trả về phải có dấu thanh, mỗi âm tiết cách nhau một dấu cách, không kèm dấu câu.`;
 }
 

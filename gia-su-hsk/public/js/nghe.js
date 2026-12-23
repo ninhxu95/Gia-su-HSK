@@ -19,7 +19,7 @@ function giongHTML() {
 VIEWS.listening = () => {
   const list = byLv(LISTENING), L = baiMo(list, "nghe-", sub.lid, sub.ls?.id);
   const st = sub.ls = (sub.nghe ||= {})[L.id] ||= moBai("nghe-", L);
-  return lvBarHTML() + lessonChips(list, L, "lid") + `
+  return lvBarHTML() + doCapKhac("nghe-") + lessonChips(list, L, "lid") + `
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
       <p class="eyebrow">Bài nghe HSK ${L.lv} · ${L.lines.length} lượt lời</p>

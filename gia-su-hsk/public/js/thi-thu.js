@@ -75,7 +75,7 @@ VIEWS.mock = () => {
   }).join("");
   const pct = m.done ? Math.round(m.score / m.qs.length * 100) : 0, pts = Math.round(pct / 100 * tot);
   // luôn có một dòng chú thích, để câu trả lời đầu tiên không đẩy trang xuống
-  return `<div class="${cauDaLam() ? "khoa" : ""}">${lvBarHTML(cauDaLam() ? "🔒 Đang làm bài, cấp đã khóa" : S.mock[L] != null ? `Điểm cao nhất HSK ${L}: ${S.mock[L]}%` : "Trả lời câu đầu là khóa cấp")}</div>
+  return `<div class="${cauDaLam() ? "khoa" : ""}">${lvBarHTML(cauDaLam() ? "🔒 Đang làm bài, cấp đã khóa" : S.mock[L] != null ? `Điểm cao nhất HSK ${L}: ${S.mock[L]}%` : "Trả lời câu đầu là khóa cấp")}</div>${doCapKhac("thi-")}
   <div class="card"><p class="eyebrow">Thi thử mini HSK ${L} · 10 câu · khoảng 5 phút</p>
     <div class="small ink2">Đề lấy ngẫu nhiên từ vựng và ngữ pháp HSK ${L}. Đề thật HSK ${L} tính trên ${tot} điểm, đạt từ ${pass} điểm (60%).</div>
     ${m.done ? `<div class="row" style="margin-top:12px"><div class="stat-n" style="color:var(--seal-ink)">${pts}<span class="small muted" style="font-family:var(--ui)"> / ${tot} quy đổi</span></div>
@@ -94,9 +94,7 @@ VIEWS.mock_after = v => {
   if (bo) bo.onclick = () => hoi({ ten: "Bỏ bài đang làm?", mo: `Bạn đã làm ${cauDaLam()}/${m.qs.length} câu. Bài này sẽ mất và app ra đề mới.`, ok: "Bỏ bài", huy: "Làm tiếp" },
     () => { delete S.drafts["thi-" + m.L]; Store.save(); sub.mk = null; render(); setTimeout(() => scrollTo({ top: 0 }), 100); }); // chờ history.back() của hộp hỏi: trình duyệt trả lại chỗ cuộn cũ
   const sb = v.querySelector("#mkSubmit");
-  if (sb) sb.onclick = () => {
-    const left = m.qs.filter((q, i) => q.k === "order" ? sub.ow[`mk-${i}`].ans.length < q.b.words.length : m.ans[i] == null).length;
-    if (left && !confirm(`Còn ${left} câu chưa làm. Vẫn nộp bài?`)) return;
+  const nop = () => {
     m.score = m.qs.filter((q, i) => {
       if (q.k === "order") { // chấm khi nộp; chưa đủ mảnh thì sai, không ghi sổ lỗi
         const st = sub.ow[`mk-${i}`], ok = st.ans.length === q.b.words.length && OW_CHECK[`mk-${i}`](st.ans).ok;
@@ -110,6 +108,11 @@ VIEWS.mock_after = v => {
     m.done = true;
     const pct = Math.round(m.score / m.qs.length * 100);
     S.mock[m.L] = Math.max(S.mock[m.L] || 0, pct); logActivity("min", 0); render(); scrollTo({ top: 0 });
+  };
+  if (sb) sb.onclick = () => {
+    const left = m.qs.filter((q, i) => q.k === "order" ? sub.ow[`mk-${i}`].ans.length < q.b.words.length : m.ans[i] == null).length;
+    if (!left) return nop();
+    hoi({ ten: "Nộp bài?", mo: `Còn ${left} câu chưa làm, sẽ tính là sai.`, ok: "Nộp bài", huy: "Làm tiếp" }, () => { nop(); setTimeout(() => scrollTo({ top: 0 }), 100); }); // chờ history.back() như nút Bỏ bài
   };
   const nw = v.querySelector("#mkNew");
   if (nw) nw.onclick = () => { sub.mk = null; render(); };

@@ -25,26 +25,28 @@ Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `
 | 1 | xong, đã duyệt | `fda235d` |
 | 2 | xong, đã duyệt | `38904a4` |
 | 3 | xong, đã duyệt | `d650d65` |
-| 4 | xong, chờ duyệt | chưa commit |
-| 5 | chưa làm | — |
+| 4 | xong, đã duyệt | `713d3cb` |
+| 5 | xong, chờ duyệt | chưa commit |
 
 - [x] Đợt 1: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
 - [x] Đợt 2: chặng phát âm không tính cho HSK 2–4 · 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh († đã tái hiện) · 6 máy không có giọng Trung thì trang Nghe im lặng († đã tái hiện)
 - [x] Đợt 3: mất bài Nghe, Đọc khi đổi cấp, mất bài thi thử khi tải lại · 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
 - [x] Đợt 4: 12 mạng yếu thì app trắng († đã tái hiện trên Safari iOS 27.3) · 13 hủy gọi AI sau 30 giây, báo khi không lưu được · 14 trình đọc màn hình, bàn phím · 15 chữ mờ · 21 gỡ thẻ trên cấp · 22 lưu nháp Nghe, Đọc · 23 "Bước tiếp" chỉ dẫn về Ôn một lần mỗi ngày
-- [ ] Đợt 5, việc nhỏ:
-  - 16 Tách phần kết nối AI ra mục "Cài đặt" riêng.
-  - 17 Người mới chưa học gì thì không hiện "xong 1/3 bước"; dòng "HSK 1–1" thành "HSK 1".
-  - 18 Lời chào chỉ hiện một lần mỗi ngày.
-  - 19 `document.title` theo trang đang mở.
-  - 20 Thay 3 hộp `confirm()` bằng `hoi` (danh sách ở mục `confirm()` bên dưới).
+- [x] Đợt 5: 16 trang Cài đặt (gia sư AI, hiển thị, sao lưu, xóa tiến độ) · 17 người mới không thấy "xong 1/3 bước", "HSK 1–1" thành "HSK 1" · 18 lời chào một lần mỗi ngày · 19 tên trang trên thẻ trình duyệt · 20 thay hết `confirm()` · nút Hoàn tác 30 giây, phím Z · tương phản pinyin thanh 1, 4, nhãn 男, dấu trạng thái AI · tải lại vẫn ở bài cấp khác, báo bài cấp khác làm dở · "Làm thêm" không trùng bước 3 · dấu câu không xuống đầu dòng trong bài đọc
+
+### Việc còn mở của chuỗi sửa này
+
+- [ ] Thử trên điện thoại thật (iPhone, Android): nút Hoàn tác trên thanh trên cùng, trang Cài đặt, xuất và nhập file sao lưu.
+- [ ] Thử VoiceOver, TalkBack thật: lời đọc từ `#docLen`, mặt thẻ úp, nút Hoàn tác.
+- [ ] Thử gia sư AI thật từ trang Cài đặt: lưu khóa, "Thử gia sư", hủy sau 30 giây.
+- [ ] Sau khi push: thử link xem trước của Cloudflare (mất mạng, mạng yếu, cập nhật từ bản cũ lên `giasu-hsk-goc-v10`).
 
 ### Cách làm đã thống nhất
 
 - Làm từng đợt trên cùng nhánh. Hết đợt thì báo cáo rồi **dừng, chờ duyệt**. Duyệt xong mới commit đợt đó, bằng đúng thông điệp người dùng đưa. Không push khi chưa được bảo.
 - Lỗi có dấu † là nghi vấn: phải tái hiện được trên bản chưa sửa rồi mới sửa; không tái hiện được thì báo lại, đừng sửa.
 - Số dòng trong báo cáo có thể đã lệch: tìm theo tên hàm hoặc selector.
-- Không đụng `.claude/launch.json` (đang untracked, để yên, không commit). Không đổi cấu trúc `S` khi chưa cần; thêm trường thì dữ liệu cũ vẫn phải chạy.
+- `.claude/launch.json` đang untracked: không commit. Không đổi cấu trúc `S` khi chưa cần; thêm trường thì dữ liệu cũ vẫn phải chạy.
 - Sửa xong mục nào thì cập nhật mục đó ở đây; đổi hàm chung hoặc dữ liệu thì cập nhật `cau-truc.md`, `du-lieu.md`.
 
 ### Tiện ích dùng chung đã thêm
@@ -57,7 +59,9 @@ Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `
 | `nhap(k)`, `luuNhap(k, v)`, `xoaNhap(k, đã nộp)` | `loi.js` | nháp dạng chuỗi trong `S.drafts` |
 | `cauDaLam()` | `thi-thu.js` | số câu đã làm của đề chưa nộp |
 | `go(trang, { xem: cấp })`, `lvXem()` (Đợt 3) | `loi.js` | mở bài cấp khác mà không đổi cấp của app |
-| `coHoanTac(chữ, từ, lam, veLai)`, `boHoanTac()` (Đợt 3) | `loi.js` | bọc thao tác chấm để có nút "Hoàn tác" 5 giây; bản chụp chỉ ở bộ nhớ |
+| `coHoanTac(chữ, từ, lam, veLai)`, `boHoanTac()` (Đợt 3) | `loi.js` | bọc thao tác chấm để có nút "Hoàn tác" (và phím Z) đến lần chấm kế tiếp, tối đa 30 giây; bản chụp chỉ ở bộ nhớ |
+| `doCapKhac(tt)` (Đợt 5) | `loi.js` | báo "Bạn có bài HSK X làm dở" kèm nút mở; đặt sau `lvBarHTML()` ở trang có nháp theo cấp (`tt`: `"nghe-"`, `"doc-"`, `"thi-"`) |
+| `phamVi(cấp)` (Đợt 5) | `loi.js` | chữ "HSK 1" hoặc "HSK 1–3" |
 | `buocTiepHTML()` (Đợt 3) | `trang-chu.js` | chèn ở chỗ vừa xong bài; bước trong `sessionSteps()` phải khai `r` (các trang thuộc bước đó) |
 | `luuBai(tt, st)`, `moBai(tt, bài)`, `docBaiDo(x, bài)`, `baiMo(…)` (Đợt 4) | `loi.js` | lưu, dựng lại, kiểm bản lưu, chọn bài mở đầu tiên của trang Nghe, Đọc (`tt`: `"nghe-"`, `"doc-"`) |
 | `docLen(câu)`, thuộc tính `data-doc` (Đợt 4) | `loi.js` | đọc cho trình đọc màn hình; phần tử có `data-doc` tự được đọc khi vừa hiện sau `render()`. Chèn HTML ngoài `render()` thì gọi `docMoi()` |
@@ -100,10 +104,10 @@ Hiện không có việc nào.
 
 ### Cách thử
 
-- **App HSK chạy ở cổng 8766. Cổng 8765 là app Gia sư IELTS, không đụng vào**, kể cả khi 8765 đang trống. Mở server: `npx http-server gia-su-hsk/public -p 8766 -a 127.0.0.1 -c-1`. Đừng mở bằng `.claude/launch.json`: file đó ghi 8765, cổng trống là app HSK chiếm mất. Kiểm tra tên trang là "Gia Sư Của Em" trước khi thử.
+- **App HSK chạy ở cổng 8766. Cổng 8765 là app Gia sư IELTS, không đụng vào**, kể cả khi 8765 đang trống. Mở server: `npx http-server gia-su-hsk/public -p 8766 -a 127.0.0.1 -c-1`. `.claude/launch.json` cũng đã ghi 8766. Kiểm tra tên trang là "Gia Sư Của Em" trước khi thử.
 - Service worker không đăng ký được trong trình duyệt của Claude. Thử bằng Safari trong iOS Simulator ở `http://localhost:8766`, tự gọi `navigator.serviceWorker.register("/sw.js")` vì app chỉ đăng ký khi có `https:`.
 - Dùng origin `http://dotN.localhost:8766` (N là số đợt) để có **hồ sơ trống**. `127.0.0.1` và `localhost` có thể đang có tiến độ thật, đừng ghi hay xóa ở đó.
-- Thử ở 320, 375 và 1280px: không tràn ngang, nút không khuất dưới thanh dưới. Đo vị trí, màu thì tắt hiệu ứng trước, không thì số đo sai.
+- Thử ở 320, 375 và 1280px: không tràn ngang, nút không khuất dưới thanh dưới. Đo vị trí, màu thì tắt hiệu ứng trước, không thì số đo sai. Mở Thi thử, Nghe, Đọc có bài làm dở rồi chuyển trang ngay trong cùng một lệnh thì chờ 50 ms, vì trang còn hẹn cuộn tới câu đang làm.
 - Trong trang thử: chặn tiếng bằng `speechSynthesis.speak = () => {}`; giả lập AI bằng cách gán lại `callAI`, đừng gọi AI thật. Giọng giả không gán được vào `u.voice` (trình duyệt ném lỗi), đó không phải lỗi app.
 - Thử cả tải lại trang thật, xuất rồi nhập file sao lưu, và dữ liệu cũ thiếu trường mới. Xong thì xóa `localStorage` của origin thử và tắt server.
 - Hai script, đều phải ĐẠT: `node tools/kiem-tra-tach.mjs --cau-truc` và `node tools/kiem-tra-net.mjs`.
@@ -122,18 +126,15 @@ Trạng thái: nhánh, commit của đợt trước, đợt này đã commit / p
 Rồi dừng, chờ duyệt.
 ```
 
-### Thấy thêm khi làm Đợt 1 đến 4, chưa sửa
+### Thấy thêm khi làm Đợt 1 đến 5, chưa sửa
 
-- Bấm "✓ Đã nhớ" ở sổ lỗi bằng bàn phím: nút Hoàn tác nằm cuối trang nên khó Tab tới kịp trong 5 giây. Ở flashcard và Ôn hôm nay thì chỉ cần một lần Tab.
+- Từ đang tra trong bài đọc (nền hồng): pinyin thanh nhẹ ở giao diện sáng 4,23, thanh 1 ở giao diện tối 4,34. Bảng pinyin và chữ trên nền thường đều đạt 4,5.
 - Câu tự đặt ở trang Ngữ pháp và chữ gõ ở "Viết chữ Hán theo pinyin" chỉ ở bộ nhớ: AI lỗi thì còn, tải lại trang thì mất.
 - Mạng yếu đúng lúc app vừa có bản mới: một lần mở có thể trộn file mới và file cũ (`sw.js` lưu từng file); mở lại là hết.
-- `CLAUDE.md`, `cau-truc.md` và `.claude/launch.json` vẫn ghi cổng 8765 cho app HSK.
-- Mục "Làm thêm" ở Trang chủ có thể trùng bước 3 của buổi học (ngày 23/12/2026: cả hai đều là Nói; ngày 24: cả hai đều là Nghe), vì `extraTasks` chỉ bỏ bước ôn và việc trùng bước 2 (`js/trang-chu.js`).
 - Sửa nghĩa, pinyin của một từ hoặc đáp án câu sắp xếp trong dữ liệu: đề thi thử đang làm dở có từ, câu đó không mở lại được, app ra đề mới (`moDe`, `js/thi-thu.js`).
 - Nháp đoạn văn 5 bước không tự xóa sau khi chấm, vì người học còn sửa tiếp; xóa bằng nút "Viết lại từ đầu".
 - Người học HSK 2–4 tự chọn học phát âm: mục "Làm thêm" ghi "Học 3 từ HSK 1 đầu tiên" nhưng mở từ của cấp đang học (`tasksToday`, `js/trang-chu.js`).
 - Tên mục cài giọng ở trang Nghe (`giongHTML`, `js/nghe.js`) lấy theo tài liệu của hãng, chưa đối chiếu trên máy thật.
-- Bài đọc: dấu câu có thể rơi xuống đầu dòng, vì mỗi từ là một nút riêng (`js/doc.js`).
 
 ## Gia sư AI
 
@@ -162,7 +163,7 @@ Rồi dừng, chờ duyệt.
 
 ## Giao diện
 
-- Tương phản chữ trắng còn thấp: `.who.nam` ở giao diện tối 2,84; `.ai-pill b` mặc định ở giao diện tối 2,77; chữ 学 trên logo 3,59.
+- Chữ 学 trên logo có tương phản 3,59 (giữ nguyên theo yêu cầu, chỉ để trang trí).
 - `.brand-mark`, `.top-mark` trong `app.css` không còn chỗ nào dùng.
 - "Xóa toàn bộ tiến độ" không xóa bản lưu trước lần nhập file, nên nút "Hoàn tác lần nhập" vẫn còn.
 - Mở app ở hai tab: tab cũ có thể ghi đè tiến độ của tab kia, kể cả bản vừa nhập từ file.
@@ -175,19 +176,6 @@ Rồi dừng, chờ duyệt.
 - Khóa AI: nhãn vẫn ghi "chưa kiểm tra" sau khi "Thử gia sư" thành công (`chuaThu`, `js/gia-su-ai.js`).
 - `logErrors`, `errListHTML` (`js/gia-su-ai.js`) ném lỗi nếu AI trả danh sách `loi` có phần tử null.
 - Nhập file sao lưu có hơn 300 lỗi thì vẫn cắt theo vị trí, kể cả mục chưa sửa (`js/tien-do.js`). File do app xuất ra không quá 300 mục.
-- Tương phản ở giao diện sáng: pinyin thanh 1 và thanh 4 khoảng 4,0 trên nền hồng nhạt và xanh nhạt (nền trắng thì đạt).
-
-## `confirm()` cần thay bằng modal chung
-
-Dùng hộp hỏi chung `hoi({ ten, mo, ok, huy }, xong)` trong `js/loi.js`. Ba chỗ còn dùng `confirm()`:
-
-| File | Chỗ | Nội dung |
-|---|---|---|
-| `js/viet.js` | nút viết lại đoạn văn (`nw.onclick`) | "Xóa bản nháp này và viết lại từ đầu?" |
-| `js/thi-thu.js` | nộp bài khi còn câu chưa làm | "Còn … câu chưa làm. Vẫn nộp bài?" |
-| `js/tien-do.js` | nút `[data-reset]` | "Xóa toàn bộ tiến độ, từ đã học và sổ lỗi? Không hoàn tác được." |
-
-Không thêm `confirm()` mới.
 
 ## Âm Hán Việt còn thiếu hoặc cần chuẩn hóa
 

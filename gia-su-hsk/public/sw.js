@@ -1,6 +1,6 @@
 /* Service worker: cho phép mở app khi mất mạng.
    Trang và file tĩnh: lấy mạng trước, lưu bản dự phòng; mạng quá 3 giây chưa trả xong thì dùng bản đã lưu. /api/ (gia sư AI) luôn đi qua mạng. */
-const CACHE = "giasu-hsk-goc-v9";
+const CACHE = "giasu-hsk-goc-v10";
 /* Hai file nặng của tab Luyện nét: không vào SHELL, lưu khi dùng lần đầu, ở kho riêng để tăng CACHE không làm mất bản offline */
 const CACHE_NET = "giasu-hsk-net-v1", FILE_NET = ["/data/net-chu.js", "/js/vendor/hanzi-writer.min.js"];
 const SHELL = [
@@ -8,7 +8,7 @@ const SHELL = [
   "/data/tu-vung.js", "/data/phat-am.js", "/data/ngu-phap.js", "/data/ky-nang.js", "/data/loi-chao.js", "/data/ten-net.js", "/data/am-chu.js",
   "/js/loi.js", "/js/gia-su-ai.js", "/js/trang-chu.js", "/js/phat-am.js", "/js/tu-vung.js", "/js/ngu-phap.js",
   "/js/noi.js", "/js/luyen-net.js", "/js/viet.js", "/js/nghe.js", "/js/doc.js", "/js/tai-lieu.js", "/js/lo-trinh.js",
-  "/js/thi-thu.js", "/js/tien-do.js", "/js/on-tap.js", "/js/khoi-dong.js"
+  "/js/thi-thu.js", "/js/tien-do.js", "/js/cai-dat.js", "/js/on-tap.js", "/js/khoi-dong.js"
 ];
 
 self.addEventListener("install", e => {

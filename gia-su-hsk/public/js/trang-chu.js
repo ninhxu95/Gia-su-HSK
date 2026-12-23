@@ -1,14 +1,13 @@
 /* Trang chủ. */
 
 /* ---------- Trang chủ ---------- */
+/* Kỹ năng ở mục Làm thêm. Không có Nghe, Nói: bước 3 của buổi học ngày nào cũng là một trong hai */
 const SKILL_OF_DAY = {
   grammar: { ten: "Ngữ pháp: 1 bài sắp xếp câu", mo: "Một cấu trúc của cấp đang học, ghép mảnh thành câu", goal: 2 },
-  listening: { ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", goal: 1 },
   writing: { ten: "Viết: 1 bài viết", mo: "Sắp xếp câu hoặc viết chữ theo cấp đang học", goal: 1 },
-  reading: { ten: "Đọc: 1 bài đọc", mo: "Bấm chữ xem nghĩa, trả lời câu hỏi", goal: 1 },
-  speaking: { ten: "Nói: trả lời 1 câu hỏi", mo: "Gõ câu trả lời trong thời gian quy định", goal: 1 }
+  reading: { ten: "Đọc: 1 bài đọc", mo: "Bấm chữ xem nghĩa, trả lời câu hỏi", goal: 1 }
 };
-function skillOfDay() { const n = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5); return SKILL_ROUTES[n % SKILL_ROUTES.length]; }
+function skillOfDay() { const n = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5); const ds = Object.keys(SKILL_OF_DAY); return ds[n % ds.length]; }
 function tasksToday() {
   const d = today(), due = reviewQueue().length, sk = skillOfDay(), so = SKILL_OF_DAY[sk], skNav = NAV.find(n => n.id === sk);
   const review = { ic: "复", ten: "Ôn hôm nay", mo: due ? `Còn ${due} thẻ cần ôn (từ và sổ lỗi)` : "Không còn gì đến hạn. Tuyệt!", phut: 6, cur: due === 0 ? Math.max(d.review, 1) : d.review, goal: due === 0 ? Math.max(d.review, 1) : Math.min(15, d.review + due), go: () => { delete sub.rv; go("review"); } };
@@ -49,14 +48,16 @@ function sessionSteps() {
     speakDay ? { r: ["speaking", "listening"], ic: "说", ten: "Nói: trả lời 1 câu hỏi", mo: "Câu hỏi theo cấp, gia sư AI nhận xét", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("speaking") }
       : { r: ["speaking", "listening"], ic: "听", ten: "Nghe: 1 bài hội thoại", mo: "Nghe, trả lời, rồi xem transcript", phut: z.p[2], cur: (d.sk_speaking || 0) + (d.sk_listening || 0), goal: 1, go: () => go("listening") }
   ];
-  return ds;
+  // chưa có thẻ nào từ trước hôm nay: không có gì để ôn, bỏ bước Ôn, kẻo người mới thấy "xong 1/3 bước" khi chưa học gì
+  const nay = todayStr(), coThe = due || d.review || d.dichOn || Object.values(S.words).some(w => w.seen < nay) || S.mistakes.some(m => m.date < nay);
+  return coThe ? ds : ds.slice(1);
 }
 /* Đặt ở chỗ vừa làm xong bài: trang đang mở thuộc bước nào (r) và bước đó đã đạt mục tiêu thì mời sang bước kế chưa xong.
    Đã quay lại ôn một lần (d.dichOn) thì không dẫn về ôn nữa, thẻ đến hạn để buổi sau. Rỗng nếu trang không thuộc buổi học hoặc chưa đạt */
 function buocTiepHTML() {
   const ds = sessionSteps(), xong = k => ds[k].cur >= ds[k].goal, i = ds.findIndex(t => t.r.includes(route));
   if (i < 0 || !xong(i)) return "";
-  const ke = [...ds.keys()].filter(k => !xong(k) && (k || !today().dichOn)).sort((a, b) => (a < i) - (b < i))[0], con = ke == null && reviewQueue().length;
+  const ke = [...ds.keys()].filter(k => !xong(k) && (ds[k].ic !== "复" || !today().dichOn)).sort((a, b) => (a < i) - (b < i))[0], con = ke == null && reviewQueue().length;
   return `<div class="buoc-tiep" data-doc>${ke == null ? `<div><b class="ok-t">✓ Xong ${ds.every((_, k) => xong(k)) ? "buổi hôm nay" : `bước ${i + 1}/${ds.length}`}</b>${con ? `<div class="small ink2">Còn ${con} thẻ đến hạn, để buổi sau.</div>` : ""}</div><button class="btn seal" data-go="home">Về Trang chủ</button>`
     : `<div><b class="ok-t">✓ Xong bước ${i + 1}/${ds.length}</b><div class="small ink2">Tiếp theo: ${ds[ke].ten}</div></div><button class="btn seal" data-buoc="${ke}">Bước tiếp →</button>`}</div>`;
 }
@@ -132,6 +133,7 @@ function greetCardHTML(g, d) {
     <button class="btn greet-go" data-greet-go>Vào học thôi 💕</button>`;
 }
 function showGreeting() {
+  today().chao = 1; // mỗi ngày một lần; pickGreeting lưu luôn
   const i = pickGreeting(); if (i === null) return;
   closeModal();
   const d = new Date(), bg = document.createElement("div"); bg.className = "modal-bg greet-bg"; bg.id = "modal";
@@ -181,7 +183,7 @@ VIEWS.home = () => {
         ${ringSVG(mastered / goalW, `Tiến độ HSK ${L}`, `HSK ${L}`)}
         <div>
           <div class="stat-n">${mastered}<span style="font-size:18px"> / ${goalW}</span></div>
-          <div style="font-size:14px">từ HSK 1–${L} đã thuộc · ${learning} từ đang học</div>
+          <div style="font-size:14px">từ ${phamVi(L)} đã thuộc · ${learning} từ đang học</div>
           <div style="font-size:12px;margin-top:6px">"Thuộc" = nhớ đúng qua ${MASTER_BOX} lần ôn giãn cách</div>
         </div>
       </div>
@@ -193,7 +195,7 @@ VIEWS.home = () => {
       <div class="info-block small ink2"><p class="eyebrow">Mẹo hôm nay</p>${TIPS[new Date().getDate() % TIPS.length]()}</div>
     </div>
   </div>
-  ${["nourl", "nokey", "offline"].includes(aiStatus.state) ? `<button class="card row" data-go="docs" style="margin-top:18px;width:100%;text-align:left;gap:12px">${aiStatusHTML()}<span class="spacer"></span><span class="small" style="color:var(--seal-ink);font-weight:600">Kết nối ngay →</span></button>` : ""}
+  ${["nourl", "nokey", "offline"].includes(aiStatus.state) ? `<button class="card row" data-go="settings" style="margin-top:18px;width:100%;text-align:left;gap:12px">${aiStatusHTML()}<span class="spacer"></span><span class="small" style="color:var(--seal-ink);font-weight:600">Kết nối ngay →</span></button>` : ""}
   <div style="margin-top:18px">${lvBarHTML("Bài học và gia sư AI theo cấp này")}</div>
   ${roadCardHTML()}
   <div class="row" style="margin-top:28px"><h2 class="sec" style="margin:0">Buổi học hôm nay</h2><span class="spacer"></span>

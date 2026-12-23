@@ -8,9 +8,10 @@ VIEWS.reading = () => {
   const oi = R.qs.findIndex(q => q.k === "order"), okey = `r-${R.id}-order`;
   if (oi >= 0) OW_CHECK[okey] = ans => { const ok = ans.every((v, i) => v === i); if (!sub.ow[okey].tried) { sub.ow[okey].tried = true; skill("reading", ok); }
     return { ok, msg: ok ? "✓ Đúng thứ tự." : "Chưa đúng, đọc lại bài xem câu nào đến trước nhé." }; };
+  // mỗi từ gộp với dấu câu theo sau thành một nhóm không ngắt, kẻo dấu câu rơi xuống đầu dòng
   const passage = R.t.map((t, i) => typeof t === "string" ? `<span>${t}</span>` :
-    `<button class="tok ${st.tok === i ? "on" : ""}" data-tok="${i}">${rubyHTML(t[0], t[1], { speakable: false })}</button>`).join("");
-  return lvBarHTML() + lessonChips(list, R, "rid") + `
+    `${i ? "</span>" : ""}<span class="tok-nhom"><button class="tok ${st.tok === i ? "on" : ""}" data-tok="${i}">${rubyHTML(t[0], t[1], { speakable: false })}</button>`).join("") + "</span>";
+  return lvBarHTML() + doCapKhac("doc-") + lessonChips(list, R, "rid") + `
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card stick">
       <p class="eyebrow">Bài đọc HSK ${R.lv} · bấm vào từ để xem nghĩa</p>

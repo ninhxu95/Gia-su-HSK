@@ -16,7 +16,7 @@ Làm theo khuôn của repo `Gia-su-iels`: HTML, CSS, JavaScript thuần, **khô
 - Đường dẫn luôn tuyệt đối: `/app.css`, `/js/loi.js`, `/data/tu-vung.js`, `register("/sw.js")`.
 - Thêm, đổi tên, xóa file trong `public/` hoặc sửa logic `sw.js`: cập nhật `SHELL`, **tăng `CACHE`**, chạy `node tools/kiem-tra-tach.mjs --cau-truc` (phải ĐẠT).
 - Chữ Hán, pinyin có dấu thanh, nghĩa tiếng Việt: giữ đúng Unicode, không đổi pinyin số (`ni3`) sang dấu hay ngược lại khi chưa được hỏi.
-- Thử trên máy: `npx http-server gia-su-hsk/public -p 8765 -a 127.0.0.1 -c-1`.
+- Thử trên máy: `npx http-server gia-su-hsk/public -p 8766 -a 127.0.0.1 -c-1`.
 - Mỗi việc một nhánh, gộp qua PR, xóa nhánh sau khi gộp. Không push, không tạo PR khi chưa được đồng ý. Trước khi gộp, thử link xem trước `https://<tên-nhánh>.gia-su-hsk.pages.dev` trên trình duyệt thật.
 - Đổi cấu trúc, tính năng hay định dạng dữ liệu thì cập nhật file tương ứng trong `huong-dan/`.
 - Yêu cầu chưa rõ hoặc hiểu được nhiều cách thì nêu các cách hiểu và hỏi trước. Thấy cách đơn giản hơn thì nói ra.
@@ -39,7 +39,7 @@ Làm theo khuôn của repo `Gia-su-iels`: HTML, CSS, JavaScript thuần, **khô
 - Không đổi tên `S.settings.aiKey` / `S.settings.aiUrl`, không ghi khóa AI ra console.
 - Không đặt file `.md`, `.dev.vars` hay khóa bí mật trong `public/`. Không bao giờ commit hay hỏi xin khóa.
 - Không đọc `.env`, `.dev.vars` (và `.env.*`, `.dev.vars.*`) bằng bất kỳ lệnh hay công cụ nào (`cat`, `grep`, `head`, `less`, `sed`, script, Read…), kể cả khi luật trong `.claude/settings.json` chưa chặn lệnh đó.
-- Không thêm `confirm()` mới; dùng modal chung (3 chỗ `confirm()` cũ ghi trong `huong-dan/viec-con-lai.md`).
+- Không dùng `confirm()`; dùng hộp hỏi chung `hoi` (`js/loi.js`).
 - Không sửa `.claude/settings.json`.
 
 ## Tài liệu chi tiết: chỉ đọc file liên quan đến việc đang làm
