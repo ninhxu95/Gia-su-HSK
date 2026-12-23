@@ -2,17 +2,16 @@
 
 /* ---------- Đọc ---------- */
 VIEWS.reading = () => {
-  const list = byLv(READING), R = list.find(x => x.id === sub.rid) || list[0];
-  // lượt làm mới thì bỏ câu sắp xếp cũ, kẻo lộ đáp án (đổi cấp xóa thẳng sub.rd)
-  if (sub.rd?.id !== R.id && sub.ow) delete sub.ow[`r-${R.id}-order`];
-  sub.rd = sub.rd && sub.rd.id === R.id ? sub.rd : { id: R.id, ans: {}, done: false, tok: null, score: 0 };
+  const list = byLv(READING), R = baiMo(list, "doc-", sub.rid, sub.rd?.id);
+  sub.rd = (sub.docBai ||= {})[R.id] ||= moBai("doc-", R);
   const st = sub.rd, tk = st.tok != null ? R.t[st.tok] : null;
   const oi = R.qs.findIndex(q => q.k === "order"), okey = `r-${R.id}-order`;
   if (oi >= 0) OW_CHECK[okey] = ans => { const ok = ans.every((v, i) => v === i); if (!sub.ow[okey].tried) { sub.ow[okey].tried = true; skill("reading", ok); }
     return { ok, msg: ok ? "✓ Đúng thứ tự." : "Chưa đúng, đọc lại bài xem câu nào đến trước nhé." }; };
+  // mỗi từ gộp với dấu câu theo sau thành một nhóm không ngắt, kẻo dấu câu rơi xuống đầu dòng
   const passage = R.t.map((t, i) => typeof t === "string" ? `<span>${t}</span>` :
-    `<button class="tok ${st.tok === i ? "on" : ""}" data-tok="${i}">${rubyHTML(t[0], t[1], { speakable: false })}</button>`).join("");
-  return lvBarHTML() + lessonChips(list, R, "rid") + `
+    `${i ? "</span>" : ""}<span class="tok-nhom"><button class="tok ${st.tok === i ? "on" : ""}" data-tok="${i}">${rubyHTML(t[0], t[1], { speakable: false })}</button>`).join("") + "</span>";
+  return lvBarHTML() + doCapKhac("doc-") + lessonChips(list, R, "rid") + `
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card stick">
       <p class="eyebrow">Bài đọc HSK ${R.lv} · bấm vào từ để xem nghĩa</p>
@@ -23,7 +22,7 @@ VIEWS.reading = () => {
       <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-say="${esc(R.t.map(t => typeof t === "string" ? t : t[0]).join(""))}">🔊 Nghe cả bài</button></div>
       ${st.done ? `<div class="info-block"><p class="eyebrow">Bản dịch</p><div class="small ink2">${esc(R.dich)}</div></div>` : ""}
     </div>
-    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk">${st.score}/${R.qs.length}</span>` : ""}</div>
+    <div class="card"><div class="row"><h3>Câu hỏi</h3><span class="spacer"></span>${st.done ? `<span class="pill hsk" data-doc>Đúng ${st.score}/${R.qs.length}</span>` : ""}</div>
       ${R.qs.map((q, i) => q.k === "order" ? `<div class="qbox"><div class="small muted">${esc(q.q.n)}</div><div style="margin-top:8px">${owHTML(okey, q.s, { exam: st.done, done: st.done })}</div>
           ${st.done ? `<div class="small ink2">${esc(q.gt)}</div>` : ""}</div>` : questionHTML(q, `${R.id}-${i}`, st)).join("")}
       <div class="row" style="margin-top:14px">${st.done ? `<button class="btn ghost" id="rdRedo">Làm lại bài này</button>` : `<button class="btn seal" id="rdSubmit">Nộp bài</button>`}</div>
@@ -33,9 +32,13 @@ VIEWS.reading = () => {
 VIEWS.reading_after = v => {
   const R = READING.find(x => x.id === sub.rd.id), st = sub.rd, okey = `r-${R.id}-order`;
   v.querySelectorAll("[data-rid]").forEach(b => b.onclick = () => { sub.rid = b.dataset.rid; render(); });
-  v.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { st.tok = +b.dataset.tok; render(); speak(R.t[st.tok][0]); });
+  v.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { st.tok = +b.dataset.tok; render(); speak(R.t[st.tok][0]);
+    const d = v.querySelector(".tok.on").getBoundingClientRect().top - v.querySelector(".lookup").getBoundingClientRect().bottom - 6;
+    if (d < 0) scrollBy(0, d); // màn hẹp: ô tra dính ở trên, có nghĩa thì cao thêm và có thể che từ vừa bấm
+  });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
-  bindQuestions(v, st);
+  bindQuestions(v, st, "doc-");
+  v.querySelectorAll(`[data-ow="${okey}"]`).forEach(b => b.onclick = () => { st.cau = R.qs.findIndex(q => q.k === "order"); }); // ghép mảnh do loi.js xử lý sau đó
   const sb = v.querySelector("#rdSubmit");
   if (sb) sb.onclick = () => {
     const oq = R.qs.find(q => q.k === "order"), ow = sub.ow?.[okey];
@@ -48,6 +51,6 @@ VIEWS.reading_after = v => {
     }
     st.done = true; S.done[R.id] = st.score; logActivity("sk_reading"); render();
   };
-  const rd = v.querySelector("#rdRedo"); if (rd) rd.onclick = () => { sub.rd = null; if (sub.ow) delete sub.ow[okey]; render(); };
+  const rd = v.querySelector("#rdRedo"); if (rd) rd.onclick = () => { delete sub.docBai[R.id]; render(); };
 };
 

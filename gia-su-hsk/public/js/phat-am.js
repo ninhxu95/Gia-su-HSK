@@ -68,10 +68,11 @@ VIEWS.pinyin = () => {
         <div style="min-height:28px;font-size:22px;font-weight:600">${q.answered != null ? `<span class="tc${it.t}">${it.p}</span>` : ""}</div>
       </div>
       <div class="answers ${q.mode === "23" ? "two" : ""}" style="margin-top:14px">${ansBtns}</div>
-      <div class="feedback">${q.answered == null ? `<span class="muted small">Nghe và chọn thanh điệu. Bấm Nghe bao nhiêu lần cũng được.</span>` :
+      <div class="feedback" ${q.answered == null ? "" : "data-doc"}>${q.answered == null ? `<span class="muted small">Nghe và chọn thanh điệu. Bấm Nghe bao nhiêu lần cũng được.</span>` :
         q.answered === it.t ? `<span style="color:var(--jade)">Chính xác! ${TONE_HINT[it.t]}</span>` :
         `<span style="color:var(--seal-ink)">Chưa đúng. Đây là thanh ${it.t}: ${TONE_HINT[it.t]}</span>`}</div>
       ${q.answered != null ? `<div style="text-align:center"><button class="btn" data-next>Câu tiếp →</button></div>` : ""}
+      ${buocTiepHTML()}
     </div>
     <div class="card" style="margin-top:18px;max-width:640px;margin-inline:auto">
       <p class="eyebrow">Phân biệt thanh 2 và thanh 3</p>
@@ -92,7 +93,7 @@ VIEWS.pinyin = () => {
           <div class="row" style="justify-content:center;margin-top:8px">
             <button class="btn sm ghost" data-pqplay>🔊 Nghe lại</button>
             ${sub.pq.opts.map(o => `<button class="btn sm ${sub.pq.ans ? (o.c === sub.pq.item.c ? "jade" : o.c === sub.pq.ans ? "seal" : "ghost") : "ghost"}" data-pqans="${o.c}"><span class="zh" style="font-size:20px">${o.c}</span> ${sub.pq.ans ? o.p : ""}</button>`).join("")}
-          </div>${sub.pq.ans ? `<div class="small" style="margin-top:8px">${sub.pq.ans === sub.pq.item.c ? "✓ Đúng rồi!" : `Đáp án: ${sub.pq.item.c} ${sub.pq.item.p}`} <a href="#" data-pq="${gi}">Câu khác</a></div>` : ""}
+          </div>${sub.pq.ans ? `<div class="small" data-doc style="margin-top:8px">${sub.pq.ans === sub.pq.item.c ? "✓ Đúng rồi!" : `Đáp án: ${sub.pq.item.c} ${sub.pq.item.p}`} <a href="#" data-pq="${gi}">Câu khác</a></div>` : ""}
         </div>` : ""}
       </div>`).join("")}</div>`;
   }
@@ -120,6 +121,7 @@ VIEWS.pinyin_after = v => {
     logActivity("tone"); skill("pinyin", ok);
     if (!ok) addMistake("tone", q.item.c, `${q.item.c} ${q.item.p} là thanh ${q.item.t}, bạn chọn thanh ${t}`);
     render(); speak(q.item.c);
+    v.querySelector(".buoc-tiep")?.scrollIntoView({ block: "nearest" }); // vừa đủ 10 câu: nút hiện ở cuối thẻ, dễ khuất dưới thanh dưới
   });
   const nx = v.querySelector("[data-next]");
   if (nx) nx.onclick = () => { newToneQ(); sub.quiz.autoplayed = true; render(); speak(sub.quiz.item.c); }; // đọc ngay trong lượt bấm để iPhone/iPad cho phép phát tiếng

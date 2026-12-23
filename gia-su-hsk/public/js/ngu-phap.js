@@ -26,7 +26,7 @@ VIEWS.grammar = () => {
       </div>
       <div class="card" style="margin-top:18px"><h3>Tự đặt câu với ${esc(g.tag === "补" ? "bổ ngữ" : g.tag)}</h3>
         <div class="small muted" style="margin-bottom:8px">Gõ chữ Hán hoặc pinyin. Gia sư sửa và giải thích, không viết hộ.</div>
-        <textarea id="gIn" rows="2" placeholder="Ví dụ dùng cấu trúc: ${esc(g.ct)}">${esc(sub.gtext?.[g.id] || "")}</textarea>
+        <textarea id="gIn" aria-label="Câu của bạn" rows="2" placeholder="Ví dụ dùng cấu trúc: ${esc(g.ct)}">${esc(sub.gtext?.[g.id] || "")}</textarea>
         <div class="row" style="margin-top:10px"><button class="btn seal" id="gGo">Nhờ gia sư sửa</button></div>
         <div id="gOut">${aiCache["g-" + g.id] || ""}</div></div>
     </div>

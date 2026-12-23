@@ -90,8 +90,9 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 | `words` | chữ Hán (`h`) |
 | `extra` | chữ Hán (thẻ từ gia sư AI soạn) |
 | `done` | `"g-" + id` bài ngữ pháp; `id` bài nghe / đọc |
-| `drafts` | `id` đề đoạn văn; `"sp-" + chỉ số` câu trong `SPEAKING` (chuỗi, nháp trang Nói) |
-| `road` | `id` bước lộ trình |
+| `drafts` | `id` đề đoạn văn; `"sp-" + chỉ số` câu trong `SPEAKING`; `"tu-" + chữ Hán` câu tự đặt ở thẻ từ; `"tranh-" + id đề + "-" + thứ tự` câu theo tranh. Ba loại này là chuỗi, tự xóa khi AI chấm xong; `"thi-" + cấp` đề thi thử đang làm dở (`{ L, cau, ans, qs }`, xóa khi nộp hoặc bỏ bài; đọc và kiểm bằng `moDe`, `js/thi-thu.js`); `"nghe-" + id`, `"doc-" + id` bài Nghe, Đọc đang làm dở (`{ cau, plays, ans, ow }`, xóa khi nộp; đọc và kiểm bằng `docBaiDo`, `js/loi.js`); thêm tiền tố mới thì thêm vào `docSaoLuu` |
+| `days` | ngày `YYYY-MM-DD` → các bộ đếm (chỉ nhận số); `dichOn`: đích của bước Ôn, chốt khi quay lại ôn trong ngày; `chao`: 1 khi hôm đó đã hiện lời chào |
+| `road` | `id` bước lộ trình; `phatAm: true` khi người học HSK 2–4 tự chọn học phát âm |
 | `net` | chữ Hán (một chữ) |
 | `mistakes` | `item` (chữ, câu); `id` dùng cho lịch ôn (`box`, `due`) |
 | `lastGreeting` | chỉ số trong `LOI_CHAO` |
@@ -100,7 +101,7 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 
 ## File sao lưu tiến độ — `js/tien-do.js`
 
-Trang Tiến độ xuất `giasu-hsk-YYYY-MM-DD.json`:
+Trang Cài đặt xuất `giasu-hsk-YYYY-MM-DD.json`:
 
 ```js
 { "app": "giasu-hsk", "v": 1, "ngay": "YYYY-MM-DD", "data": { /* như S, không có settings.aiKey, settings.aiUrl */ } }
@@ -109,3 +110,4 @@ Trang Tiến độ xuất `giasu-hsk-YYYY-MM-DD.json`:
 - Nhập là thay toàn bộ, giữ `aiKey` / `aiUrl` của máy, rồi tải lại trang. `docSaoLuu` kiểm kiểu: sai khung (`app`, `v` > 1, `data`, cả phần sai kiểu, file trên 5 MB) thì từ chối; mục lẻ sai thì bỏ và báo số mục.
 - **Thêm trường vào `DEFAULT_STATE` thì thêm vào `docSaoLuu`**, không thì trường đó mất khi nhập. Đổi định dạng không tương thích thì tăng `v`.
 - Trước khi nhập, tiến độ hiện tại được lưu ở khóa `localStorage` `giasu_hsk4_v1_truoc_nhap` (cùng khung, `ngay` là ngày giờ ISO, không có khóa AI). Chỉ giữ bản ngay trước lần nhập gần nhất; hoàn tác xong thì xóa.
+- Trước khi gỡ thẻ trên cấp, bản hiện tại được lưu ở `giasu_hsk4_v1_truoc_go` (cùng khung, thêm `go`: các chữ đã gỡ). Hoàn tác chỉ trả lại thẻ đã gỡ và lỗi "Quên chữ…" của chúng, phần học sau đó giữ nguyên. Xóa khi hoàn tác xong hoặc khi xóa toàn bộ tiến độ.

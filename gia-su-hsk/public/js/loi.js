@@ -19,6 +19,7 @@ const ALL_WORDS = [...RICH_WORDS, ...LIST_WORDS].sort((a, b) => a.l - b.l);
 const WORD = Object.fromEntries(ALL_WORDS.map(w => [w.h, w]));
 const IN_FRAME = window.self !== window.top; // đang xem trong khung xem trước
 const curLv = () => S.settings.level || 1; // cấp HSK đang học
+const phamVi = l => l > 1 ? `HSK 1–${l}` : "HSK 1";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -58,12 +59,35 @@ const Store = {
   ghi() {
     if (!this._t) return; // không có lượt chờ thì không ghi, kẻo đè tiến độ của tab khác
     clearTimeout(this._t); this._t = null;
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { baoLuuLoi(); }
   }
 };
+/* Không ghi được (đầy bộ nhớ, trình duyệt chặn): báo một lần mỗi lần mở app. Không dùng modal: có thể đang gõ dở hoặc đang mở modal khác */
+let daBaoLuu = false;
+function baoLuuLoi() {
+  if (daBaoLuu) return; daBaoLuu = true;
+  const o = document.createElement("div"); o.id = "luuLoi";
+  o.innerHTML = `<div><b>Chưa lưu được tiến độ</b><div class="small">Trình duyệt hết chỗ hoặc chặn lưu trữ. Hãy xuất file sao lưu trước khi đóng app, kẻo mất phần vừa học.</div></div>
+    <div class="row"><button class="btn sm" data-sl>Mở phần sao lưu</button><button class="btn sm" data-dong>Đóng</button></div>`;
+  o.onclick = e => {
+    if (!e.target.closest("button")) return;
+    o.remove();
+    if (e.target.closest("[data-sl]")) { if ($("#modal")) closeModal(); go("settings"); const x = $("[data-xuat]"); x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); }
+  };
+  document.body.append(o); docLen(o.firstChild.textContent);
+}
 /* Rời trang trước khi hết 250ms thì ghi ngay; cần cả hai vì iOS hay bỏ qua pagehide */
 addEventListener("pagehide", () => Store.ghi());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Store.ghi(); });
+
+/* Nháp dạng chuỗi trong S.drafts: "sp-" trang Nói, "tu-" câu ở thẻ từ, "tranh-" câu theo tranh. Bài làm dở là object: "thi-" (luuDe), "nghe-" và "doc-" (luuBai). Thêm tiền tố thì thêm vào docSaoLuu (tien-do.js) */
+const nhap = k => S.drafts?.[k] || "";
+function luuNhap(k, v) { // ô trống thì xóa khóa
+  S.drafts = S.drafts || {};
+  if (v.trim()) S.drafts[k] = v; else delete S.drafts[k];
+  Store.save();
+}
+function xoaNhap(k, daNop) { if (nhap(k).trim() === daNop) luuNhap(k, ""); } // đã sửa tiếp trong lúc chờ chấm thì giữ bản mới
 
 function mergeState(saved) {
   const d = DEFAULT_STATE();
@@ -88,11 +112,12 @@ function logActivity(field, n = 1) {
 /* Chuỗi đang giữ: học hôm nay hoặc hôm qua; bỏ quá một ngày thì hiện 0 (bản lưu chỉ đổi khi học lại) */
 const streakNow = () => [todayStr(), todayStr(addDays(-1))].includes(S.streak.last) ? S.streak.count : 0;
 function skill(name, ok) { S.skills[name].t++; if (ok) S.skills[name].r++; Store.save(); }
-function addMistake(type, item, detail) {
+function addMistake(type, item, detail, id = Date.now() + Math.random()) {
   const ex = S.mistakes.find(m => m.type === type && m.item === item && !m.fixed);
   if (ex) { ex.count = (ex.count || 1) + 1; ex.detail = detail; ex.date = todayStr(); ex.box = 0; ex.due = todayStr(); }
-  else S.mistakes.unshift({ id: Date.now() + Math.random(), type, item, detail, date: todayStr(), count: 1, fixed: false });
+  else S.mistakes.unshift({ id, type, item, detail, date: todayStr(), count: 1, fixed: false });
   while (S.mistakes.length > 300) S.mistakes.splice(S.mistakes.map(m => !!m.fixed).lastIndexOf(true), 1); // bỏ mục đã sửa cũ nhất; không còn thì -1, tức mục cuối
+  saiMoi?.push([type, item, detail, ex?.id ?? id]);
   Store.save();
 }
 
@@ -158,13 +183,16 @@ function rubyHTML(h, p, { speakable = true } = {}) {
 }
 
 /* ---------- Giọng đọc ---------- */
-let zhVoice = null;
+let zhVoice = null, hetCho = false; // hetCho: đã chờ 3 giây; nhiều máy nạp danh sách giọng chậm, chưa hết chờ thì chưa kết luận là thiếu
 function pickVoice() {
   if (!("speechSynthesis" in window)) return;
   const vs = speechSynthesis.getVoices();
   zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+  veGiong();
 }
-if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; setTimeout(() => { hetCho = true; pickVoice(); }, 3000); }
+const giongTT = () => !("speechSynthesis" in window) ? "khong" : zhVoice ? "co" : hetCho ? "thieu" : "cho";
+function veGiong() { const o = $("#lsGiong"); if (o) o.innerHTML = giongHTML(); } // sửa tại chỗ, không render(): người học có thể đang gõ câu trả lời
 let warnedVoice = false;
 function speak(text, rate) {
   if (!("speechSynthesis" in window)) { toast("Trình duyệt này không hỗ trợ đọc to."); return; }
@@ -172,7 +200,7 @@ function speak(text, rate) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice;
   u.rate = rate ?? S.settings.rate;
-  if (!zhVoice && !warnedVoice) { warnedVoice = true; toast("Chưa thấy giọng tiếng Trung trên máy. Hãy cài giọng Chinese (Mandarin, Trung Quốc) trong cài đặt hệ thống."); }
+  if (giongTT() === "thieu" && !warnedVoice) { warnedVoice = true; toast("Chưa thấy giọng tiếng Trung trên máy. Mở trang Nghe để xem cách cài."); }
   speechSynthesis.speak(u);
 }
 const SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
@@ -183,6 +211,23 @@ const speakBtn = (text, title = "Nghe") => `<button class="speak" data-say="${es
 function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
   $("#thongBao").replaceChildren(t); setTimeout(() => t.remove(), 3200);
+}
+
+/* Đọc cho trình đọc màn hình qua vùng ẩn #docLen (có sẵn trong index.html, ngoài #app). Gộp các câu gọi sát nhau;
+   xóa trước rồi mới ghi, để hai lần liền cùng một câu vẫn được đọc */
+let choDoc = [], henDoc;
+function docLen(s) {
+  choDoc.push(s.replace(/\s+/g, " ").trim()); $("#docLen").textContent = "";
+  clearTimeout(henDoc); henDoc = setTimeout(() => { $("#docLen").textContent = choDoc.join(". "); choDoc = []; }, 100);
+}
+/* Kết quả đúng/sai, nút Bước tiếp: gắn data-doc cho phần tử, sau mỗi lần vẽ đọc phần mới hiện. Vừa đổi trang thì chỉ ghi nhớ, không đọc */
+let daDoc = [];
+function docMoi(doiTrang) {
+  const ds = [...document.querySelectorAll("#view [data-doc],#modal [data-doc]")].map(e => e.innerText.trim()).filter(Boolean), cu = daDoc;
+  daDoc = [...ds];
+  if (doiTrang) return;
+  const moi = ds.filter(x => { const i = cu.indexOf(x); if (i >= 0) cu.splice(i, 1); return i < 0; });
+  if (moi.length) docLen(moi.join(". "));
 }
 
 /* ---------- Từ vựng: trạng thái ôn ---------- */
@@ -256,7 +301,7 @@ function owHTML(key, tokens, { sep = "", exam = false, done = false } = {}) {
       ${exam ? "" : `<button class="btn sm seal" data-owcheck="${key}" ${st.ans.length < tokens.length ? "disabled" : ""}>Kiểm tra</button>`}
       ${done ? "" : `<button class="btn sm ghost" data-owreset="${key}">Làm lại</button>`}
       ${!exam && st.wrong >= 2 && !st.shown && st.res !== "ok" ? `<button class="btn sm ghost" data-owshow="${key}">Xem đáp án</button>` : ""}
-      <span class="small ${st.res === "ok" ? "ok-t" : "bad-t"}">${st.msg}</span></div>
+      <span data-doc class="small ${st.res === "ok" ? "ok-t" : "bad-t"}">${st.msg}</span></div>
     ${st.shown ? `<div class="small ink2" style="margin-top:6px">Đáp án: <span class="zh">${esc(OW_DAP[key] ?? tokens.join(""))}</span></div>` : ""}</div>`;
 }
 document.addEventListener("click", e => {
@@ -282,9 +327,50 @@ function orderCheck(key, words, dap, { alt = [], area = "grammar", onOK } = {}) 
   };
 }
 
-/* ---------- Đọc hội thoại nhiều giọng ---------- */
+/* ---------- Hoàn tác lần chấm gần nhất ----------
+   Chạy lam() rồi hiện nút đến lần chấm kế tiếp, tối đa 30 giây; bấm nút hoặc phím Z. Bản chụp chỉ nằm trong bộ nhớ, không vào S. h: từ được chấm ("" nếu chỉ là mục sổ lỗi);
+   veLai: trả lại hàng đợi thẻ. Bộ đếm thì trừ đúng phần lam() đã cộng; sổ lỗi thì về bản chụp rồi ghi lại các lần sai sau đó (saiMoi), kể cả sai đúng lỗi vừa chấm.
+   Hàm khác sửa S.mistakes ngoài addMistake thì phải gọi boHoanTac() */
+let henHoanTac, saiMoi = null; // saiMoi: tham số các lần addMistake kể từ lúc hiện nút
+function boHoanTac() { clearTimeout(henHoanTac); saiMoi = null; $("#hoanTac")?.remove(); }
+function coHoanTac(chu, h, lam, veLai) {
+  const ngay = todayStr(), d = today(), sk = S.skills.vocab, dem = () => [{ ...d }, { ...sk }];
+  const trang = route, m = nhoFocus();
+  const tu = S.words[h] && { ...S.words[h] }, loi = S.mistakes.map(m => ({ ...m })), chuoi = { ...S.streak }, truoc = dem();
+  lam();
+  const sau = dem();
+  boHoanTac(); saiMoi = [];
+  const o = document.createElement("div"); o.id = "hoanTac";
+  o.innerHTML = `<span>${esc(chu)}</span><button class="btn sm" aria-label="Hoàn tác" aria-keyshortcuts="z">↶ <i>Hoàn tác</i> <kbd>Z</kbd></button>`;
+  o.lastChild.onclick = () => {
+    const phim = o.lastChild.matches(":focus-visible"), sai = saiMoi;
+    boHoanTac();
+    if (tu) S.words[h] = tu; else delete S.words[h];
+    S.mistakes = loi; sai.forEach(x => addMistake(...x));
+    if (Object.keys(sau[0]).every(k => S.days[ngay][k] === sau[0][k])) S.streak = chuoi; // đã học thêm việc khác thì chuỗi ngày vẫn tính
+    [S.days[ngay], S.skills.vocab].forEach((x, i) => Object.keys(sau[i]).forEach(k => x[k] -= sau[i][k] - (truoc[i][k] || 0)));
+    Store.save(); veLai?.();
+    if (["vocab", "review", "home", "progress"].includes(route)) render();
+    docLen("Đã hoàn tác");
+    if (!phim) return; // nút vừa bấm đã bị gỡ: đưa focus về chỗ vừa chấm
+    if (route === trang) traFocus(m);
+    if (document.activeElement === document.body) { const g = $(".grade"); if (g) { g.tabIndex = -1; g.focus(); } }
+  };
+  const het = Date.now() + 30000, hen = () => { clearTimeout(henHoanTac); henHoanTac = setTimeout(boHoanTac, Math.max(5000, het - Date.now())); };
+  ["pointerenter", "focusin"].forEach(t => o.addEventListener(t, () => clearTimeout(henHoanTac))); // đang nhắm tới nút thì đừng ẩn
+  ["pointerleave", "focusout"].forEach(t => o.addEventListener(t, hen));
+  $("#title").after(o); hen(); docLen(`${chu}. Có nút Hoàn tác, phím Z`);
+}
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "z" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || $("#modal") || /textarea|input/i.test(e.target.tagName)) return;
+  $("#hoanTac button")?.click();
+});
+
+/* ---------- Đọc hội thoại nhiều giọng ----------
+   Trả false nếu không đọc được. Danh sách giọng trống hẳn thì vẫn thử: có máy đọc được mà không liệt kê giọng */
 function speakSeq(lines, { onLine, onEnd } = {}) {
-  if (!("speechSynthesis" in window)) { toast("Trình duyệt này không hỗ trợ đọc to."); return; }
+  if (!("speechSynthesis" in window)) { toast("Trình duyệt này không hỗ trợ đọc to."); return false; }
+  if (giongTT() === "thieu" && speechSynthesis.getVoices().length) { toast("Máy chưa có giọng tiếng Trung nên chưa nghe được."); return false; }
   speechSynthesis.cancel();
   lines.forEach((l, i) => {
     const u = new SpeechSynthesisUtterance(l.h);
@@ -294,6 +380,7 @@ function speakSeq(lines, { onLine, onEnd } = {}) {
     if (i === lines.length - 1) u.onend = () => onEnd?.();
     speechSynthesis.speak(u);
   });
+  return true;
 }
 
 /* ============================================================
@@ -314,7 +401,8 @@ const NAV = [
   { id: "reading", ten: "Đọc", ic: "读", mo: "Bấm chữ xem nghĩa, 4 dạng câu hỏi" },
   { id: "mock", ten: "Thi thử", ic: "考", mo: "10 câu theo cấp, quy đổi điểm HSK" },
   { sep: "" },
-  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1, phu: "Sổ lỗi, sao lưu" }
+  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1, phu: "Thống kê, sổ lỗi" },
+  { id: "settings", ten: "Cài đặt", ic: "设", phu: "Gia sư AI, hiển thị, sao lưu" }
 ];
 const TEN_APP = "<b>Gia Sư Của Em</b><small>Chấm điểm bằng tim</small>";
 const SKILL_ROUTES = ["grammar", "writing", "speaking", "listening", "reading"];
@@ -324,8 +412,12 @@ const VIEWS = {};
 
 /* Địa chỉ trang: #<id trong NAV>. Hash trống hoặc lạ thì về Trang chủ. */
 const hashRoute = () => NAV.find(n => "#" + n.id === location.hash)?.id || "home";
-function openRoute(r) {
+/* xem: mở bài của cấp khác mà không đổi cấp của app; chuyển trang kiểu thường thì về cấp đang học */
+const lvXem = () => sub.xem || curLv();
+const KEY_XEM = KEY + "_xem"; // sessionStorage: "trang:cấp" đang xem, để tải lại trang vẫn ở bài của cấp đó (khoi-dong.js)
+function openRoute(r, xem) {
   window.speechSynthesis?.cancel();
+  sub.xem = xem === curLv() ? undefined : xem; updateTutor();
   route = r; render(); scrollTo({ top: 0 });
 }
 function go(r, opts = {}) {
@@ -334,7 +426,7 @@ function go(r, opts = {}) {
   goModal();
   // mục lịch sử của modal được thay bằng trang vừa chọn, để Back không phải bấm hai lần; đang chờ lùi thì popstate sẽ ghi
   if (!dangLui && r !== hashRoute()) try { history[history.state?.them ? "replaceState" : "pushState"](null, "", "#" + r); } catch (e) {} // khung xem trước có thể cấm; vẫn chuyển trang
-  Object.assign(sub, opts); openRoute(r); traFocus(m, true);
+  Object.assign(sub, opts); openRoute(r, opts.xem); traFocus(m, true);
 }
 /* Back, Forward, sửa hash trên thanh địa chỉ. Cùng trang: chỉ là mục lịch sử của modal, đóng nó như bấm nút ×.
    Khác trang: gỡ modal trực tiếp vì closeModal() sẽ vẽ thêm một lần */
@@ -360,6 +452,19 @@ function moModal(bg, muc) { // muc: có mục lịch sử riêng để nút Back
 }
 function ghiMuc() { if (!history.state?.them) try { history.pushState({ them: 1 }, ""); } catch (e) {} }
 function goModal() { $("#modal")?.remove(); $("#app").inert = false; }
+/* Hộp hỏi thay cho confirm(). Đóng bằng Esc, Back, bấm ra ngoài đều là không đồng ý */
+function hoi({ ten, mo, ok, huy }, xong) {
+  const bg = document.createElement("div"); bg.className = "modal-bg"; bg.id = "modal";
+  bg.innerHTML = `<div class="modal hoi" role="alertdialog" aria-modal="true" aria-labelledby="hoiTen" aria-describedby="hoiMo">
+    <h3 id="hoiTen">${esc(ten)}</h3><p id="hoiMo" class="ink2">${esc(mo)}</p>
+    <div class="row"><button class="btn ghost" data-close>${esc(huy)}</button><button class="btn seal" data-ok>${esc(ok)}</button></div></div>`;
+  moModal(bg, true);
+  bg.querySelector("[data-close]").focus();
+  bg.onclick = e => {
+    if (e.target.closest("[data-ok]")) { closeModal(); xong(); }
+    else if (e.target === bg || e.target.closest("[data-close]")) closeModal();
+  };
+}
 
 /* render() thay cả khung nên nút đang focus bị xóa: ghi cách tìm lại trước khi vẽ.
    Chỉ giữ focus kiểu bàn phím (:focus-visible); focus do bấm chuột thì để mất như cũ, không thì Space không còn lật thẻ */
@@ -398,7 +503,7 @@ function renderNav() {
   $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div>${TEN_APP}</div></div>` +
     NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
       `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}" aria-label="${n.ten}"><span class="ic">${n.ic}</span><span>${n.ten}</span></button>`).join("") +
-    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm.</div><div class="gon-day"><button id="gonBtn"></button></div>`;
+    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm, Z hoàn tác.</div><div class="gon-day"><button id="gonBtn"></button></div>`;
   const bottom = NAV.filter(n => n.bottom);
   $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
     `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog"><span class="ic">多</span>Thêm</button>`;
@@ -433,6 +538,7 @@ function applySettings() {
   $("#colorBtn").classList.toggle("on", st.color);
   const mau = $("[data-mau]");
   if (mau) { mau.setAttribute("aria-pressed", st.color); mau.querySelector("small").textContent = st.color ? "Đang bật" : "Đang tắt"; }
+  document.querySelectorAll("[data-cd]").forEach(b => b.classList.toggle("on", String(st[b.dataset.cd]) === b.dataset.v)); // trang Cài đặt
   $("#themeBtn").textContent = st.theme === "dark" ? "☀" : "☾";
   document.querySelectorAll("#rateSeg button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.rate));
   $("#rateCycle").textContent = `🔊 ${st.rate}x`;
@@ -462,20 +568,22 @@ function render() {
   trangDaVe = route;
   renderNav(); applySettings();
   const n = NAV.find(x => x.id === route);
-  $("#title").textContent = n.ten;
+  $("#title").textContent = n.ten; document.title = `${n.ten} · Gia Sư Của Em`;
+  try { sessionStorage.setItem(KEY_XEM, sub.xem ? `${route}:${sub.xem}` : ""); } catch (e) {}
   const v = $("#view");
   v.innerHTML = `<div class="view${doiTrang ? " moi" : ""}">${VIEWS[route]()}</div>`;
   ghiNutChon();
   traHang(hang);
   VIEWS[route + "_after"]?.(v);
   if (!document.activeElement || document.activeElement === document.body) traFocus(m, doiTrang); // _after đã đặt focus thì thôi
+  docMoi(doiTrang);
 }
 
 /* ============================================================
    NGHE & ĐỌC
    ============================================================ */
 function lessonChips(list, cur, attr) {
-  return `<div class="topic-chips">${list.map((l, i) => `<button class="tchip ${l.id === cur.id ? "on" : ""}" data-${attr}="${l.id}"><i>${i + 1}</i>${l.ten} <span class="small" style="opacity:.6">${l.chu}</span></button>`).join("")}</div>`;
+  return `<div class="topic-chips">${list.map((l, i) => `<button class="tchip ${l.id === cur.id ? "on" : ""}" data-${attr}="${l.id}"><i>${i + 1}</i>${l.ten} <span class="small ink2">${l.chu}</span></button>`).join("")}</div>`;
 }
 /* Một câu hỏi: mc / tf / word / fill. st = {ans, done}; key = mã câu */
 function questionHTML(q, key, st) {
@@ -486,7 +594,7 @@ function questionHTML(q, key, st) {
   if (q.k === "mc") opts = `<div class="answers two">${q.o.map(([h, p], i) => `<button class="ans ${cls(i, i === q.a)}" data-q="${key}" data-v="${i}" ${done ? "disabled" : ""}><span class="sent" style="font-size:19px;line-height:1.9">${"ABCD"[i]}. ${rubyHTML(h, p, { speakable: false })}</span></button>`).join("")}</div>`;
   if (q.k === "tf") opts = `<div class="answers two">${[[true, "✓ Đúng"], [false, "✗ Sai"]].map(([v, t]) => `<button class="ans ${cls(v, v === q.a)}" data-q="${key}" data-v="${v}" ${done ? "disabled" : ""}>${t}</button>`).join("")}</div>`;
   if (q.k === "word") opts = `<div class="row">${q.o.map((w, i) => `<button class="ans ${cls(i, i === q.a)}" style="flex:1;min-width:80px" data-q="${key}" data-v="${i}" ${done ? "disabled" : ""}><span class="zh">${w}</span></button>`).join("")}</div>`;
-  if (q.k === "fill") opts = `<input type="text" data-fill="${key}" value="${esc(a || "")}" ${done ? "disabled" : ""} placeholder="Gõ chữ Hán hoặc pinyin" class="${done ? (fillOK(q, a) ? "in-ok" : "in-bad") : ""}">`;
+  if (q.k === "fill") opts = `<input type="text" data-fill="${key}" aria-label="Câu ${+key.split("-").pop() + 1}: ${esc(q.q.h || "điền từ")}" value="${esc(a || "")}" ${done ? "disabled" : ""} placeholder="Gõ chữ Hán hoặc pinyin" class="${done ? (fillOK(q, a) ? "in-ok" : "in-bad") : ""}">`;
   const ok = q.k === "fill" ? fillOK(q, a) : a === q.a;
   return `<div class="qbox">${qText}${q.q.n && done ? `<div class="small muted">${esc(q.q.n)}</div>` : ""}
     <div style="margin-top:10px">${opts}</div>
@@ -503,9 +611,13 @@ function scoreQuestions(qs, st, area, keyOf, where) {
   });
   return n;
 }
-function bindQuestions(v, st) {
-  v.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const raw = b.dataset.v; st.ans[b.dataset.q] = raw === "true" ? true : raw === "false" ? false : +raw; render(); });
-  v.querySelectorAll("[data-fill]").forEach(i => i.oninput = () => st.ans[i.dataset.fill] = i.value);
+/* Gọi sau mỗi lần vẽ trang Nghe, Đọc. st.cau: câu đang làm, để tải lại trang thì cuộn về đúng chỗ */
+function bindQuestions(v, st, tt) {
+  const cau = k => st.cau = +k.split("-").pop();
+  luuBai(tt, st);
+  if (st.moLai) { delete st.moLai; setTimeout(() => v.querySelectorAll(".qbox")[st.cau]?.scrollIntoView({ block: "center" }), 0); } // sau khi openRoute cuộn về đầu
+  v.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { cau(b.dataset.q); const raw = b.dataset.v; st.ans[b.dataset.q] = raw === "true" ? true : raw === "false" ? false : +raw; render(); });
+  v.querySelectorAll("[data-fill]").forEach(i => i.oninput = () => { cau(i.dataset.fill); st.ans[i.dataset.fill] = i.value; luuBai(tt, st); });
 }
 
 /* ============================================================
@@ -515,7 +627,7 @@ const LV_WORDS = l => ALL_WORDS.filter(w => w.l === l);
 const LV_GOAL = { 1: 150, 2: 300, 3: 600, 4: 1200 }; // số từ cộng dồn theo chuẩn HSK 2.0
 /* Lấy bài đúng cấp; cấp đó chưa có bài thì lấy cấp gần nhất */
 function byLv(list) {
-  const L = curLv(), exact = list.filter(x => x.lv === L);
+  const L = lvXem(), exact = list.filter(x => x.lv === L);
   if (exact.length) return exact;
   const lvs = [...new Set(list.map(x => x.lv))].sort((a, b) => Math.abs(a - L) - Math.abs(b - L) || a - b);
   return list.filter(x => x.lv === lvs[0]);
@@ -524,12 +636,85 @@ function lvBarHTML(note = "") {
   const L = curLv();
   return `<div class="row lvbar"><span class="small muted">Đang học</span>
     <div class="seg">${[1, 2, 3, 4].map(l => `<button data-setlv="${l}" class="${l === L ? "on" : ""}">HSK ${l}</button>`).join("")}</div>
-    ${note ? `<span class="small muted">${note}</span>` : ""}</div>`;
+    ${note ? `<span class="small muted">${note}</span>` : ""}
+    ${sub.xem ? `<span class="small ink2">Đang xem bài HSK ${sub.xem}. Cấp của bạn vẫn là HSK ${L}.</span><button class="btn sm ghost" data-vecap>Về bài HSK ${L}</button>` : ""}</div>`;
 }
 function setLevel(l) {
-  S.settings.level = l; Store.save(); updateTutor();
-  ["gid", "lid", "rid", "spi", "wde", "ls", "rd", "sp", "mk", "lv", "net"].forEach(k => delete sub[k]);
-  toast(`Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.`); render();
+  const doi = l !== curLv();
+  S.settings.level = l; delete S.road.phatAm; delete sub.xem; Store.save(); updateTutor(); // chọn cấp là thôi chế độ tự chọn học phát âm (lo-trinh.js)
+  if (doi) {
+    ["gid", "lid", "rid", "spi", "wde", "sp", "lv", "net"].forEach(k => delete sub[k]);
+    BAI_LAM().forEach(([ds, list]) => Object.keys(ds).forEach(id => { if (list.find(x => x.id === id)?.lv !== l) delete ds[id]; }));
+    if (sub.mk?.L !== l) delete sub.mk;
+  }
+  toast(doi ? `Đã chuyển sang HSK ${l}. Bài học, từ mới và gia sư AI đều theo cấp này.` : `Bài học theo HSK ${l}.`); render();
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-setlv]"); if (b) setLevel(+b.dataset.setlv); });
+/* Bài nghe, bài đọc đang làm: mỗi bài một trạng thái theo id, xem bài khác rồi quay lại vẫn còn */
+const BAI_LAM = () => [[sub.nghe ||= {}, LISTENING, "bài nghe", "nghe-"], [sub.docBai ||= {}, READING, "bài đọc", "doc-"]];
+const cauBai = st => Object.values(st.ans).filter(a => a != null && a !== "").length + (sub.ow?.[`r-${st.id}-order`]?.ans?.length ? 1 : 0); // số câu đã làm
+/* Bài làm dở nằm ở S.drafts[tt + id] = { cau, plays, ans, ow } (tt: "nghe-", "doc-"); chưa làm câu nào hoặc đã nộp thì xóa.
+   Ghi lại thì đưa xuống cuối, để baiMo biết bài làm gần nhất */
+function luuBai(tt, st) {
+  const k = tt + st.id, o = sub.ow?.[`r-${st.id}-order`], co = S.drafts?.[k];
+  const moi = !st.done && cauBai(st) ? { cau: st.cau || 0, plays: st.plays || 0, ans: { ...st.ans }, ...(o && { ow: { order: o.order, ans: o.ans } }) } : null;
+  if (!moi && !co) return;
+  S.drafts = S.drafts || {}; delete S.drafts[k]; if (moi) S.drafts[k] = moi;
+  Store.save();
+}
+const laMa = (a, n) => Array.isArray(a) && new Set(a).size === a.length && a.every(v => Number.isInteger(v) && v >= 0 && v < n); // các mảnh khác nhau, trong khoảng 0..n-1
+/* Kiểm bản lưu (cũng dùng cho file nhập, docSaoLuu): bỏ đáp án không hợp với câu hỏi, sai khung thì trả null */
+function docBaiDo(x, bai) {
+  if (!bai || !x?.ans || typeof x.ans !== "object") return null;
+  const ans = {}, n = bai.qs.find(q => q.k === "order")?.s.length, so = v => Number.isInteger(v) && v >= 0 ? v : 0;
+  bai.qs.forEach((q, i) => {
+    const k = `${bai.id}-${i}`, a = x.ans[k];
+    if (q.k === "tf" ? typeof a === "boolean" : q.k === "fill" ? typeof a === "string" : q.o && Number.isInteger(a) && a >= 0 && a < q.o.length) ans[k] = a;
+  });
+  const ow = n && laMa(x.ow?.order, n) && x.ow.order.length === n && laMa(x.ow.ans, n) ? { order: [...x.ow.order], ans: [...x.ow.ans] } : null;
+  return { cau: so(x.cau), plays: so(x.plays), ans, ...(ow && { ow }) };
+}
+/* Lượt làm của một bài: mở lại bản lưu nếu có. Lượt mới thì bỏ câu sắp xếp cũ, kẻo lộ đáp án */
+function moBai(tt, bai) {
+  const { ow, ...cu } = docBaiDo(S.drafts?.[tt + bai.id], bai) || {}, k = `r-${bai.id}-order`;
+  if (sub.ow) delete sub.ow[k];
+  if (ow) (sub.ow ||= {})[k] = { ...ow, res: null, msg: "" };
+  return { id: bai.id, ans: {}, done: false, plays: 0, score: 0, ...cu, moLai: "cau" in cu };
+}
+/* Bài đang chọn → bài đang mở → bài làm dở gần nhất → bài đầu */
+function baiMo(list, tt, chon, dang) {
+  const co = id => list.find(x => x.id === id), k = Object.keys(S.drafts || {}).filter(k => k.startsWith(tt) && co(k.slice(tt.length))).pop();
+  return co(chon) || co(dang) || (k && co(k.slice(tt.length))) || list[0];
+}
+/* Báo bài làm dở của cấp khác (mở từ Lộ trình): trang chỉ hiện bài của cấp đang xem nên không tự thấy được */
+function doCapKhac(tt) {
+  const bai = BAI_LAM().find(x => x[3] === tt)?.[1];
+  const lvs = Object.keys(S.drafts || {}).filter(k => k.startsWith(tt)).map(k => bai ? bai.find(x => tt + x.id === k)?.lv : +k.slice(tt.length));
+  return [1, 2, 3, 4].filter(l => lvs.includes(l) && l !== lvXem() && l !== curLv()).map(l =>
+    `<div class="row" style="margin-top:10px"><span class="small ink2">Bạn có bài HSK ${l} làm dở.</span><button class="btn sm ghost" data-mocap="${l}">Mở bài HSK ${l}</button></div>`).join("");
+}
+/* Tên các bài làm dở sẽ mất nếu đổi sang cấp l */
+function baiDo(l) {
+  const ra = [], n = cauDaLam();
+  if (n && sub.mk.L !== l) ra.push(`đề thi thử HSK ${sub.mk.L} (${n}/${sub.mk.qs.length} câu)`);
+  BAI_LAM().forEach(([ds, list, ten]) => Object.values(ds).forEach(st => {
+    const bai = list.find(x => x.id === st.id), k = cauBai(st);
+    if (!st.done && k && bai.lv !== l) ra.push(`${ten} “${bai.ten}” (${k}/${bai.qs.length} câu)`);
+  }));
+  return ra;
+}
+/* Mọi nút đổi cấp đi qua đây: còn bài làm dở thì hỏi trước */
+function doiCap(l) {
+  const ds = l === curLv() ? [] : baiDo(l);
+  if (!ds.length) return setLevel(l);
+  hoi({ ten: "Bỏ bài đang làm?", mo: `Bạn đang làm dở ${ds.join(", ")}. Đổi sang HSK ${l} thì phần đã làm sẽ mất.`, ok: "Bỏ bài, đổi cấp", huy: "Làm tiếp" }, () => {
+    if (cauDaLam() && sub.mk.L !== l) delete S.drafts?.["thi-" + sub.mk.L];
+    BAI_LAM().forEach(([ds, list, , tt]) => Object.keys(ds).forEach(id => { if (list.find(x => x.id === id).lv !== l) delete S.drafts?.[tt + id]; }));
+    setLevel(l);
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-setlv]"); if (b) return doiCap(+b.dataset.setlv);
+  if (e.target.closest("[data-vecap]")) openRoute(route);
+  const m = e.target.closest("[data-mocap]"); if (m) openRoute(route, +m.dataset.mocap);
+});
 

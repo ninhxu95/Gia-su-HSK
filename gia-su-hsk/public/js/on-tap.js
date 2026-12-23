@@ -12,14 +12,13 @@ function reviewQueue() {
 const newRv = (max = Infinity) => ({ queue: reviewQueue().slice(0, max), i: 0, flip: false, again: {}, stats: [0, 0, 0] });
 
 function rvGrade(g) {
-  const r = sub.rv, it = r.queue[r.i];
-  if (it.h) {
-    gradeWord(it.h, g);
-    S.mistakes.filter(m => !m.fixed && m.item === it.h).forEach(m => gradeMistake(m, g));
-  } else {
-    const m = S.mistakes.find(x => x.id === it.id);
-    if (m) { gradeMistake(m, g); logActivity("review"); }
-  }
+  const r = sub.rv, it = r.queue[r.i], m = it.h ? null : S.mistakes.find(x => x.id === it.id), cu = structuredClone(r);
+  coHoanTac(`${it.h || m?.item || ""}: ${["Quên", "Khó", "Nhớ"][g]}`, it.h || "", () => {
+    if (it.h) {
+      gradeWord(it.h, g);
+      S.mistakes.filter(m => !m.fixed && m.item === it.h).forEach(m => gradeMistake(m, g));
+    } else if (m) { gradeMistake(m, g); logActivity("review"); }
+  }, () => { if (sub.rv === r) sub.rv = cu; });
   r.stats[g]++;
   const k = it.h || it.id;
   if (g === 0 && !r.again[k]) { r.again[k] = 1; r.queue.push(it); } // quên thì ôn lại cuối lượt này
@@ -29,13 +28,13 @@ function rvGrade(g) {
 VIEWS.review = () => {
   const r = sub.rv = sub.rv || newRv();
   if (r.i >= r.queue.length) {
-    const more = reviewQueue().length;
+    const more = reviewQueue().length, bt = buocTiepHTML();
     return `<div class="fc-wrap"><div class="card" style="text-align:center">
       <p class="eyebrow">Ôn hôm nay</p>
-      ${r.queue.length ? `<h3>Xong lượt ôn ${r.queue.length} thẻ</h3>
+      ${r.queue.length ? `<h3 data-doc>Xong lượt ôn ${r.queue.length} thẻ</h3>
         <div class="row" style="justify-content:center;margin:14px 0"><span class="pill due">Quên ${r.stats[0]}</span><span class="pill ok">Khó ${r.stats[1]}</span><span class="pill hsk">Nhớ ${r.stats[2]}</span></div>`
         : `<h3>Hôm nay không còn gì đến hạn</h3><div class="small muted" style="margin:8px 0 14px">Từ và lỗi sẽ quay lại đúng ngày cần ôn.</div>`}
-      <div class="row" style="justify-content:center">${more ? `<button class="btn seal" data-rvagain>Ôn tiếp (${more})</button>` : ""}<button class="btn ghost" data-go="home">Về trang chủ</button></div>
+      <div class="row" style="justify-content:center">${more ? `<button class="btn seal" data-rvagain>Ôn tiếp (${more})</button>` : ""}${bt ? "" : `<button class="btn ghost" data-go="home">Về trang chủ</button>`}</div>${bt}
     </div></div>`;
   }
   const it = r.queue[r.i], m = it.h ? null : S.mistakes.find(x => x.id === it.id);
@@ -54,10 +53,10 @@ VIEWS.review = () => {
     <div class="row" style="margin-bottom:12px"><span class="small muted">Ôn hôm nay · từ và sổ lỗi</span><span class="spacer"></span><span class="small muted">${r.i + 1}/${r.queue.length}</span></div>
     <div class="progress-line"><i style="width:${r.i / r.queue.length * 100}%"></i></div>
     <div class="fc ${r.flip ? "flip" : ""}" id="rvc"><div class="fc-inner">
-      <div class="fc-face">${front}</div>
-      <div class="fc-face fc-back">${back}</div></div></div>
+      <div class="fc-face" ${r.flip ? 'aria-hidden="true"' : ""}>${front}</div>
+      <div class="fc-face fc-back" ${r.flip ? "" : 'aria-hidden="true"'}>${back}</div></div></div>
     <div class="row" style="justify-content:center;margin-top:12px">${[...h].some(isHan) && h.length <= 4 ? speakBtn(h) : ""}${w ? `<button class="btn sm ghost" data-openw="${esc(h)}">Xem chi tiết</button>` : ""}</div>
-    ${r.flip ? `<div class="grade" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    ${r.flip ? `<div class="grade" role="group" aria-label="Chấm thẻ" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       <button class="g-0" data-rg="0">Quên<small>ôn lại ngay</small></button>
       <button class="g-1" data-rg="1">Khó<small>${it.h ? nextDays(h, 1) : INTERVALS[Math.max(1, box)]} ngày</small></button>
       <button class="g-2" data-rg="2">Nhớ<small>${it.h ? nextDays(h, 2) : INTERVALS[Math.min(INTERVALS.length - 1, box + 1)]} ngày</small></button></div>` :

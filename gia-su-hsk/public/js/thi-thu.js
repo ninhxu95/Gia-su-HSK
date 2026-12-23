@@ -18,13 +18,49 @@ function buildMock(L) {
   shuffle(GRAMMAR.filter(g => g.lv === L).flatMap(g => g.bt)).slice(0, 2).forEach(b => qs.push({ k: "order", b }));
   return { L, qs, ans: {}, done: false, score: 0 };
 }
+/* Số câu đã làm của đề chưa nộp; 0 là chưa bắt đầu hoặc đã nộp */
+function cauDaLam() {
+  const m = sub.mk;
+  return !m || m.done ? 0 : m.qs.filter((q, i) => q.k === "order" ? sub.ow?.[`mk-${i}`]?.ans?.length : m.ans[i] != null).length;
+}
+/* Đề đang làm dở nằm ở S.drafts["thi-" + cấp] để tải lại trang vẫn còn đúng đề, đáp án và câu đang làm (cau).
+   Gọi sau mỗi lần vẽ trang; chưa làm câu nào hoặc đã nộp thì xóa */
+function luuDe() {
+  const m = sub.mk, k = "thi-" + m.L;
+  S.drafts = S.drafts || {};
+  if (cauDaLam()) S.drafts[k] = { L: m.L, cau: m.cau || 0, ans: m.ans, qs: m.qs.map((q, i) => {
+    const o = sub.ow?.[`mk-${i}`]; return q.k === "order" ? { k: q.k, dap: q.b.dap, order: o.order, ans: o.ans } : { k: q.k, h: q.w.h, o: q.o }; }) };
+  else if (S.drafts[k]) delete S.drafts[k];
+  else return;
+  Store.save();
+}
+/* Dựng lại đề từ bản lưu; cũng dùng để kiểm file nhập (docSaoLuu). Sai khung hoặc từ, câu không còn trong dữ liệu thì trả null */
+function moDe(x, L) {
+  if (x?.L !== L || !Array.isArray(x.qs) || !x.qs.length) return null;
+  const bt = GRAMMAR.filter(g => g.lv === L).flatMap(g => g.bt), ans = {}, ow = {};
+  const qs = x.qs.map((q, i) => {
+    if (q?.k === "order") {
+      const b = bt.find(b => b.dap === q.dap), n = b?.words.length;
+      if (!b || !laMa(q.order, n) || q.order.length !== n || !laMa(q.ans, n)) return null;
+      ow[`mk-${i}`] = { order: [...q.order], ans: [...q.ans], res: null, msg: "" };
+      return { k: "order", b };
+    }
+    const w = WORD[q?.h], a = q?.k === "py" ? w?.p : w?.n;
+    if (!["listen", "py", "mean"].includes(q?.k) || w?.h !== q.h || !Array.isArray(q.o) || !q.o.every(o => typeof o === "string") || !q.o.includes(a)) return null;
+    if (q.o.includes(x.ans?.[i])) ans[i] = x.ans[i];
+    return { k: q.k, w, o: [...q.o], a };
+  });
+  return qs.every(Boolean) ? { de: { L, qs, ans, cau: Number.isInteger(x.cau) ? x.cau : 0, done: false, score: 0 }, ow } : null;
+}
 const MOCK_TITLE = { listen: "Nghe — chọn nghĩa đúng", py: "Thanh điệu — chọn pinyin đúng", mean: "Đọc — chọn nghĩa của từ", order: "Sắp xếp thành câu" };
 
 VIEWS.mock = () => {
-  const L = curLv();
-  if (!sub.mk || sub.mk.L !== L) {
+  const L = lvXem();
+  if (sub.mk?.L !== L) {
     Object.keys(sub.ow || {}).forEach(k => { if (k.startsWith("mk-")) delete sub.ow[k]; }); // đề mới không dính bài làm cũ
-    sub.mk = buildMock(L);
+    const cu = moDe(S.drafts?.["thi-" + L], L);
+    sub.mk = cu ? { ...cu.de, moLai: true } : buildMock(L);
+    if (cu) sub.ow = { ...sub.ow, ...cu.ow };
   }
   const m = sub.mk, [tot, pass] = MOCK_SCALE[L];
   m.qs.forEach((q, i) => { if (q.k === "order") orderCheck(`mk-${i}`, q.b.words, q.b.dap, { alt: q.b.alt }); });
@@ -38,22 +74,27 @@ VIEWS.mock = () => {
       return `<button class="ans ${cls}" data-mk="${i}" data-v="${esc(o)}" ${m.done ? "disabled" : ""}>${q.k === "py" ? pyHTML(o) : esc(o)}</button>`; }).join("")}</div></div>`;
   }).join("");
   const pct = m.done ? Math.round(m.score / m.qs.length * 100) : 0, pts = Math.round(pct / 100 * tot);
-  return `${lvBarHTML(S.mock[L] ? `Điểm cao nhất HSK ${L}: ${S.mock[L]}%` : "")}
+  // luôn có một dòng chú thích, để câu trả lời đầu tiên không đẩy trang xuống
+  return `<div class="${cauDaLam() ? "khoa" : ""}">${lvBarHTML(cauDaLam() ? "🔒 Đang làm bài, cấp đã khóa" : S.mock[L] != null ? `Điểm cao nhất HSK ${L}: ${S.mock[L]}%` : "Trả lời câu đầu là khóa cấp")}</div>${doCapKhac("thi-")}
   <div class="card"><p class="eyebrow">Thi thử mini HSK ${L} · 10 câu · khoảng 5 phút</p>
     <div class="small ink2">Đề lấy ngẫu nhiên từ vựng và ngữ pháp HSK ${L}. Đề thật HSK ${L} tính trên ${tot} điểm, đạt từ ${pass} điểm (60%).</div>
     ${m.done ? `<div class="row" style="margin-top:12px"><div class="stat-n" style="color:var(--seal-ink)">${pts}<span class="small muted" style="font-family:var(--ui)"> / ${tot} quy đổi</span></div>
-      <span class="pill ${pct >= 60 ? "hsk" : "due"}">${m.score}/${m.qs.length} câu · ${pct >= 60 ? "Đạt" : "Chưa đạt"}</span></div>
+      <span data-doc class="pill ${pct >= 60 ? "hsk" : "due"}">${m.score}/${m.qs.length} câu · ${pct >= 60 ? "Đạt" : "Chưa đạt"}</span></div>
       <div class="small ink2" style="margin-top:6px">${pct >= 80 ? "Rất tốt! Bạn có thể chuyển dần sang cấp tiếp theo." : pct >= 60 ? "Đạt rồi. Ôn thêm các từ sai trong sổ lỗi rồi thi lại để chắc hơn." : "Chưa đạt. Ôn lại từ vựng và ngữ pháp của cấp này, từ sai đã được ghi vào sổ lỗi."}</div>` : ""}</div>
   <div class="card" style="margin-top:16px">${body}
-    <div class="row" style="margin-top:14px">${m.done ? `<button class="btn seal" id="mkNew">Làm đề khác</button>` : `<button class="btn seal" id="mkSubmit">Nộp bài</button>`}</div></div>`;
+    <div class="row" style="margin-top:14px">${m.done ? `<button class="btn seal" id="mkNew">Làm đề khác</button>` : `<button class="btn seal" id="mkSubmit">Nộp bài</button>${cauDaLam() ? `<button class="btn ghost" id="mkBo">Bỏ bài, làm đề khác</button>` : ""}`}</div></div>`;
 };
 VIEWS.mock_after = v => {
   const m = sub.mk;
-  v.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { m.ans[+b.dataset.mk] = b.dataset.v; render(); });
+  luuDe();
+  if (m.moLai) { delete m.moLai; setTimeout(() => v.querySelectorAll(".qbox")[m.cau]?.scrollIntoView({ block: "center" }), 0); } // sau khi openRoute cuộn về đầu
+  v.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { m.cau = +b.dataset.mk; m.ans[m.cau] = b.dataset.v; render(); });
+  v.querySelectorAll('[data-ow^="mk-"]').forEach(b => b.onclick = () => { m.cau = +b.dataset.ow.slice(3); }); // ghép mảnh do loi.js xử lý sau đó
+  const bo = v.querySelector("#mkBo");
+  if (bo) bo.onclick = () => hoi({ ten: "Bỏ bài đang làm?", mo: `Bạn đã làm ${cauDaLam()}/${m.qs.length} câu. Bài này sẽ mất và app ra đề mới.`, ok: "Bỏ bài", huy: "Làm tiếp" },
+    () => { delete S.drafts["thi-" + m.L]; Store.save(); sub.mk = null; render(); setTimeout(() => scrollTo({ top: 0 }), 100); }); // chờ history.back() của hộp hỏi: trình duyệt trả lại chỗ cuộn cũ
   const sb = v.querySelector("#mkSubmit");
-  if (sb) sb.onclick = () => {
-    const left = m.qs.filter((q, i) => q.k === "order" ? sub.ow[`mk-${i}`].ans.length < q.b.words.length : m.ans[i] == null).length;
-    if (left && !confirm(`Còn ${left} câu chưa làm. Vẫn nộp bài?`)) return;
+  const nop = () => {
     m.score = m.qs.filter((q, i) => {
       if (q.k === "order") { // chấm khi nộp; chưa đủ mảnh thì sai, không ghi sổ lỗi
         const st = sub.ow[`mk-${i}`], ok = st.ans.length === q.b.words.length && OW_CHECK[`mk-${i}`](st.ans).ok;
@@ -67,6 +108,11 @@ VIEWS.mock_after = v => {
     m.done = true;
     const pct = Math.round(m.score / m.qs.length * 100);
     S.mock[m.L] = Math.max(S.mock[m.L] || 0, pct); logActivity("min", 0); render(); scrollTo({ top: 0 });
+  };
+  if (sb) sb.onclick = () => {
+    const left = m.qs.filter((q, i) => q.k === "order" ? sub.ow[`mk-${i}`].ans.length < q.b.words.length : m.ans[i] == null).length;
+    if (!left) return nop();
+    hoi({ ten: "Nộp bài?", mo: `Còn ${left} câu chưa làm, sẽ tính là sai.`, ok: "Nộp bài", huy: "Làm tiếp" }, () => { nop(); setTimeout(() => scrollTo({ top: 0 }), 100); }); // chờ history.back() như nút Bỏ bài
   };
   const nw = v.querySelector("#mkNew");
   if (nw) nw.onclick = () => { sub.mk = null; render(); };
