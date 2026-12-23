@@ -22,6 +22,7 @@ Làm theo khuôn của repo `Gia-su-iels`: HTML, CSS, JavaScript thuần, **khô
 - Yêu cầu chưa rõ hoặc hiểu được nhiều cách thì nêu các cách hiểu và hỏi trước. Thấy cách đơn giản hơn thì nói ra.
 - Chỉ làm đúng việc được yêu cầu. Không thêm tính năng, thư viện, lớp trừu tượng khi chưa được hỏi.
 - Thấy code thừa hoặc lỗi không liên quan thì ghi vào báo cáo và `huong-dan/viec-con-lai.md`, không tự sửa. Xóa phần thừa do chính thay đổi của mình tạo ra.
+- Lỗi còn nghi vấn: tái hiện được trên bản chưa sửa rồi mới sửa; không tái hiện được thì báo lại.
 - Giải thích và chú thích bằng tiếng Việt.
 
 ### Chia việc cho subagent

@@ -136,6 +136,29 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Chữ mờ dùng `--ink-2` / `--muted` (trên `.hero-main` thì trắng), không dùng `opacity`: phải đạt 4,5:1 ở cả hai giao diện.
 - Phím tắt flashcard và Ôn hôm nay bỏ qua khi giữ Cmd, Ctrl, Alt.
 
+## Tiện ích dùng chung
+
+Ngoài các hàm đã nói ở mục trên:
+
+| Tên | File | Dùng khi |
+|---|---|---|
+| `nhap(k)`, `luuNhap(k, v)`, `xoaNhap(k, đã nộp)` | `loi.js` | nháp dạng chuỗi trong `S.drafts` (khóa: xem `du-lieu.md`) |
+| `doCapKhac(tt)` | `loi.js` | báo "Bạn có bài HSK X làm dở" kèm nút mở; đặt sau `lvBarHTML()` ở trang có nháp theo cấp (`tt`: `"nghe-"`, `"doc-"`, `"thi-"`) |
+| `phamVi(cấp)` | `loi.js` | chữ "HSK 1" hoặc "HSK 1–3" |
+| `luuBai(tt, st)`, `moBai(tt, bài)`, `docBaiDo(x, bài)`, `baiMo(…)` | `loi.js` | lưu, dựng lại, kiểm bản lưu, chọn bài mở đầu tiên của trang Nghe, Đọc (`tt`: `"nghe-"`, `"doc-"`) |
+| `luuDe()`, `moDe(x, cấp)` | `thi-thu.js` | lưu và dựng lại đề thi thử đang làm dở |
+| `cauDaLam()` | `thi-thu.js` | số câu đã làm của đề chưa nộp |
+| `goThe(chữ[])`, `hoanTacGo()` | `tien-do.js` | gỡ thẻ khỏi lịch ôn kèm lỗi "Quên chữ…", trả lại đúng phần đã gỡ |
+
+## Quyết định đã chốt
+
+- "Ôn nhóm này" khi chưa chọn cấp: chỉ lấy từ có cấp ≤ cấp đang học; nhóm không có từ nào thì báo và chỉ chỗ chọn cấp.
+- Thi thử: khóa cấp sau câu đầu, muốn đổi thì hỏi bằng `hoi`. Nút "Bỏ bài, làm đề khác" cũng hỏi trước.
+- Bài của cấp khác ("Học" ở Lộ trình, "Luyện →" ở Tài liệu): mở bài, giữ nguyên cấp của app, không hỏi.
+- Nháp thẻ từ, trang Nói, câu theo tranh tự xóa sau khi chấm xong; AI lỗi thì giữ; sửa tiếp trong lúc chờ chấm thì giữ bản mới.
+- Gỡ thẻ trên cấp: app không tự gỡ; người học chọn ở trang Tiến độ, chỉ chọn sẵn thẻ `right === 0` (thẻ khác không chắc là chưa từng nhớ, vì lần chấm đầu "Khó" và "Nhớ" lưu như nhau).
+- Gỡ thẻ thì gỡ luôn lỗi "Quên chữ…" đi kèm và lưu bản trước để hoàn tác; từ trở về "chưa học", gặp lại khi lên cấp.
+
 ## Lưu trữ
 
 - Toàn bộ tiến độ nằm trong một khóa `localStorage`: `KEY = "giasu_hsk4_v1"` (`js/loi.js`).
@@ -192,4 +215,26 @@ Thử trên máy:
 
 ```bash
 npx http-server gia-su-hsk/public -p 8766 -a 127.0.0.1 -c-1
+```
+
+- **Cổng 8765 là app Gia sư IELTS, không đụng vào**, kể cả khi đang trống. `.claude/launch.json` (chỉ có trên máy) cũng ghi 8766. Kiểm tra tên trang là "Gia Sư Của Em" trước khi thử.
+- Dùng origin `http://<tên-bất-kỳ>.localhost:8766` để có **hồ sơ trống**. `127.0.0.1` và `localhost` có thể đang có tiến độ thật, đừng ghi hay xóa ở đó.
+- Service worker không đăng ký được trong trình duyệt của Claude. Thử bằng Safari trong iOS Simulator ở `http://localhost:8766`, tự gọi `navigator.serviceWorker.register("/sw.js")` (app chỉ đăng ký khi có `https:`).
+- Thử ở 320, 375 và 1280px: không tràn ngang, nút không khuất dưới thanh dưới. Đo vị trí, màu thì tắt hiệu ứng trước. Mở Thi thử, Nghe, Đọc có bài làm dở rồi chuyển trang ngay trong cùng một lệnh thì chờ 50 ms, vì trang còn hẹn cuộn tới câu đang làm.
+- Chặn tiếng bằng `speechSynthesis.speak = () => {}`; giả lập AI bằng cách gán lại `callAI`, đừng gọi AI thật. Giọng giả không gán được vào `u.voice` (trình duyệt ném lỗi), đó không phải lỗi app.
+- Thử cả tải lại trang thật, xuất rồi nhập file sao lưu, và dữ liệu cũ thiếu trường mới. Xong thì xóa `localStorage` của origin thử và tắt server.
+
+## Mẫu báo cáo theo đợt
+
+Việc làm nhiều đợt thì cuối mỗi đợt báo theo mẫu này:
+
+```
+# Báo cáo Đợt N
+Trạng thái: nhánh, commit của đợt trước, đợt này đã commit / push chưa.
+## Đã sửa            bảng: mục | file, hàm | kết quả (trước → sau); nêu phần làm thêm ngoài danh sách và lý do
+## Đã kiểm tra       trường hợp đã thử, cỡ màn hình, origin, kết quả các script; nói rõ phần nào là giả lập
+## Lỗi nghi vấn      cái nào tái hiện được, cái nào không
+## Thay đổi dữ liệu  khóa mới trong S, dữ liệu cũ có chạy không, sao lưu / nhập có giữ không
+## Rủi ro, việc còn lại   chưa thử được gì, thấy thêm gì, câu hỏi chờ quyết
+Rồi dừng, chờ duyệt.
 ```
