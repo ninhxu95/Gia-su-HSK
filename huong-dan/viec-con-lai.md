@@ -18,25 +18,26 @@ Chưa kiểm tra được: điện thoại thật (nhất là tải file sao lư
 
 ### Trạng thái
 
-Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `thu-gon-thanh-ben` (thanh bên thu gọn, `00b3c68`) nằm riêng, chưa gộp vào `main`; đã thử ghép với hai commit dưới đây, không xung đột.
+Nhánh `sua-ux-dot-1`, tách từ `main`, **chưa push, chưa có PR**. Nhánh `thu-gon-thanh-ben` (thanh bên thu gọn, `00b3c68`) nằm riêng, chưa gộp vào `main`; đã thử ghép với nhánh này đến hết Đợt 3, không xung đột.
 
 | Đợt | Tình trạng | Commit |
 |---|---|---|
 | 1 | xong, đã duyệt | `fda235d` |
 | 2 | xong, đã duyệt | `38904a4` |
-| 3 | đã sửa và thử xong, **chờ duyệt; mã CHƯA commit**, còn nằm trong thư mục làm việc | — |
+| 3 | xong, đã duyệt | `d650d65` |
 | 4, 5 | chưa làm | — |
-
-Đợt 3 chưa commit gồm 14 file trong `gia-su-hsk/public/` (`app.css` và 13 file `js/`) cùng `huong-dan/cau-truc.md`, `huong-dan/du-lieu.md`. **Đừng `git checkout`, `restore`, `stash` hay `clean` khi chưa commit phần này.** Xem bằng `git status` và `git diff`.
 
 - [x] Đợt 1: 1 "Ôn nhóm này" trộn mọi cấp · 2 bài Nói ở chặng phát âm · 3 pinyin trong câu quá nhỏ · 4 tắt pinyin thì mặt sau flashcard mất cách đọc
 - [x] Đợt 2: chặng phát âm không tính cho HSK 2–4 · 5 mất bài khi đổi cấp lúc Thi thử, mất câu vừa gõ ở thẻ từ và viết theo tranh († đã tái hiện) · 6 máy không có giọng Trung thì trang Nghe im lặng († đã tái hiện)
-- [x] Đợt 3 (chờ duyệt): mất bài Nghe, Đọc khi đổi cấp, mất bài thi thử khi tải lại · 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
+- [x] Đợt 3: mất bài Nghe, Đọc khi đổi cấp, mất bài thi thử khi tải lại · 7 nút "Bước tiếp" · 8 Lộ trình, Tài liệu tự đổi cấp cả app · 9 từ mới chưa dạy đã hỏi · 10 hoàn tác lần chấm, "Đã nhớ" · 11 ô tra từ khuất ở bài đọc dài
 - [ ] Đợt 4, độ bền và khả năng truy cập:
   - 12 (†) `sw.js`: mạng không trả lời sau khoảng 3 giây thì dùng bản trong cache. Sửa logic `sw.js` thì tăng `CACHE`.
   - 13 Gọi AI: hủy sau khoảng 30 giây. Lưu tiến độ thất bại thì báo người dùng (`Store.ghi` trong `loi.js` đang nuốt lỗi).
   - 14 `aria-hidden` cho mặt thẻ đang úp, `aria-label` cho các ô nhập (`#vq`, `#gIn`, `#spIn`, `#aiKeyIn`, `#aiUrlIn`, `[data-fill]`…), vùng `role="status"` đọc kết quả đúng/sai, `scroll-padding-top:80px`.
   - 15 Bỏ `opacity` ở chữ mờ (số từ theo cấp, kỹ năng chưa luyện, số ngày dưới nút chấm), thay bằng `--ink-2`, tương phản ít nhất 4,5:1 ở cả hai giao diện.
+  - 21 Nút gỡ thẻ trên cấp đã lỡ vào lịch ôn (mục 6 của Đợt 3, cách làm ở "Quyết định đã chốt").
+  - 22 Lưu nháp bài Nghe, Đọc đang làm vào `S.drafts` để tải lại trang vẫn còn đáp án (`sub.nghe`, `sub.docBai` đang chỉ ở bộ nhớ; câu sắp xếp của bài Đọc nằm ở `sub.ow["r-<id>-order"]`). Nhớ khai tiền tố khóa mới trong `docSaoLuu`, xóa nháp khi nộp, làm lại hoặc đồng ý đổi cấp.
+  - 23 "Bước tiếp" chỉ được dẫn quay về "Ôn hôm nay" tối đa 1 lần mỗi buổi; sau lần đó thì báo "Xong buổi hôm nay" dù còn thẻ đến hạn (`buocTiepHTML`, `js/trang-chu.js`). Lý do: trả lời sai ở bước 2, 3 sinh thẻ đến hạn ngay hôm đó.
 - [ ] Đợt 5, việc nhỏ:
   - 16 Tách phần kết nối AI ra mục "Cài đặt" riêng.
   - 17 Người mới chưa học gì thì không hiện "xong 1/3 bước"; dòng "HSK 1–1" thành "HSK 1".
@@ -83,17 +84,26 @@ Thêm loại nháp mới thì phải khai tiền tố trong `docSaoLuu` (`tien-d
 - "Ôn nhóm này" khi chưa chọn cấp: chỉ lấy từ có cấp ≤ cấp đang học; nhóm không có từ nào thì báo và chỉ chỗ chọn cấp.
 - Chặng phát âm chỉ áp dụng khi đang học HSK 1, hoặc người học tự chọn. "Tự chọn" đang được hiểu là bấm "Học" ở một bước của Bước 0 trong Lộ trình.
 - Thi thử: khóa cấp sau câu đầu; muốn đổi thì hỏi bằng `hoi`. Nghe, Đọc làm dở cũng hỏi như vậy.
+- Bài của cấp khác ("Học" ở Lộ trình, "Luyện →" ở Tài liệu): mở bài, giữ nguyên cấp của app, không hỏi.
+- Thi thử có nút "Bỏ bài, làm đề khác", hỏi trước bằng `hoi`.
 - Nháp tự xóa sau khi chấm xong; AI lỗi thì giữ; sửa tiếp trong lúc chờ chấm thì giữ bản mới.
+
+- **Gỡ thẻ trên cấp đã lỡ vào lịch ôn: làm nút gỡ trong Đợt 4**, app không tự gỡ. Bốn bước:
+  1. Nút ở trang Tiến độ, hiện danh sách thẻ có cấp cao hơn cấp đang học để người học tự chọn, vì có người chủ động học trước cấp.
+  2. Chọn sẵn nhóm mới chỉ bấm "Quên" (`right === 0`); các thẻ còn lại để người học tự tích.
+  3. Lưu bản hiện tại trước khi gỡ, để hoàn tác được.
+  4. Gỡ thẻ thì gỡ luôn lỗi "Quên chữ…" đi kèm trong sổ lỗi. Từ trở về "chưa học", gặp lại khi lên cấp.
+
+  Bản lưu không phân biệt được "Khó" với "Nhớ" ở lần chấm đầu (đều `box` 1, `right` 1), nên chỉ `right === 0` là chắc chắn chưa từng nhớ. Hồ sơ thử 40 thẻ: 35 thẻ trên cấp, 8 thẻ mới chỉ bấm "Quên". Đếm trên máy thật (chỉ đọc): `Object.keys(S.words).filter(h => WORD[h]?.l > curLv() && !S.words[h].right).length`.
 
 ### Đang chờ người dùng quyết
 
-1. **Duyệt Đợt 3**, gồm hai lựa chọn do Claude đề xuất: bài cấp khác thì mở mà giữ nguyên cấp của app (không hỏi); thêm nút "Bỏ bài, làm đề khác" ở Thi thử.
-2. **Gỡ thẻ HSK 2–4 đã lỡ vào lịch ôn** của người học HSK 1 trước Đợt 1. **Chưa gỡ, không tự làm.** Bản lưu không phân biệt được "Khó" với "Nhớ" ở lần chấm đầu (đều `box` 1, `right` 1); chỉ `right === 0` là chắc chắn mới bấm "Quên". Hồ sơ thử 40 thẻ: 35 thẻ trên cấp, 8 thẻ mới chỉ bấm "Quên". Đếm trên máy thật (chỉ đọc): `Object.keys(S.words).filter(h => WORD[h]?.l > curLv() && !S.words[h].right).length`. Đề xuất: nút ở trang Tiến độ hiện danh sách cho người học tự chọn, chọn sẵn nhóm mới chỉ bấm "Quên", lưu bản hiện tại để hoàn tác, gỡ kèm lỗi "Quên chữ…" tương ứng.
+Hiện không có việc nào.
 
 ### Cách thử
 
-- Mở server bằng cấu hình `gia-su-hsk` trong `.claude/launch.json`. Dùng origin `http://dotN.localhost:8765` (N là số đợt) để có **hồ sơ trống**. `127.0.0.1` và `localhost` có thể đang có tiến độ thật, đừng ghi hay xóa ở đó.
-- Cổng 8765 có thể bị app khác chiếm (đã gặp Gia sư IELTS); khi đó server tự sang cổng khác, thường là 8766. Kiểm tra tên trang là "Gia Sư Của Em" trước khi thử.
+- **App HSK chạy ở cổng 8766; cổng 8765 là app Gia sư IELTS.** Mở server bằng cấu hình `gia-su-hsk` trong `.claude/launch.json`: file đó ghi 8765, cổng bận thì server tự sang 8766. Xem cổng trong kết quả mở server và kiểm tra tên trang là "Gia Sư Của Em" trước khi thử.
+- Dùng origin `http://dotN.localhost:8766` (N là số đợt) để có **hồ sơ trống**. `127.0.0.1` và `localhost` có thể đang có tiến độ thật, đừng ghi hay xóa ở đó.
 - Thử ở 320, 375 và 1280px: không tràn ngang, nút không khuất dưới thanh dưới. Đo vị trí, màu thì tắt hiệu ứng trước, không thì số đo sai.
 - Trong trang thử: chặn tiếng bằng `speechSynthesis.speak = () => {}`; giả lập AI bằng cách gán lại `callAI`, đừng gọi AI thật. Giọng giả không gán được vào `u.voice` (trình duyệt ném lỗi), đó không phải lỗi app.
 - Thử cả tải lại trang thật, xuất rồi nhập file sao lưu, và dữ liệu cũ thiếu trường mới. Xong thì xóa `localStorage` của origin thử và tắt server.
@@ -116,7 +126,6 @@ Rồi dừng, chờ duyệt.
 ### Thấy thêm khi làm Đợt 1 đến 3, chưa sửa
 
 - Mục "Làm thêm" ở Trang chủ có thể trùng bước 3 của buổi học (ngày 23/12/2026: cả hai đều là Nói; ngày 24: cả hai đều là Nghe), vì `extraTasks` chỉ bỏ bước ôn và việc trùng bước 2 (`js/trang-chu.js`).
-- Bài Nghe, bài Đọc đang làm dở vẫn mất đáp án khi tải lại trang (`sub.nghe`, `sub.docBai` chỉ nằm trong bộ nhớ).
 - Sửa nghĩa, pinyin của một từ hoặc đáp án câu sắp xếp trong dữ liệu: đề thi thử đang làm dở có từ, câu đó không mở lại được, app ra đề mới (`moDe`, `js/thi-thu.js`).
 - Nháp đoạn văn 5 bước không tự xóa sau khi chấm, vì người học còn sửa tiếp; xóa bằng nút "Viết lại từ đầu".
 - Người học HSK 2–4 tự chọn học phát âm: mục "Làm thêm" ghi "Học 3 từ HSK 1 đầu tiên" nhưng mở từ của cấp đang học (`tasksToday`, `js/trang-chu.js`).
