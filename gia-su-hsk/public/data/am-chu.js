@@ -107,9 +107,7 @@ const AM_CHU_RAW = `
 国|guó|quốc
 北|běi|bắc
 京|jīng|kinh
-前|qián|tiền
 面|miàn|diện / miến
-后|hòu|hậu
 今|jīn|kim
 天|tiān|thiên
 明|míng|minh
@@ -132,7 +130,6 @@ const AM_CHU_RAW = `
 服|fú|phục
 果|guǒ|quả
 苹|píng|bình
-杯|bēi|bôi
 飞|fēi|phi
 机|jī|cơ
 电|diàn|điện
@@ -140,7 +137,6 @@ const AM_CHU_RAW = `
 脑|nǎo|não
 影|yǐng|ảnh
 气|qì|khí
-名|míng|danh
 汉|hàn|hán
 语|yǔ|ngữ
 桌|zhuō|trác
@@ -223,7 +219,6 @@ const AM_CHU_RAW = `
 思|sī|tư
 颜|yán|nhan
 铅|qiān|duyên
-笔|bǐ|bút
 司|sī|ty / tư
 宾|bīn|tân
 馆|guǎn|quán
@@ -434,7 +429,6 @@ const AM_CHU_RAW = `
 士|shì|sĩ
 管|guǎn|quản
 仅|jǐn|cận
-部|bù|bộ
 材|cái|tài
 观|guān|quan
 餐|cān|xan
@@ -731,7 +725,6 @@ const AM_CHU_RAW = `
 线|xiàn|tuyến
 整|zhěng|chỉnh
 式|shì|thức
-支|zhī|chi
 值|zhí|trị
 植|zhí|thực
 职|zhí|chức

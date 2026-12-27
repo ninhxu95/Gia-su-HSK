@@ -135,6 +135,33 @@ WRITING.sapxep.unshift(
     { words:["一边","一边","他","唱歌","跳舞"], dap:"他一边唱歌一边跳舞", alt:["他一边跳舞一边唱歌"] },
     { words:["被","我的书","借走了","朋友"], dap:"我的书被朋友借走了" } ] }
 );
+WRITING.sapxep.push(
+  { id:"sxd", lv:1, ten:"Bản thân, gia đình", items:[
+    { words:["二十","今年","岁","我"], dap:"我今年二十岁", alt:["今年我二十岁"] },
+    { words:["越南","我","来自"], dap:"我来自越南" },
+    { words:["爸爸","是","我的","这"], dap:"这是我的爸爸" },
+    { words:["四口","我家","人","有"], dap:"我家有四口人" } ] },
+  { id:"sxe", lv:1, ten:"Học tập, công việc", items:[
+    { words:["汉语","在大学","学习","我"], dap:"我在大学学习汉语" },
+    { words:["每天","两个小时","学习","我"], dap:"我每天学习两个小时", alt:["每天我学习两个小时"] },
+    { words:["公司","他","工作","在"], dap:"他在公司工作" },
+    { words:["工作","我","我的","喜欢"], dap:"我喜欢我的工作" } ] },
+  { id:"sxf", lv:1, ten:"Ăn uống, mua sắm", items:[
+    { words:["水果","吃","我","喜欢"], dap:"我喜欢吃水果" },
+    { words:["热水","吗","你们","有"], dap:"你们有热水吗" },
+    { words:["一件","我","衣服","想买"], dap:"我想买一件衣服" },
+    { words:["多少","苹果","钱","这个"], dap:"这个苹果多少钱" } ] },
+  { id:"sxg", lv:1, ten:"Thời gian, đi lại", items:[
+    { words:["星期一","今天","是"], dap:"今天是星期一" },
+    { words:["去","明天","北京","我"], dap:"我明天去北京", alt:["明天我去北京"] },
+    { words:["学校","我","去","坐公交车"], dap:"我坐公交车去学校", alt:["我去学校坐公交车"] },
+    { words:["吧","坐地铁","我们","去"], dap:"我们坐地铁去吧", alt:["我们去坐地铁吧"] } ] },
+  { id:"sxh", lv:1, ten:"Thời tiết, sức khỏe, lời mời", items:[
+    { words:["很好","今天","天气"], dap:"今天天气很好", alt:["天气今天很好"] },
+    { words:["累","我","有点儿","今天"], dap:"我今天有点儿累", alt:["今天我有点儿累"] },
+    { words:["休息","要","你","多"], dap:"你要多休息" },
+    { words:["去看电影","我们","吧","一起"], dap:"我们一起去看电影吧" } ] }
+);
 /* Dạng HSK 3 phần Viết 2: nhìn pinyin, viết chữ Hán vào chỗ trống */
 WRITING.chuhan = [
   { id:"cha", lv:1, ten:"HSK 1", items:[
@@ -157,6 +184,21 @@ WRITING.chuhan = [
     { s:"我___了带钥匙。", p:"wàng", a:"忘", hv:"vong", n:"Tôi quên mang chìa khóa." } ] }
 ];
 
+WRITING.chuhan.push(
+  { id:"chd", lv:1, ten:"Lượng từ", items:[
+    { s:"我有一___书。", p:"běn", a:"本", n:"Tôi có một quyển sách." },
+    { s:"我想喝一___茶。", p:"bēi", a:"杯", n:"Tôi muốn uống một cốc trà." },
+    { s:"她有一___狗。", p:"zhī", a:"只", hv:"chích", n:"Cô ấy có một con chó." },
+    { s:"我想买一___衣服。", p:"jiàn", a:"件", n:"Tôi muốn mua một cái áo." },
+    { s:"这___电影很有意思。", p:"bù", a:"部", n:"Bộ phim này rất thú vị." } ] },
+  { id:"che", lv:1, ten:"Tính từ, vị trí", items:[
+    { s:"他今天很___。", p:"máng", a:"忙", n:"Hôm nay anh ấy rất bận." },
+    { s:"我爸爸很___。", p:"gāo", a:"高", n:"Bố tôi rất cao." },
+    { s:"今天很___，我想喝水。", p:"rè", a:"热", n:"Hôm nay rất nóng, tôi muốn uống nước." },
+    { s:"书在桌子___。", p:"shàng", a:"上", n:"Sách ở trên bàn." },
+    { s:"杯子___有水。", p:"lǐ", a:"里", n:"Trong cốc có nước." } ] }
+);
+
 /* ---------- Nói ---------- */
 [3, 3, 3, 3, 4, 3, 4, 4, 4, 4].forEach((lv, i) => SPEAKING[i].lv = lv);
 SPEAKING.unshift(
@@ -166,6 +208,18 @@ SPEAKING.unshift(
   { chu:"Thời gian", lv:1, q:{h:"你每天几点起床？",p:"nǐ měi tiān jǐ diǎn qǐ chuáng",n:"Mỗi ngày bạn dậy lúc mấy giờ?"}, tu:["点","起床","上班","睡觉"], t:45 },
   { chu:"Thời tiết", lv:2, q:{h:"今天天气怎么样？",p:"jīn tiān tiān qì zěn me yàng",n:"Hôm nay thời tiết thế nào?"}, tu:["很","比","冷","下雨"], t:60 },
   { chu:"Mua sắm", lv:2, q:{h:"你常常去哪里买东西？",p:"nǐ cháng cháng qù nǎ lǐ mǎi dōng xi",n:"Bạn hay đi mua đồ ở đâu?"}, tu:["商店","便宜","因为","所以"], t:60 }
+);
+
+/* Thêm vào cuối, không chèn giữa: nháp câu nói lưu theo chỉ số trong SPEAKING */
+SPEAKING.push(
+  { chu:"Học tập", lv:1, q:{h:"你在哪里学习汉语？",p:"nǐ zài nǎ lǐ xué xí hàn yǔ",n:"Bạn học tiếng Trung ở đâu?"}, tu:["在","学习","每天","小时"], t:45 },
+  { chu:"Công việc", lv:1, q:{h:"你做什么工作？",p:"nǐ zuò shén me gōng zuò",n:"Bạn làm nghề gì?"}, tu:["是","在","公司","喜欢"], t:45 },
+  { chu:"Sở thích", lv:1, q:{h:"你喜欢做什么？",p:"nǐ xǐ huan zuò shén me",n:"Bạn thích làm gì?"}, tu:["喜欢","不喜欢","看书","运动"], t:45 },
+  { chu:"Mua sắm", lv:1, q:{h:"你想买什么？",p:"nǐ xiǎng mǎi shén me",n:"Bạn muốn mua gì?"}, tu:["想","买","一件","多少钱"], t:45 },
+  { chu:"Đi lại", lv:1, q:{h:"你怎么去学校？",p:"nǐ zěn me qù xué xiào",n:"Bạn đến trường bằng gì?"}, tu:["坐","公交车","地铁","步行"], t:45 },
+  { chu:"Thời tiết", lv:1, q:{h:"今天天气好吗？",p:"jīn tiān tiān qì hǎo ma",n:"Hôm nay thời tiết có đẹp không?"}, tu:["今天","很","热","下雨"], t:45 },
+  { chu:"Sức khỏe", lv:1, q:{h:"你今天累吗？",p:"nǐ jīn tiān lèi ma",n:"Hôm nay bạn có mệt không?"}, tu:["有点儿","累","很好","休息"], t:45 },
+  { chu:"Lời mời", lv:1, q:{h:"我们一起去看电影，好吗？",p:"wǒ men yì qǐ qù kàn diàn yǐng hǎo ma",n:"Chúng ta cùng đi xem phim nhé?"}, tu:["好的","一起","吧","什么时候"], t:45 }
 );
 
 /* ---------- Nghe ---------- */
@@ -191,6 +245,31 @@ LISTENING.unshift(
       { k:"mc", q:{h:"男的要去哪里？",p:"nán de yào qù nǎ lǐ",n:"Người nam muốn đi đâu?"}, o:[["火车站","huǒ chē zhàn"],["机场","jī chǎng"],["医院","yī yuàn"],["学校","xué xiào"]], a:0, gt:"火车站 — ga tàu hỏa." },
       { k:"mc", q:{h:"走路要多长时间？",p:"zǒu lù yào duō cháng shí jiān",n:"Đi bộ mất bao lâu?"}, o:[["十分钟","shí fēn zhōng"],["两分钟","liǎng fēn zhōng"],["一个小时","yí ge xiǎo shí"],["二十分钟","èr shí fēn zhōng"]], a:0, gt:"走路十分钟就到了." },
       { k:"fill", q:{h:"到第二个路口往___。",n:"Đến ngã tư thứ hai thì rẽ ___."}, a:["左","zuo"], gt:"往左 — rẽ trái; 往右 — rẽ phải." } ] }
+);
+
+LISTENING.push(
+  { id:"lsc", lv:1, ten:"Làm quen bạn mới", chu:"Làm quen",
+    lines:[
+      { ai:"nu", h:"你好！你叫什么名字？", p:"nǐ hǎo nǐ jiào shén me míng zi", n:"Chào bạn! Bạn tên là gì?" },
+      { ai:"nam", h:"你好！我叫小明。你呢？", p:"nǐ hǎo wǒ jiào xiǎo míng nǐ ne", n:"Chào bạn! Mình tên là Tiểu Minh. Còn bạn?" },
+      { ai:"nu", h:"我叫小红。你是学生吗？", p:"wǒ jiào xiǎo hóng nǐ shì xué sheng ma", n:"Mình tên là Tiểu Hồng. Bạn là sinh viên à?" },
+      { ai:"nam", h:"是的，我是学生。你在哪里学习？", p:"shì de wǒ shì xué sheng nǐ zài nǎ lǐ xué xí", n:"Đúng rồi, mình là sinh viên. Bạn học ở đâu?" },
+      { ai:"nu", h:"我在北京大学学习。", p:"wǒ zài běi jīng dà xué xué xí", n:"Mình học ở Đại học Bắc Kinh." } ],
+    qs:[
+      { k:"mc", q:{h:"男的叫什么名字？",p:"nán de jiào shén me míng zi",n:"Bạn nam tên là gì?"}, o:[["小红","xiǎo hóng"],["小明","xiǎo míng"],["小王","xiǎo wáng"],["小李","xiǎo lǐ"]], a:1, gt:"我叫小明. 小红 là tên bạn nữ." },
+      { k:"mc", q:{h:"小红在哪里学习？",p:"xiǎo hóng zài nǎ lǐ xué xí",n:"Tiểu Hồng học ở đâu?"}, o:[["医院","yī yuàn"],["商店","shāng diàn"],["北京大学","běi jīng dà xué"],["公司","gōng sī"]], a:2, gt:"我在北京大学学习 — nơi chốn đứng trước động từ." },
+      { k:"fill", q:{h:"小明是___。",n:"Tiểu Minh là ___."}, a:["学生","xuesheng"], gt:"学生 xuésheng — học sinh, sinh viên." } ] },
+  { id:"lsd", lv:1, ten:"Mua quần áo", chu:"Mua sắm",
+    lines:[
+      { ai:"nam", h:"你好，我想买一件衣服。", p:"nǐ hǎo wǒ xiǎng mǎi yí jiàn yī fu", n:"Chào chị, tôi muốn mua một cái áo." },
+      { ai:"nu", h:"你喜欢这件吗？", p:"nǐ xǐ huan zhè jiàn ma", n:"Anh có thích cái này không?" },
+      { ai:"nam", h:"很漂亮！多少钱？", p:"hěn piào liang duō shao qián", n:"Đẹp quá! Bao nhiêu tiền?" },
+      { ai:"nu", h:"八十块。", p:"bā shí kuài", n:"80 tệ." },
+      { ai:"nam", h:"好的，我买这件。", p:"hǎo de wǒ mǎi zhè jiàn", n:"Được, tôi mua cái này." } ],
+    qs:[
+      { k:"mc", q:{h:"男的想买什么？",p:"nán de xiǎng mǎi shén me",n:"Người nam muốn mua gì?"}, o:[["水果","shuǐ guǒ"],["杯子","bēi zi"],["书","shū"],["衣服","yī fu"]], a:3, gt:"一件衣服 — một cái áo. 件 là lượng từ của quần áo." },
+      { k:"mc", q:{h:"这件衣服多少钱？",p:"zhè jiàn yī fu duō shao qián",n:"Cái áo này bao nhiêu tiền?"}, o:[["八十块","bā shí kuài"],["十八块","shí bā kuài"],["八块","bā kuài"],["四十块","sì shí kuài"]], a:0, gt:"八十 = 80, 十八 = 18." },
+      { k:"fill", q:{h:"这件衣服很___。",n:"Cái áo này rất ___."}, a:["漂亮","piaoliang"], gt:"漂亮 piàoliang — đẹp." } ] }
 );
 
 /* ---------- Đọc ---------- */
@@ -222,4 +301,18 @@ READING.unshift(
       { k:"word", q:{h:"公司___我家不远。",n:"Công ty ___ nhà tôi không xa."}, o:["离","从","在","到"], a:0, gt:"A 离 B + 远/近: nói khoảng cách." },
       { k:"order", q:{n:"Sắp xếp các câu theo đúng thứ tự trong bài"}, s:["我每天早上六点起床","中午我和同事一起吃饭","晚上十一点睡觉"], gt:"Kể theo thời gian trong ngày: sáng → trưa → tối." } ] }
 );
-
+READING.push(
+  { id:"rdc", lv:1, ten:"Một ngày của Tiểu Hồng", chu:"Cuộc sống",
+    t:[["我","wǒ","tôi"],["叫","jiào","tên là"],["小红","xiǎo hóng","Tiểu Hồng"],"，",["今年","jīn nián","năm nay"],["二十","èr shí","hai mươi"],["岁","suì","tuổi"],"。",
+       ["我","wǒ","tôi"],["来自","lái zì","đến từ"],["越南","yuè nán","Việt Nam"],"，",["现在","xiàn zài","bây giờ"],["在","zài","ở"],["北京","běi jīng","Bắc Kinh"],["学习","xué xí","học"],["汉语","hàn yǔ","tiếng Trung"],"。",
+       ["我","wǒ","tôi"],["每天","měi tiān","mỗi ngày"],["坐","zuò","đi (xe)"],["公交车","gōng jiāo chē","xe buýt"],["去","qù","đi"],["学校","xué xiào","trường học"],"。",
+       ["今天","jīn tiān","hôm nay"],["天气","tiān qì","thời tiết"],["很","hěn","rất"],["好","hǎo","đẹp, tốt"],"，",["我","wǒ","tôi"],["和","hé","và, cùng"],["朋友","péng you","bạn"],["一起","yì qǐ","cùng nhau"],["去","qù","đi"],["商店","shāng diàn","cửa hàng"],"。",
+       ["我","wǒ","tôi"],["想","xiǎng","muốn"],["买","mǎi","mua"],["一","yí","một"],["件","jiàn","(lượng từ quần áo)"],["衣服","yī fu","quần áo"],"，",["朋友","péng you","bạn"],["想","xiǎng","muốn"],["买","mǎi","mua"],["一","yì","một"],["本","běn","quyển"],["书","shū","sách"],"。"],
+    dich:"Tôi tên là Tiểu Hồng, năm nay hai mươi tuổi. Tôi đến từ Việt Nam, hiện đang học tiếng Trung ở Bắc Kinh. Mỗi ngày tôi đi xe buýt đến trường. Hôm nay thời tiết rất đẹp, tôi cùng bạn đi cửa hàng. Tôi muốn mua một cái áo, bạn tôi muốn mua một quyển sách.",
+    qs:[
+      { k:"mc", q:{h:"小红在哪里学习汉语？",p:"xiǎo hóng zài nǎ lǐ xué xí hàn yǔ",n:"Tiểu Hồng học tiếng Trung ở đâu?"}, o:[["越南","yuè nán"],["北京","běi jīng"],["商店","shāng diàn"],["医院","yī yuàn"]], a:1, gt:"现在在北京学习汉语. 越南 là nơi Tiểu Hồng đến từ." },
+      { k:"tf", q:{h:"小红坐出租车去学校。",p:"xiǎo hóng zuò chū zū chē qù xué xiào",n:"Tiểu Hồng đi taxi đến trường."}, a:false, gt:"坐公交车 — đi xe buýt." },
+      { k:"tf", q:{h:"朋友想买一本书。",p:"péng you xiǎng mǎi yì běn shū",n:"Người bạn muốn mua một quyển sách."}, a:true, gt:"朋友想买一本书." },
+      { k:"word", q:{h:"我和朋友___去商店。",n:"Tôi cùng bạn ___ đi cửa hàng."}, o:["多少","漂亮","一起","怎么样"], a:2, gt:"A 和 B 一起 + động từ: cùng nhau làm gì." },
+      { k:"order", q:{n:"Sắp xếp các câu theo đúng thứ tự trong bài"}, s:["我叫小红","我每天坐公交车去学校","我想买一件衣服"], gt:"Giới thiệu → việc hằng ngày → hôm nay đi mua đồ." } ] }
+);

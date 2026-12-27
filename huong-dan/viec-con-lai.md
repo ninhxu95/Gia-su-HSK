@@ -22,8 +22,9 @@ Không có.
 
 ### Nội dung
 
-- HSK 1, 2, 3 mỗi cấp chỉ có 1 bài nghe và 1 bài đọc (`LISTENING`, `READING`, `data/ky-nang.js`), nên bước "Nghe" hằng ngày lặp lại cùng một bài; cần soạn và duyệt thêm theo đợt.
+- HSK 2, 3 mỗi cấp chỉ có 1 bài nghe và 1 bài đọc, HSK 1 có 3 bài nghe và 2 bài đọc (`LISTENING`, `READING`, `data/ky-nang.js`), nên bước "Nghe" hằng ngày lặp lại cùng một bài; cần soạn và duyệt thêm theo đợt.
 - Ngữ pháp HSK 3 tăng từ 13 lên 19 bài (23/12/2026): ai đã xong 13/13 sẽ thấy bước này trong Lộ trình thành 13/19; tiến độ cũ không mất.
+- HSK 1 (27/12/2026) tăng từ 9 lên 19 bài ngữ pháp, 150 lên 168 từ, 2 lên 5 bài nghe và đọc: bước đã xong trong Lộ trình có thể thành chưa xong; tiến độ cũ không mất.
 
 ### Ôn tập
 
@@ -41,7 +42,7 @@ Không có.
 
 ### Âm Hán Việt
 
-- 22 từ và 1 chữ viết đang để trống âm Hán Việt, chờ duyệt: `huong-dan/han-viet-chua-chac.md`.
+- 24 từ và 1 chữ viết đang để trống âm Hán Việt, chờ duyệt: `huong-dan/han-viet-chua-chac.md`.
 - 32 mục trong bài đọc (`READING`) không có trong danh sách từ nên ô tra chữ không hiện âm Hán Việt (phần lớn là cụm và tên riêng).
 - 司 đọc "ty" trong 公司 nhưng "tư" trong 司机: cả hai đều đúng, chưa thống nhất.
 - 只 gộp hai cách đọc zhǐ "chỉ" và zhī "chích" (lượng từ), đang ghi "chỉ"; chờ chốt cách tách chữ đa âm.
