@@ -240,7 +240,7 @@ VIEWS.progress = () => {
   </div>
   <div class="grid g2" style="margin-top:18px">
     <div class="card"><h3>Độ chính xác theo kỹ năng</h3><div class="small muted" style="margin-bottom:8px">Tỉ lệ trả lời đúng. Kỹ năng ghi “—” là chưa luyện lần nào.</div><div class="viz">${skills}</div></div>
-    <div class="card"><h3>Số từ đã thuộc theo cấp HSK</h3><div class="small muted" style="margin-bottom:8px">Theo danh sách HSK 2.0 chính thức (${ALL_WORDS.length} từ)</div>
+    <div class="card"><h3>Số từ đã thuộc theo cấp HSK</h3><div class="small muted" style="margin-bottom:8px">Theo danh sách HSK 2.0, thêm vài từ thông dụng (${ALL_WORDS.length} từ)</div>
       <div class="legend"><span><i style="background:var(--series-1)"></i>Đã thuộc</span><span><i style="background:var(--series-1b)"></i>Đang học</span></div>
       <div class="viz">${levels}</div></div>
   </div>

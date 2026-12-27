@@ -7,7 +7,7 @@ const MOCK_SCALE = { 1: [200, 120], 2: [200, 120], 3: [300, 180], 4: [300, 180] 
 function buildMock(L) {
   const pool = shuffle(LV_WORDS(L).filter(w => w.n)), others = n => shuffle(pool).slice(0, n);
   const take = k => pool.splice(0, k);
-  const opts = (w, key) => shuffle([w, ...others(12).filter(x => x.h !== w.h && x[key] !== w[key]).slice(0, 3)]);
+  const opts = (w, key) => shuffle([w, ...others(12).filter((x, i, a) => x.h !== w.h && x[key] !== w[key] && a.findIndex(y => y[key] === x[key]) === i).slice(0, 3)]); // từ cùng nghĩa (哪儿, 哪里) chỉ hiện một lần
   const qs = [];
   take(3).forEach(w => qs.push({ k: "listen", w, o: opts(w, "n").map(x => x.n), a: w.n }));
   // Từ toàn thanh nhẹ không có phương án nhiễu nên không dùng cho câu thanh điệu

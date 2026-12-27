@@ -6,7 +6,7 @@ Dữ liệu nằm trong `gia-su-hsk/public/data/*.js`, là các hằng JavaScrip
 
 - **Pinyin có dấu thanh, tách từng âm tiết bằng dấu cách**, số âm tiết = số chữ Hán (không tính dấu câu), để hiện pinyin trên từng chữ: `"jiè shào"` cho `介绍`. Không đổi sang pinyin số (`jie4`) hay ngược lại.
 - Chữ Hán giản thể. Nghĩa và giải thích bằng tiếng Việt.
-- `l` / `lv` = cấp HSK (1–4), theo danh sách HSK 2.0 (`LV_GOAL`: 150 / 300 / 600 / 1200 từ cộng dồn).
+- `l` / `lv` = cấp HSK (1–4), theo danh sách HSK 2.0 (`LV_GOAL`: 150 / 300 / 600 / 1200 từ cộng dồn). Ngoại lệ: 18 từ thông dụng không thấy trong danh sách của app (你好, 没有, 每天, lượng từ 杯 支 部 名…) nằm ở **cuối** `HSK_RAW[1]`, nên HSK 1 có 168 từ. Từ đã thuộc cấp khác thì giữ cấp, chỉ dùng trong bài học HSK 1.
 - **Không đổi `id` hay chữ Hán của mục đã có, không đổi thứ tự bài**: tiến độ lưu theo đó (xem bảng cuối).
 
 ## Từ vựng — `data/tu-vung.js`
@@ -56,7 +56,7 @@ chữ Hán|pinyin|âm Hán Việt|nghĩa
 - `SPEAKING`: `{ chu, q:{ h, p, n }, tu:[…] }`.
 - `LISTENING`: `{ id, ten, chu, lines:[{ ai:"nam"|"nu", h, p, n }], … }`; câu hỏi `mc` (chọn đáp án) hoặc `fill` (điền từ).
 - `READING`: `{ id, ten, chu, t:[[chữ, pinyin, nghĩa, hv?] | "dấu câu"], … }` (phần tử thứ 4 là âm Hán Việt, tùy chọn; không có thì lấy `WORD[chữ].hv`, hiện ở ô tra chữ); câu hỏi `mc`, `tf`, `word`, `order`.
-- Khối cuối file gắn `lv` cho bài cũ và `unshift` bài cho người mới. Bài mới thêm vào cuối danh sách tương ứng, không chèn giữa.
+- Khối cuối file gắn `lv` cho bài cũ và `unshift` bài cho người mới. Bài mới thêm vào cuối danh sách tương ứng (`push`), không chèn giữa: nháp câu nói lưu theo chỉ số trong `SPEAKING`.
 
 ## Thêm lời chào — `data/loi-chao.js`
 

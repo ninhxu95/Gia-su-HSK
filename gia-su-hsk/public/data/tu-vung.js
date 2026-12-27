@@ -340,6 +340,24 @@ HSK_RAW[1] = `
 热|rè|nhiệt|nóng
 高兴|gāo xìng|cao hứng|vui
 漂亮|piào liang||đẹp
+你好|nǐ hǎo|nhĩ hảo|xin chào
+没有|méi yǒu|một hữu|không có; chưa có
+哪里|nǎ lǐ||ở đâu
+每天|měi tiān|mỗi thiên|mỗi ngày
+今年|jīn nián|kim niên|năm nay
+常常|cháng cháng|thường thường|thường xuyên
+有时候|yǒu shí hou|hữu thời hậu|có lúc, đôi khi
+有点儿|yǒu diǎnr|hữu điểm nhi|hơi, có chút
+有意思|yǒu yì si||thú vị
+步行|bù xíng|bộ hành|đi bộ
+公交车|gōng jiāo chē|công giao xa|xe buýt
+前|qián|tiền|phía trước
+后|hòu|hậu|phía sau
+笔|bǐ|bút|bút
+杯|bēi|bôi|cốc, ly (lượng từ)
+支|zhī|chi|cây (lượng từ bút)
+部|bù|bộ|chiếc, bộ (lượng từ điện thoại, phim)
+名|míng|danh|(lượng từ chỉ người theo nghề)
 `;
 HSK_RAW[2] = `
 您|nín|nâm|ngài, ông bà (kính trọng)
@@ -761,6 +779,7 @@ HSK_RAW[3] = `
 最后|zuì hòu|tối hậu|cuối cùng
 最近|zuì jìn|tối cận|gần đây
 作业|zuò yè|tác nghiệp|bài tập về nhà
+以后|yǐ hòu|dĩ hậu|sau này; sau khi
 `;
 HSK_RAW[4] = `
 爱情|ài qíng|ái tình|tình yêu

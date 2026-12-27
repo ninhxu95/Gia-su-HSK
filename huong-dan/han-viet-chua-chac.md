@@ -10,6 +10,8 @@ Cột "Âm cũ" là âm đã có trước khi duyệt. Cột "Đề xuất" là 
 |---|---|---|---|---|---|
 | 哪 | nǎ | 1 | na | na (thấp; có nguồn ghi "nả") | chữ Bạch thoại, âm chưa thống nhất |
 | 哪儿 | nǎr | 1 | na nhi | na nhi (thấp) | như 哪 |
+| 哪里 | nǎ lǐ | 1 | (từ mới) | na lý (thấp) | như 哪 |
+| 有意思 | yǒu yì si | 1 | (từ mới) | hữu ý tư (cao) | như 意思 |
 | 吗 | ma | 1 | ma | — để trống (trợ từ) | trợ từ Bạch thoại, ít nguồn |
 | 呢 | ne | 1 | ni | — để trống (trợ từ) | trợ từ Bạch thoại |
 | 喂 | wéi | 1 | uy | uy (trung bình) | nguồn ghi úy / ủy / uy |
