@@ -17,6 +17,7 @@ tools/
   tao-net-chu.mjs           sinh data/net-chu.js (xem du-lieu.md)
   kiem-tra-net.mjs          tự kiểm tab Luyện nét
   kiem-tra-hoan-tac.mjs     tự kiểm Hoàn tác lần chấm (giữ lần sai mới)
+  thu-an-top.mjs            giả lập cuộn: đầu trang ẩn/hiện, ô tìm ở đầu trang (khoi-dong.js)
   .goc/index.html           bản index.html gốc trước khi tách — chỉ có trên máy, không commit
   .nhap/                    file nháp của subagent — không commit
 gia-su-hsk/
@@ -37,7 +38,7 @@ gia-su-hsk/
       loi.js                lõi: KEY, GOAL_WORDS, INTERVALS, ALL_WORDS, WORD, $, esc, DEFAULT_STATE,
                             S, Store, mergeState, pinyin (toneOf, rubyHTML), giọng đọc (speak),
                             toast, ôn từ (isDue, nextSched, nextDays, gradeWord), ôn sổ lỗi (isMistDue, gradeMistake), ghép câu (owHTML, orderCheck),
-                            speakSeq, giongTT, nháp (nhap, luuNhap, xoaNhap), NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal, hoi), hoàn tác (coHoanTac, boHoanTac), bảng "Thêm" (moThem), giữ focus
+                            speakSeq, giongTT, nháp (nhap, luuNhap, xoaNhap), ICON (biểu tượng menu), NAV, VIEWS, hashRoute, openRoute, go, render, modal (moModal, goModal, hoi), hoàn tác (coHoanTac, boHoanTac), bảng "Thêm" (moThem), giữ focus
                             (nhoFocus, traFocus), câu hỏi Nghe/Đọc (questionHTML…),
                             cấp đang học (LV_WORDS, byLv, lvBarHTML, lvXem, setLevel, doiCap, baiDo)
       gia-su-ai.js          gia sư AI: DEFAULT_AI_URL, PROVIDERS, checkAI, callAI, aiRun, TUTOR,
@@ -57,7 +58,7 @@ gia-su-hsk/
       tien-do.js            VIEWS.progress, sổ lỗi, gỡ thẻ trên cấp, sao lưu (saoLuuHTML, saoLuuAfter, docSaoLuu)
       cai-dat.js            VIEWS.settings: kết nối gia sư AI, hiển thị (CAI_DAT), sao lưu, xóa tiến độ
       on-tap.js             VIEWS.review (màn Ôn hôm nay: từ + sổ lỗi đến hạn, 3 nút), reviewQueue
-      khoi-dong.js          gắn nút thanh trên, nạp tiến độ, render() đầu tiên, checkAI(), showGreeting(), register("/sw.js")
+      khoi-dong.js          gắn nút đầu trang, ô tìm, ẩn đầu trang khi cuộn (body.an-top), nạp tiến độ, render() đầu tiên, checkAI(), showGreeting(), register("/sw.js")
     js/vendor/              hanzi-writer.min.js (thư viện ngoài, không sửa, nạp động)
     sw.js                   service worker (cache để chạy offline)
     manifest.webmanifest    thông tin cài app (PWA)
@@ -115,12 +116,25 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 
 - Mỗi trang có địa chỉ `#<id trong NAV>` (`#vocab`, `#mock`…); `hashRoute()` đọc hash, trống hoặc lạ thì về `home`. Đổi `id` trong `NAV` là hỏng link và lịch sử cũ.
 - Chuyển trang luôn qua `go(id, opts)`: ghi một mục lịch sử (`pushState`), tới trang đang mở thì không ghi. Back, Forward, sửa hash bằng tay đi qua `popstate`: khác trang thì gỡ `#modal` rồi vẽ trang; cùng trang thì chỉ đóng modal như bấm nút ×. Không gán `route` trực tiếp, trừ lần đọc hash đầu tiên trong `khoi-dong.js`.
-- Thanh dưới trên điện thoại: các mục `bottom: 1` trong `NAV` và ô "Thêm" (sáng khi trang đang mở không có trên thanh). "Thêm" mở `moThem()`: bảng trượt từ dưới lên, liệt kê mọi mục của `NAV`, nên thêm trang vào `NAV` là có ở cả menu trái lẫn bảng này; cuối bảng có nút bật/tắt màu thanh điệu (`doiMau` ở `khoi-dong.js`, vì `#colorBtn` bị ẩn trên màn hẹp). Bảng "Thêm" và thẻ từ (`openWord`) có một mục lịch sử riêng (`moModal(bg, true)`, `history.state.them`) để Back chỉ đóng modal; chọn trang thì `go()` thay mục đó, đóng cách khác thì `closeModal()` lùi lại một mục. `history.back()` chạy bất đồng bộ: trong lúc chờ (`dangLui`) không ghi lịch sử, `popstate` đến mới ghi bù cho trang hoặc modal vừa mở.
-- Thu gọn thanh bên (từ 901px): nút `#gonBtn` cuối `#side` đổi `S.settings.gon` (không nằm trong `DEFAULT_STATE`, thiếu là đang mở), `applySettings()` đặt `body.gon`. Khi thu gọn chỉ còn cột icon 48px, tên mục hiện khi rê chuột hoặc focus (`top` đặt trong `khoi-dong.js`).
-- Tên app và dòng phụ ở `TEN_APP` (`js/loi.js`), dùng cho menu trái và đầu bảng "Thêm"; ngoài ra còn ở `index.html` và `manifest.webmanifest`.
+- Thanh dưới trên điện thoại: các mục `bottom: 1` trong `NAV` và ô "Thêm" (sáng khi trang đang mở không có trên thanh). "Thêm" mở `moThem()`: khung nổi cách mép 12px cùng màu thanh nổi (`--thanh`), mỗi mục một viên thuốc, mục đang mở là viên trắng, theo ngăn kéo của repo Rad-Viet; trượt từ dưới lên, chỉ `.them-ds` cuộn còn đầu bảng và nút màu đứng yên; liệt kê mọi mục của `NAV`, nên thêm trang vào `NAV` là có ở cả menu trái lẫn bảng này; cuối bảng có nút bật/tắt màu thanh điệu (`doiMau` ở `khoi-dong.js`, vì `#colorBtn` bị ẩn trên màn hẹp). Bảng "Thêm" và thẻ từ (`openWord`) có một mục lịch sử riêng (`moModal(bg, true)`, `history.state.them`) để Back chỉ đóng modal; chọn trang thì `go()` thay mục đó, đóng cách khác thì `closeModal()` lùi lại một mục. `history.back()` chạy bất đồng bộ: trong lúc chờ (`dangLui`) không ghi lịch sử, `popstate` đến mới ghi bù cho trang hoặc modal vừa mở.
+- Thanh bên (từ 901px), thanh dưới, đầu trang: xem mục Khung giao diện.
+- Tên app và dòng phụ ở `TEN_APP` (`js/loi.js`), dùng cho đầu bảng "Thêm"; ngoài ra còn ở `index.html` và `manifest.webmanifest`.
 - `sub` (tab, bài đang mở) không nằm trong địa chỉ: tải lại trang thì `sub` trống, nên mọi `VIEWS.x` phải vẽ được với `sub = {}`. Riêng cấp đang xem (`sub.xem`) được `render()` ghi vào `sessionStorage` (`KEY_XEM`, dạng `trang:cấp`) để tải lại vẫn ở bài của cấp đó.
 - `render()` đặt `document.title` là "Tên trang · Gia Sư Của Em", lấy tên từ `NAV`.
 - `<a href="#">` làm nút thì phải `preventDefault()` (không thì hash thành trống, app về Trang chủ); nút mới dùng `<button>`.
+
+## Khung giao diện
+
+- Đầu trang `.topbar`, thanh bên `#side`, thanh dưới `#bottom` là các viên thuốc nổi (mục Layout và Mobile trong `app.css`), nền `--thanh`, chữ và biểu tượng trắng, mục đang mở nền `--nut`.
+- Biểu tượng menu là SVG nét trong `ICON` (`js/loi.js`), gán vào `ic` của `NAV`; dùng ở thanh bên, thanh dưới, bảng "Thêm", thẻ kỹ năng và việc "Kỹ năng hôm nay" ở Trang chủ. `ic` của các việc khác trong `js/trang-chu.js` vẫn là chữ Hán vì code so sánh giá trị (`"复"`, `"声"`, `"新"`): đừng đổi.
+- Thanh bên (từ 901px) luôn chỉ có biểu tượng, cuộn được khi màn thấp; tên mục hiện khi rê chuột hoặc focus (`fixed`, `top` đặt trong `khoi-dong.js`). Không đặt `transform` hay `backdrop-filter` lên `.side`: nhãn tên sẽ lệch chỗ. Trạng thái gia sư AI và gợi ý phím tắt nằm ở trang Cài đặt.
+- Thanh dưới (đến 900px): chỉ mục đang mở hiện tên, mục khác có `aria-label`.
+- Đầu trang và thanh dưới cao 46px, viên bên trong nhìn thấy 36–38px nhưng vùng bấm vẫn 44px: nút có viền trong suốt và `background-clip:padding-box`. Đổi nền các nút này thì dùng `background-color`, viết `background` là mất hiệu ứng đó.
+- Ô tìm `.tim` ở đầu trang (từ 760px): Enter thì mở Từ vựng, tab danh sách, với từ khóa đó và bỏ bộ lọc cũ (`khoi-dong.js`).
+- Cuộn xuống quá 80px thì đầu trang ẩn (`body.an-top`), cuộn lên hoặc focus vào thì hiện; đang có nút Hoàn tác thì ở lại. Phần dính theo đầu trang (`.lookup`, `.stick`, `#luuLoi`) lấy `top` từ `--dinh`, biến này tự nhỏ lại khi đầu trang ẩn. Đổi chiều cao đầu trang thì sửa `--dinh` (hai chỗ: `:root` và khối đến 900px), `top`/`max-height` của `.side` và `min-height` của `#view`. Thẻ dính phải có nền đục.
+- Nền: cảnh phòng vẽ bằng SVG nhúng trong biến `--canh`, đặt ở `body::before`, giao diện tối thì hạ `brightness`. Từ 901px `#view` là tấm kính (`--phu`, `backdrop-filter`), nên phần tử `position:fixed` đặt trong `#view` sẽ lệch chỗ: gắn vào `body`. Đến 900px không có tấm kính, cảnh được làm mờ sẵn. Không đặt kính ở `.main` vì nó chứa cả `.topbar`.
+- Thẻ `.card` là kính trong (`--kinh`); ô nhập, nút, hộp thoại nền đục (`--card`). Đổi `--phu`, `--kinh`, `--canh` thì đo lại tương phản ở chỗ nền đậm nhất: thấp nhất hiện là 4,57 (chữ thanh 2 trên tấm kính, giao diện sáng).
+- `--nen` phải khớp `theme-color` (`index.html`, `applySettings()`) và màu trong `manifest.webmanifest`.
 
 ## Vẽ lại trang, focus, modal
 
@@ -132,7 +146,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Làm xong một bài thuộc buổi học thì chèn `buocTiepHTML()`; bước mới trong `sessionSteps()` phải khai `r` (các trang thuộc bước đó).
 - Nút chọn đánh dấu bằng class `on` (đáp án: `picked`), `ghiNutChon()` tự đặt `aria-pressed` theo bộ chọn `NUT_CHON` (`js/loi.js`): loại nút chọn mới thì thêm vào đó, đổi class ngoài `render()` thì gọi lại hàm; `toast()` ghi vào vùng `role="status"` có sẵn `#thongBao` trong `index.html`.
 - Trình đọc màn hình: vùng ẩn `#docLen` (`role="status"`, có sẵn trong `index.html`) do `docLen(câu)` ghi. Kết quả đúng/sai, khung Bước tiếp gắn `data-doc`: `render()` tự đọc phần vừa hiện; chèn HTML ngoài `render()` thì gọi `docMoi()`. Mặt thẻ đang úp có `aria-hidden`. Ô nhập mới phải có `aria-label` hoặc `<label>`.
-- `scroll-padding-top` của trang lấy theo chiều cao thật của `.topbar` (`khoi-dong.js`).
+- `scroll-padding-top` của trang là `--dinh` (`app.css`), luôn chừa cả đầu trang kể cả khi nó đang ẩn, vì cuộn lên là nó hiện lại.
 - Chữ mờ dùng `--ink-2` / `--muted` (trên `.hero-main` thì trắng), không dùng `opacity`: phải đạt 4,5:1 ở cả hai giao diện.
 - Phím tắt flashcard và Ôn hôm nay bỏ qua khi giữ Cmd, Ctrl, Alt.
 
@@ -208,6 +222,12 @@ node tools/kiem-tra-hoan-tac.mjs
 ```
 
 Phải báo **ĐẠT**. Chạy khi sửa `coHoanTac`, `addMistake` hoặc cách chấm thẻ.
+
+```bash
+node tools/thu-an-top.mjs
+```
+
+Phải báo **ĐẠT**. Chạy khi sửa phần cuộn hoặc ô tìm trong `khoi-dong.js`; file đó gọi thêm tên mới lúc nạp thì bổ sung vào `ctx`.
 
 `node tools/kiem-tra-tach.mjs` (không tham số, cần `tools/.goc/index.html`) chỉ dùng cho lần tách file: ghép các file lại so với bản gốc (HTML, CSS, đủ từng dòng JS, tên không trùng), rồi chạy thử cả hai bản trong Node với trình duyệt giả và tiến độ cũ giả lập, so dữ liệu, `VIEWS`, kiểu của mọi tên và trạng thái `S`. Sau khi đã sửa code hay dữ liệu thì bước 1–3 sẽ báo khác, đúng như mong đợi.
 

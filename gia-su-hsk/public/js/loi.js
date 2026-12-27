@@ -386,23 +386,43 @@ function speakSeq(lines, { onLine, onEnd } = {}) {
 /* ============================================================
    KHUNG GIAO DIỆN + TRANG CHỦ
    ============================================================ */
+/* Biểu tượng menu: SVG nét, màu theo chữ. Khóa là id trong NAV, thêm "them" cho nút Thêm, "mau" cho nút Màu thanh điệu */
+const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  home: sv('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  review: sv('<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'),
+  roadmap: sv('<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>'),
+  pinyin: sv('<path d="M4 11v2M8 8v8M12 5v14M16 8v8M20 11v2"/>'),
+  vocab: sv('<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>'),
+  docs: sv('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+  grammar: sv('<rect x="3" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="15" width="8" height="6" rx="1.5"/><path d="M7 9v6a3 3 0 0 0 3 3h3"/>'),
+  writing: sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  speaking: sv('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>'),
+  listening: sv('<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
+  reading: sv('<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'),
+  mock: sv('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>'),
+  progress: sv('<path d="M5 20V11M11 20V5M17 20v-6M2 20h20"/>'),
+  settings: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  mau: sv('<path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.7 1.7 0 0 1 1.7-1.7h2a5.4 5.4 0 0 0 5.4-5.4c0-5-4.5-9-10-9z"/><path d="M7 12.5h.01M8.5 7.5h.01M13.5 6.5h.01M17.5 10.5h.01"/>'),
+  them: sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')
+};
 const NAV = [
-  { id: "home", ten: "Trang chủ", ic: "首", bottom: 1 },
-  { id: "review", ten: "Ôn hôm nay", ic: "复" },
-  { id: "roadmap", ten: "Lộ trình học", ic: "路" },
-  { id: "pinyin", ten: "Pinyin & thanh điệu", short: "Pinyin", ic: "拼", bottom: 1 },
-  { id: "vocab", ten: "Từ vựng", ic: "词", bottom: 1 },
-  { id: "docs", ten: "Tài liệu HSK 1–4", ic: "册" },
+  { id: "home", ten: "Trang chủ", ic: ICON.home, bottom: 1 },
+  { id: "review", ten: "Ôn hôm nay", ic: ICON.review },
+  { id: "roadmap", ten: "Lộ trình học", ic: ICON.roadmap },
+  { id: "pinyin", ten: "Pinyin & thanh điệu", short: "Pinyin", ic: ICON.pinyin, bottom: 1 },
+  { id: "vocab", ten: "Từ vựng", ic: ICON.vocab, bottom: 1 },
+  { id: "docs", ten: "Tài liệu HSK 1–4", ic: ICON.docs },
   { sep: "Kỹ năng" },
-  { id: "grammar", ten: "Ngữ pháp", ic: "法", mo: "Cấu trúc theo từng cấp, sắp xếp câu" },
-  { id: "writing", ten: "Viết", ic: "写", mo: "Sắp xếp câu, viết chữ, viết theo tranh" },
-  { id: "speaking", ten: "Nói (gõ)", ic: "说", mo: "Câu hỏi theo cấp, có đồng hồ" },
-  { id: "listening", ten: "Nghe", ic: "听", mo: "Hội thoại, chọn đáp án, điền từ" },
-  { id: "reading", ten: "Đọc", ic: "读", mo: "Bấm chữ xem nghĩa, 4 dạng câu hỏi" },
-  { id: "mock", ten: "Thi thử", ic: "考", mo: "10 câu theo cấp, quy đổi điểm HSK" },
+  { id: "grammar", ten: "Ngữ pháp", ic: ICON.grammar, mo: "Cấu trúc theo từng cấp, sắp xếp câu" },
+  { id: "writing", ten: "Viết", ic: ICON.writing, mo: "Sắp xếp câu, viết chữ, viết theo tranh" },
+  { id: "speaking", ten: "Nói (gõ)", ic: ICON.speaking, mo: "Câu hỏi theo cấp, có đồng hồ" },
+  { id: "listening", ten: "Nghe", ic: ICON.listening, mo: "Hội thoại, chọn đáp án, điền từ" },
+  { id: "reading", ten: "Đọc", ic: ICON.reading, mo: "Bấm chữ xem nghĩa, 4 dạng câu hỏi" },
+  { id: "mock", ten: "Thi thử", ic: ICON.mock, mo: "10 câu theo cấp, quy đổi điểm HSK" },
   { sep: "" },
-  { id: "progress", ten: "Tiến độ", ic: "进", bottom: 1, phu: "Thống kê, sổ lỗi" },
-  { id: "settings", ten: "Cài đặt", ic: "设", phu: "Gia sư AI, hiển thị, sao lưu" }
+  { id: "progress", ten: "Tiến độ", ic: ICON.progress, bottom: 1, phu: "Thống kê, sổ lỗi" },
+  { id: "settings", ten: "Cài đặt", ic: ICON.settings, phu: "Gia sư AI, hiển thị, sao lưu" }
 ];
 const TEN_APP = "<b>Gia Sư Của Em</b><small>Chấm điểm bằng tim</small>";
 const SKILL_ROUTES = ["grammar", "writing", "speaking", "listening", "reading"];
@@ -500,23 +520,20 @@ function traFocus(m, doiTrang) {
   if (m.a != null) try { x.setSelectionRange(m.a, m.b); } catch (e) {}
 }
 function renderNav() {
-  $("#side").innerHTML = `<div class="brand"><div class="seal">学</div><div>${TEN_APP}</div></div>` +
-    NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
-      `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}" aria-label="${n.ten}"><span class="ic">${n.ic}</span><span>${n.ten}</span></button>`).join("") +
-    `<div class="side-foot">${aiStatusHTML()}<br>Bấm vào bất kỳ chữ Hán nào để nghe.<br>Phím tắt flashcard: Space lật, 1–4 chấm, Z hoàn tác.</div><div class="gon-day"><button id="gonBtn"></button></div>`;
+  $("#side").innerHTML = NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
+      `<button class="nav-item ${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}" aria-label="${n.ten}"><span class="ic">${n.ic}</span><span>${n.ten}</span></button>`).join("");
   const bottom = NAV.filter(n => n.bottom);
-  $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}"><span class="ic">${n.ic}</span>${n.short || n.ten}</button>`).join("") +
-    `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog"><span class="ic">多</span>Thêm</button>`;
+  $("#bottom").innerHTML = bottom.map(n => `<button class="${route === n.id ? "on" : ""}" ${route === n.id ? 'aria-current="page"' : ""} data-go="${n.id}" aria-label="${n.short || n.ten}">${n.ic}<span>${n.short || n.ten}</span></button>`).join("") +
+    `<button class="${bottom.some(n => n.id === route) ? "" : "on"}" data-them aria-haspopup="dialog" aria-label="Thêm">${ICON.them}<span>Thêm</span></button>`;
 }
 /* Bảng "Thêm" trên điện thoại: mọi trang của menu trái */
 function moThem() {
   const bg = document.createElement("div"); bg.className = "modal-bg them-bg"; bg.id = "modal";
   bg.innerHTML = `<div class="modal them" role="dialog" aria-modal="true" aria-label="Tất cả trang">
-    <div class="them-dau"><div>${TEN_APP}</div><button class="xbtn" data-close aria-label="Đóng">×</button></div>
-    ${NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
-      `<button class="them-i" data-go="${n.id}" ${route === n.id ? 'aria-current="page"' : ""}><span class="ic">${n.ic}</span><span>${n.ten}${n.phu ? `<small>${n.phu}</small>` : ""}</span></button>`).join("")}
-    <div class="side-sep"></div>
-    <button class="them-i" data-mau><span class="ic">🎨</span><span>Màu thanh điệu<small></small></span></button>
+    <div class="them-dau"><img class="avt" src="/icon.svg" alt=""><div>${TEN_APP}</div><button class="xbtn" data-close aria-label="Đóng">×</button></div>
+    <div class="them-ds">${NAV.map(n => n.sep != null ? `<div class="side-sep">${n.sep}</div>` :
+      `<button class="them-i" data-go="${n.id}" ${route === n.id ? 'aria-current="page"' : ""}>${n.ic}<span>${n.ten}${n.phu ? `<small>${n.phu}</small>` : ""}</span></button>`).join("")}</div>
+    <button class="them-i" data-mau>${ICON.mau}<span>Màu thanh điệu</span><small></small></button>
   </div>`;
   moModal(bg, true);
   applySettings(); // ghi Bật/Tắt cho nút màu
@@ -542,9 +559,7 @@ function applySettings() {
   $("#themeBtn").textContent = st.theme === "dark" ? "☀" : "☾";
   document.querySelectorAll("#rateSeg button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.rate));
   $("#rateCycle").textContent = `🔊 ${st.rate}x`;
-  document.body.classList.toggle("gon", !!st.gon);
-  const g = $("#gonBtn"); // sửa tại chỗ để không mất focus
-  g.textContent = st.gon ? "»" : "« Thu gọn"; g.setAttribute("aria-expanded", !st.gon); g.setAttribute("aria-label", st.gon ? "Mở rộng thanh bên" : "Thu gọn thanh bên");
+  $('meta[name="theme-color"]').content = st.theme === "dark" ? "#231B1E" : "#F1CDCC"; // khớp --nen trong app.css
   ghiNutChon();
 }
 /* Hàng cuộn ngang (chủ đề, bài học, tab): vẽ lại mà danh sách như cũ thì giữ chỗ cuộn.

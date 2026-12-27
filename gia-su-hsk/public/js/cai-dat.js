@@ -8,7 +8,8 @@ const CAI_DAT = [
 VIEWS.settings = () => `<div class="grid g2" style="align-items:start">
     ${aiConnectHTML()}
     <div class="card"><h3>Hiển thị</h3>${CAI_DAT.map(([k, ten, ds], i) => `<div class="row" style="justify-content:space-between;margin-top:10px"><span id="cd${i}">${ten}</span>
-      <div class="seg" role="group" aria-labelledby="cd${i}">${ds.map(([v, t]) => `<button data-cd="${k}" data-v="${v}" class="${S.settings[k] === v ? "on" : ""}">${t}</button>`).join("")}</div></div>`).join("")}</div>
+      <div class="seg" role="group" aria-labelledby="cd${i}">${ds.map(([v, t]) => `<button data-cd="${k}" data-v="${v}" class="${S.settings[k] === v ? "on" : ""}">${t}</button>`).join("")}</div></div>`).join("")}
+      <div class="info-block small muted">Bấm vào bất kỳ chữ Hán nào để nghe. Phím tắt flashcard: Space lật, 1–4 chấm, Z hoàn tác.</div></div>
   </div>
   ${saoLuuHTML()}
   <div class="card row" style="margin-top:18px"><div style="flex:1;min-width:200px"><h3>Xóa toàn bộ tiến độ</h3><div class="small muted">Nên xuất file sao lưu trước. Cài đặt và khóa gia sư AI giữ nguyên.</div></div><button class="btn sm ghost" data-reset>Xóa tiến độ</button></div>`;

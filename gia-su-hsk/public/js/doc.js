@@ -33,8 +33,9 @@ VIEWS.reading_after = v => {
   const R = READING.find(x => x.id === sub.rd.id), st = sub.rd, okey = `r-${R.id}-order`;
   v.querySelectorAll("[data-rid]").forEach(b => b.onclick = () => { sub.rid = b.dataset.rid; render(); });
   v.querySelectorAll("[data-tok]").forEach(b => b.onclick = () => { st.tok = +b.dataset.tok; render(); speak(R.t[st.tok][0]);
-    const d = v.querySelector(".tok.on").getBoundingClientRect().top - v.querySelector(".lookup").getBoundingClientRect().bottom - 6;
-    if (d < 0) scrollBy(0, d); // màn hẹp: ô tra dính ở trên, có nghĩa thì cao thêm và có thể che từ vừa bấm
+    const o = v.querySelector(".lookup"), y = v.querySelector(".tok.on").getBoundingClientRect().top - 6;
+    // màn hẹp: ô tra dính ở trên, có nghĩa thì cao thêm và có thể che từ vừa bấm. Cuộn lên thì đầu trang hiện lại, đẩy ô tra xuống: chừa cả hai
+    if (y < o.getBoundingClientRect().bottom) scrollBy(0, y - o.offsetHeight - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
   });
   v.querySelectorAll("[data-openw]").forEach(b => b.onclick = () => openWord(b.dataset.openw));
   bindQuestions(v, st, "doc-");

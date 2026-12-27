@@ -54,7 +54,7 @@ Không có.
 - Tên nét nguồn không thống nhất, đang giữ theo cnchar: 撇折 hay 竖折 ở 车 东 互 发 舞 降 概 既; 竖钩 hay 弯钩 ở nét móc của 子 và 了.
 - Bộ thủ theo Khang Hy nên có chữ khó nhận ra (为 举 主 bộ 丶; 买 书 习 bộ 乙; 去 参 bộ 厶; 离 bộ 禸).
 - Đã dùng bút thì ngón tay bị bỏ qua đến hết lượt; lòng bàn tay chạm trước lần đầu dùng bút có thể bị chấm một nét sai.
-- Mức Viết nhớ: menu, thanh dưới và logo luôn có sẵn 学 听 说 读 写 考 进 词 法 首 路 复 多 nên vẫn nhìn thấy các chữ này.
+- Mức Viết nhớ: biểu tượng app và nút Pinyin ở đầu trang luôn có sẵn 学, 拼 nên vẫn nhìn thấy hai chữ này.
 - Viết đúng ở Luyện nét không tự gỡ chữ khỏi sổ lỗi.
 
 ## Chưa thử được
