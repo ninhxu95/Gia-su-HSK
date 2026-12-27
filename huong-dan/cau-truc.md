@@ -125,7 +125,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 
 ## Khung giao diện
 
-- Đầu trang `.topbar`, thanh bên `#side`, thanh dưới `#bottom` là các viên thuốc nổi (mục Layout và Mobile trong `app.css`), nền `--thanh`, chữ và biểu tượng trắng, mục đang mở nền `--nut`.
+- Đầu trang `.topbar`, thanh bên `#side`, thanh dưới `#bottom` là các viên thuốc nổi (mục Layout và Mobile trong `app.css`), nền `--thanh`, chữ và biểu tượng `--thanh-ink` (hồng đậm ở giao diện sáng, trắng ở giao diện tối), mục đang mở nền `--nut`.
 - Biểu tượng menu là SVG nét trong `ICON` (`js/loi.js`), gán vào `ic` của `NAV`; dùng ở thanh bên, thanh dưới, bảng "Thêm", thẻ kỹ năng và việc "Kỹ năng hôm nay" ở Trang chủ. `ic` của các việc khác trong `js/trang-chu.js` vẫn là chữ Hán vì code so sánh giá trị (`"复"`, `"声"`, `"新"`): đừng đổi.
 - Thanh bên (từ 901px) luôn chỉ có biểu tượng, cuộn được khi màn thấp; tên mục hiện khi rê chuột hoặc focus (`fixed`, `top` đặt trong `khoi-dong.js`). Không đặt `transform` hay `backdrop-filter` lên `.side`: nhãn tên sẽ lệch chỗ. Trạng thái gia sư AI và gợi ý phím tắt nằm ở trang Cài đặt.
 - Thanh dưới (đến 900px): chỉ mục đang mở hiện tên, mục khác có `aria-label`.
@@ -133,7 +133,7 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Ô tìm `.tim` ở đầu trang (từ 760px): Enter thì mở Từ vựng, tab danh sách, với từ khóa đó và bỏ bộ lọc cũ (`khoi-dong.js`).
 - Cuộn xuống quá 80px thì đầu trang ẩn (`body.an-top`), cuộn lên hoặc focus vào thì hiện; đang có nút Hoàn tác thì ở lại. Phần dính theo đầu trang (`.lookup`, `.stick`, `#luuLoi`) lấy `top` từ `--dinh`, biến này tự nhỏ lại khi đầu trang ẩn. Đổi chiều cao đầu trang thì sửa `--dinh` (hai chỗ: `:root` và khối đến 900px), `top`/`max-height` của `.side` và `min-height` của `#view`. Thẻ dính phải có nền đục.
 - Nền: cảnh phòng vẽ bằng SVG nhúng trong biến `--canh`, đặt ở `body::before`, giao diện tối thì hạ `brightness`. Từ 901px `#view` là tấm kính (`--phu`, `backdrop-filter`), nên phần tử `position:fixed` đặt trong `#view` sẽ lệch chỗ: gắn vào `body`. Đến 900px không có tấm kính, cảnh được làm mờ sẵn. Không đặt kính ở `.main` vì nó chứa cả `.topbar`.
-- Thẻ `.card` là kính trong (`--kinh`); ô nhập, nút, hộp thoại nền đục (`--card`). Đổi `--phu`, `--kinh`, `--canh` thì đo lại tương phản ở chỗ nền đậm nhất: thấp nhất hiện là 4,57 (chữ thanh 2 trên tấm kính, giao diện sáng).
+- Thẻ `.card` nền `--kinh` (giao diện sáng là hồng nhạt đặc, giao diện tối là kính trong), viền `--line`; `.wcard`, `.tone-row`, `.fc-face`, `.stick` dùng `--the` (luôn đặc). Ở giao diện sáng, trong các thẻ này `--paper-2` đổi thành trắng và `--seal-soft` đậm hơn một bậc để ô bên trong không chìm. Thẻ lớn Trang chủ `.hero-main` dùng `--hero`, `--hero-ink`, `--hero-vong`. Ô nhập, nút, hộp thoại nền đục (`--card`). Đổi `--phu`, `--kinh`, `--canh` thì đo lại tương phản ở chỗ nền đậm nhất: thấp nhất hiện là 4,52 (chữ thanh 2 trên `--seal-soft` trong thẻ, giao diện sáng).
 - `--nen` phải khớp `theme-color` (`index.html`, `applySettings()`) và màu trong `manifest.webmanifest`.
 
 ## Vẽ lại trang, focus, modal
@@ -147,7 +147,8 @@ Ngoài `loi.js` và `data/` (file nào cũng dùng), các file gọi tên khai b
 - Nút chọn đánh dấu bằng class `on` (đáp án: `picked`), `ghiNutChon()` tự đặt `aria-pressed` theo bộ chọn `NUT_CHON` (`js/loi.js`): loại nút chọn mới thì thêm vào đó, đổi class ngoài `render()` thì gọi lại hàm; `toast()` ghi vào vùng `role="status"` có sẵn `#thongBao` trong `index.html`.
 - Trình đọc màn hình: vùng ẩn `#docLen` (`role="status"`, có sẵn trong `index.html`) do `docLen(câu)` ghi. Kết quả đúng/sai, khung Bước tiếp gắn `data-doc`: `render()` tự đọc phần vừa hiện; chèn HTML ngoài `render()` thì gọi `docMoi()`. Mặt thẻ đang úp có `aria-hidden`. Ô nhập mới phải có `aria-label` hoặc `<label>`.
 - `scroll-padding-top` của trang là `--dinh` (`app.css`), luôn chừa cả đầu trang kể cả khi nó đang ẩn, vì cuộn lên là nó hiện lại.
-- Chữ mờ dùng `--ink-2` / `--muted` (trên `.hero-main` thì trắng), không dùng `opacity`: phải đạt 4,5:1 ở cả hai giao diện.
+- Chữ mờ dùng `--ink-2` / `--muted` (trên `.hero-main` thì `--hero-ink`), không dùng `opacity`: phải đạt 4,5:1 ở cả hai giao diện.
+- Màu hồng: nút chính `--seal`, di chuột `--seal-hover`; nhãn chữ trắng nhỏ khác dùng `--seal-btn`, chữ màu dùng `--seal-ink` (đậm hơn để đạt 4,5:1); nền nhạt `--seal-soft`, `--paper-2`; viền và huy hiệu `--line`.
 - Phím tắt flashcard và Ôn hôm nay bỏ qua khi giữ Cmd, Ctrl, Alt.
 
 ## Tiện ích dùng chung
