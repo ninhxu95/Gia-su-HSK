@@ -83,8 +83,8 @@ function recentWord() {
 function ringSVG(frac, label, cap = "HSK 4") {
   const r = 50, c = 2 * Math.PI * r, f = Math.max(0.004, Math.min(1, frac));
   return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${label}">
-    <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="10"/>
-    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 60 60)"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="10"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--hero-vong)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 60 60)"/>
     <text x="60" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="700" font-family="var(--display)">${Math.round(frac * 1000) / 10}%</text>
     <text x="60" y="78" text-anchor="middle" fill="currentColor" font-size="10">${cap}</text></svg>`;
 }

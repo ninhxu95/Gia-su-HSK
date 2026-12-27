@@ -37,6 +37,7 @@ Không có.
 ### Giao diện
 
 - Chữ 学 trên logo có tương phản 3,59; giữ theo yêu cầu (chỉ để trang trí).
+- Chữ trắng trên nút chính (`--seal` `#FF4D79`) có tương phản 3,19, khi di chuột (`--seal-hover` `#E63964`) 4,09, dưới mức 4,5; giữ theo bảng màu được yêu cầu.
 - `.brand-mark`, `.top-mark` trong `app.css` không còn chỗ nào dùng.
 - Popup lời chào: trái tim, đường ECG và sticker chạy liên tục quá 5 giây (WCAG 2.2.2); có thể cho dừng sau vài vòng.
 
